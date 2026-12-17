@@ -5,6 +5,7 @@ Satellite and remote sensing logic is modularized in `app.services.satellite`
 and `app.services.geospatial`, with backward-compatible re-exports maintained here.
 """
 
+from app.settings import env
 import math
 import os
 import time
@@ -315,9 +316,9 @@ async def air_quality(lat: float, lon: float, city: Optional[str] = None) -> Dic
     pollutants (PM2.5, PM10, NO2, SO2, O3, CO) into structured measurements with timestamps,
     and returns a top-level 'stations' array compatible with map layers.
     """
-    if not os.getenv("OPENAQ_API_KEY"):
+    if not env("OPENAQ_API_KEY"):
         raise ValueError("OPENAQ_API_KEY is not configured; air quality is optional.")
-    headers = {"X-API-Key": os.environ["OPENAQ_API_KEY"]}
+    headers = {"X-API-Key": env("OPENAQ_API_KEY")}
     locations = await get_json(
         "https://api.openaq.org/v3/locations",
         {"coordinates": f"{lat},{lon}", "radius": 25000, "limit": 8},
@@ -979,6 +980,7 @@ from app.services.satellite import (
     ingest_satellite_data,
     calculate_suhii,
 )
+from app.services.landsat import process_landsat
 
 __all__ = [
     "DATASET_CATALOG",
@@ -988,6 +990,7 @@ __all__ = [
     "landsat_catalog",
     "landsat_indices",
     "earth_engine",
+    "process_landsat",
     "supplementary_earth_engine",
     "ingest_satellite_data",
     "calculate_suhii",

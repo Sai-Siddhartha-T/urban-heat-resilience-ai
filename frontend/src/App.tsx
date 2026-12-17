@@ -8,7 +8,7 @@ import { Pending } from "./components/common/Pending";
 import { NoAnalysisState } from "./components/common/NoAnalysisState";
 import { DataDialog } from "./components/modals/DataDialog";
 import { evidenceService } from "./services/evidenceService";
-import { NormalModeContent } from "./pages/NormalModeContent";
+import { ObservedAnalysisPage } from "./pages/ObservedAnalysisPage";
 import {
   OverviewPage, MapPage, PredictionsPage, EnvironmentalPage, ExplainPage, RiskPage,
   SimulatorPage, OptimizerPage, AssistantPage, ReportsPage, ZoneComparePage,
@@ -42,13 +42,13 @@ function HeatwiseApp() {
   };
 
   const health = useQuery({ queryKey: ["health"], queryFn: heatService.getHealth });
-  const status = useQuery({ queryKey: ["status"], queryFn: dataService.getDataStatus });
+  const status = useQuery({ queryKey: ["status"], queryFn: dataService.getDataStatus, enabled: isDemoMode });
   const evidenceWorkspace = useQuery({
     queryKey: ["evidence-workspace", city],
     queryFn: () => evidenceService.getWorkspace(city),
     enabled: !isDemoMode,
   });
-  const analysisEnabled = isDemoMode || evidenceWorkspace.data?.analysis.status === "available";
+  const analysisEnabled = isDemoMode;
   const overview = useQuery({
     queryKey: ["overview", city],
     queryFn: () => heatService.getOverview(city),
@@ -193,46 +193,8 @@ function HeatwiseApp() {
               </>
             )
           ) : (
-            <NormalModeContent
-              city={city}
-              workspace={evidenceWorkspace.data}
-              isLoading={evidenceWorkspace.isLoading}
-              error={evidenceWorkspace.isError
-                ? (evidenceWorkspace.error instanceof Error
-                  ? evidenceWorkspace.error.message
-                  : String(evidenceWorkspace.error))
-                : undefined}
-              onOpenData={() => setShowData(true)}
-            >
-              {overview.isError || data.isError ? (
-                <NoAnalysisState
-                  onOpenData={() => setShowData(true)}
-                  message={
-                    overview.error instanceof Error
-                      ? overview.error.message
-                      : data.error instanceof Error
-                        ? data.error.message
-                        : undefined
-                  }
-                />
-              ) : !overview.data || !data.data || !activeZone ? (
-                <Pending message={`Loading spatial intelligence for ${city}…`} />
-              ) : (
-                <>
-                  {page === "overview" && <OverviewPage city={city} overview={overview.data} data={data.data} selected={activeZone} onSelect={handleSelectZone} layer={layer} onLayer={setLayer} navigate={navigate} />}
-                  {page === "map" && <MapPage city={city} data={data.data} overview={overview.data} selected={activeZone} onSelect={handleSelectZone} layer={layer} onLayer={setLayer} navigate={navigate} />}
-                  {page === "compare" && <ZoneComparePage key={city} city={city} data={data.data} selected={activeZone} onSelect={handleSelectZone} navigate={navigate} notify={notify} />}
-                  {(page === "prediction" || page === "heat") && <PredictionsPage city={city} data={data.data} overview={overview.data} notify={notify} onOpenDataDialog={() => setShowData(true)} />}
-                  {page === "environmental" && <EnvironmentalPage city={city} onOpenDataDialog={() => setShowData(true)} />}
-                  {page === "explain" && <ExplainPage city={city} data={data.data} selected={activeZone} onSelect={handleSelectZone} overview={overview.data} />}
-                  {page === "risk" && <RiskPage city={city} data={data.data} selected={activeZone} onSelect={handleSelectZone} />}
-                  {page === "simulator" && <SimulatorPage city={city} data={data.data} selected={activeZone} onSelect={handleSelectZone} notify={notify} />}
-                  {page === "optimizer" && <OptimizerPage city={city} overview={overview.data} notify={notify} />}
-                  {page === "assistant" && <AssistantPage city={city} data={data.data} selected={activeZone} onSelect={handleSelectZone} navigate={navigate} />}
-                  {page === "reports" && <ReportsPage city={city} overview={overview.data} status={status.data} notify={notify} />}
-                </>
-              )}
-            </NormalModeContent>
+            evidenceWorkspace.isError ? <NoAnalysisState onOpenData={() => setShowData(true)} message={evidenceWorkspace.error.message} /> :
+            <ObservedAnalysisPage key={city} city={city} page={page} workspace={evidenceWorkspace.data} onOpenData={() => setShowData(true)} />
           )}
         </main>
       </div>

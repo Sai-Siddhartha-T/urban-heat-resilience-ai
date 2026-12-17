@@ -16,8 +16,12 @@ class AreaRequest(StrictModel):
     latitude: float | None = Field(None, ge=-80, le=80)
     longitude: float | None = Field(None, ge=-180, le=180)
     boundary: dict | None = None
+    rural_boundary: dict | None = None
+    cloud_cover_max_pct: float = Field(30, ge=0, le=100)
+    st_qa_max_k: float = Field(2, gt=0, le=10)
     source: Literal[
         "demo",
+        "sample",
         "weather",
         "osm",
         "earth_engine",
@@ -45,21 +49,22 @@ class AreaRequest(StrictModel):
             raise ValueError("Provide both dates.")
         if self.start_date and (
             self.end_date < self.start_date
-            or (self.end_date - self.start_date).days > 366
+            or (self.end_date - self.start_date).days > 365 * 5
         ):
-            raise ValueError("Date range must be ordered and at most one year.")
-        if self.boundary:
-            geom = shape(self.boundary)
-            if geom.geom_type != "Polygon" or not geom.is_valid or geom.is_empty:
-                raise ValueError("A valid GeoJSON Polygon is required.")
-            a, b, c, d = geom.bounds
-            if (
-                not (-180 <= a <= c <= 180 and -80 <= b <= d <= 80)
-                or (c - a) * (d - b) > 4
-            ):
-                raise ValueError(
-                    "Boundary must be within WGS84 and at most 4 square degrees."
-                )
+            raise ValueError("Date range must be ordered and at most five years.")
+        for label, geometry in (("Boundary", self.boundary), ("Rural reference boundary", self.rural_boundary)):
+            if geometry:
+                geom = shape(geometry)
+                if geom.geom_type not in {"Polygon", "MultiPolygon"} or not geom.is_valid or geom.is_empty:
+                    raise ValueError(f"{label} must be a valid GeoJSON Polygon or MultiPolygon.")
+                a, b, c, d = geom.bounds
+                if (
+                    not (-180 <= a <= c <= 180 and -80 <= b <= d <= 80)
+                    or (c - a) * (d - b) > 4
+                ):
+                    raise ValueError(
+                        f"{label} must be within WGS84 and at most 4 square degrees."
+                    )
         return self
 
 

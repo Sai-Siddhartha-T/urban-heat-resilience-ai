@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import math
-from copy import deepcopy
 from typing import Any
 
 from fastapi import HTTPException
 from pydantic import ValidationError
 from shapely.geometry import shape
 
-from app.db import asset_by_id, asset_summaries, assets
+from app.db import asset_by_id, assets
 from app.provenance import canonical_category
 from app.schemas.evidence import EvidenceAsset, EvidenceAssetSummary, MapLayer, RasterGrid
 from app.services.data import CITIES
@@ -30,6 +29,56 @@ LAYER_SPECS = (
     ("population", "Population exposure", "population", "modelled", "people"),
     ("interventions", "Proposed interventions", "intervention", "hypothetical", None),
 )
+DISABLED_LAYERS = {"suhii"}
+SUHII_DISABLED_REASON = "SUHII is disabled pending approval of its rural reference and methodology."
+_DROP = object()
+
+
+def _is_suhii_identifier(value: Any) -> bool:
+    return isinstance(value, str) and "suhii" in value.casefold()
+
+
+def _strip_suhii(value: Any) -> tuple[Any, bool]:
+    if isinstance(value, dict):
+        if any(_is_suhii_identifier(value.get(key)) for key in ("id", "variable")):
+            return _DROP, True
+        cleaned, removed = {}, False
+        for key, item in value.items():
+            if isinstance(key, str) and "suhii" in key.casefold():
+                removed = True
+                continue
+            if key == "band_names" and isinstance(item, list):
+                filtered = [
+                    band for band in item
+                    if not _is_suhii_identifier(band)
+                ]
+                removed = removed or len(filtered) != len(item)
+                cleaned[key] = filtered
+                continue
+            result, item_removed = _strip_suhii(item)
+            removed = removed or item_removed
+            if result is not _DROP:
+                cleaned[key] = result
+        return cleaned, removed
+    if isinstance(value, list):
+        cleaned, removed = [], False
+        for item in value:
+            result, item_removed = _strip_suhii(item)
+            removed = removed or item_removed
+            if result is not _DROP:
+                cleaned.append(result)
+        return cleaned, removed
+    return value, False
+
+
+def suppress_unapproved_suhii(value: dict[str, Any]) -> dict[str, Any]:
+    """Remove SUHII values from legacy evidence payloads and disclose suppression."""
+    sanitized, removed = _strip_suhii(value)
+    if sanitized is _DROP:
+        sanitized = {}
+    if removed:
+        sanitized["disabled_content"] = {"suhii": SUHII_DISABLED_REASON}
+    return sanitized
 
 
 def _empty_layer(spec) -> dict[str, Any]:
@@ -38,7 +87,11 @@ def _empty_layer(spec) -> dict[str, Any]:
     return MapLayer(
         id=identifier, name=name, variable=variable, status="unavailable",
         kind="modelled" if kind == "estimated" else kind, unit=unit,
-        reason="No georeferenced evidence is available for this layer.",
+        reason=(
+            SUHII_DISABLED_REASON
+            if identifier in DISABLED_LAYERS
+            else "No georeferenced evidence is available for this layer."
+        ),
     ).model_dump()
 
 
@@ -65,6 +118,70 @@ def _valid_geojson(value: Any) -> dict[str, Any] | None:
     return value
 
 
+def verify_landsat_raster_observations(
+    payload: dict[str, Any],
+    provenance: dict[str, Any] | None = None,
+) -> bool:
+    """Verify that a Landsat asset is backed by an accessible, QA-masked GeoTIFF raster with valid observations."""
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("synthetic") is True:
+        return False
+    if provenance and provenance.get("synthetic") is True:
+        return False
+
+    cache = payload.get("cache")
+    if not isinstance(cache, dict):
+        return False
+    cache_key = cache.get("key")
+    if not isinstance(cache_key, str) or len(cache_key) != 64 or any(c not in "0123456789abcdef" for c in cache_key):
+        return False
+
+    import rasterio
+    import numpy as np
+
+    from app.services.landsat import _cache_dir
+    raster_path = _cache_dir() / f"{cache_key}.tif"
+    if not raster_path.is_file():
+        return False
+
+    try:
+        with rasterio.open(raster_path) as raster:
+            if not raster.crs or "lst" not in raster.descriptions:
+                return False
+            lst_index = raster.descriptions.index("lst") + 1
+            mask = raster.read_masks(lst_index)
+            valid_count = int(mask.astype(bool).sum())
+            if valid_count <= 0:
+                return False
+            data = raster.read(lst_index)
+            valid_pixels = data[mask > 0]
+            if len(valid_pixels) == 0:
+                return False
+            if not np.all(np.isfinite(valid_pixels)):
+                return False
+            min_val = float(np.min(valid_pixels))
+            max_val = float(np.max(valid_pixels))
+            if min_val < -50.0 or max_val > 80.0:
+                return False
+    except Exception:
+        return False
+
+    meta = provenance or payload.get("provenance") or payload.get("metadata") or {}
+    obs_time = (
+        meta.get("observation_time")
+        or meta.get("acquisition_dates")
+        or payload.get("acquisition_dates")
+        or (payload.get("metadata") or {}).get("acquisition_dates")
+    )
+    if not obs_time:
+        return False
+    if isinstance(obs_time, list) and len(obs_time) == 0:
+        return False
+
+    return True
+
+
 def live_assets(city: str, category: str | None = None) -> list[dict[str, Any]]:
     """Exclude demos and legacy unscoped/unparseable evidence at the boundary."""
     result = []
@@ -82,6 +199,12 @@ def live_assets(city: str, category: str | None = None) -> list[dict[str, Any]]:
             continue
         if metadata.get("city") != city or metadata.get("mode") != "live":
             continue
+        if asset.get("category") in {"satellite", "landsat"} or metadata.get("category") in {"satellite", "landsat"}:
+            is_ready = verify_landsat_raster_observations(payload, metadata)
+            asset["analysis_ready"] = is_ready
+            metadata["analysis_ready"] = is_ready
+            if "analysis_ready" in payload:
+                payload["analysis_ready"] = is_ready
         try:
             result.append(EvidenceAsset.model_validate(asset).model_dump())
         except ValidationError:
@@ -91,19 +214,8 @@ def live_assets(city: str, category: str | None = None) -> list[dict[str, Any]]:
 
 
 def live_asset_summaries(city: str) -> list[dict[str, Any]]:
-    """Return validated normal-mode asset metadata without reading payloads."""
-    result = []
-    for asset in asset_summaries(city=city, mode="live"):
-        metadata = asset.get("provenance")
-        if not isinstance(metadata, dict):
-            continue
-        if metadata.get("city") != city or metadata.get("mode") != "live":
-            continue
-        try:
-            result.append(EvidenceAssetSummary.model_validate(asset).model_dump())
-        except ValidationError:
-            continue
-    return result
+    """Use the same current raster validation as workspace and asset detail."""
+    return [asset_summary(asset) for asset in live_assets(city)]
 
 
 def asset_summary(asset: dict[str, Any]) -> dict[str, Any]:
@@ -127,7 +239,15 @@ def get_asset(identifier: str, city: str) -> dict[str, Any]:
         or payload_metadata.get("synthetic") is True
     ):
         raise HTTPException(404, "Evidence asset not found in this city's normal workspace.")
-    return EvidenceAsset.model_validate(asset).model_dump()
+    if asset.get("category") in {"satellite", "landsat"} or metadata.get("category") in {"satellite", "landsat"}:
+        is_ready = verify_landsat_raster_observations(payload, metadata)
+        asset["analysis_ready"] = is_ready
+        metadata["analysis_ready"] = is_ready
+        if "analysis_ready" in payload:
+            payload["analysis_ready"] = is_ready
+    result = EvidenceAsset.model_validate(asset).model_dump()
+    result["payload"] = suppress_unapproved_suhii(result["payload"])
+    return result
 
 
 def _layer_from_asset(asset, template, **changes):
@@ -165,13 +285,18 @@ def map_layers(city: str, stored: list[dict[str, Any]] | None = None) -> list[di
     # Oldest first: later successful observations supersede older evidence.
     for asset in reversed(stored):
         payload, meta = asset["payload"], asset["provenance"]
+        if payload.get("cache") and not asset["analysis_ready"]:
+            # A stale embedded preview must not outlive its verified source raster.
+            continue
         supplied_layers = payload.get("layers") or []
         if isinstance(supplied_layers, dict):
             supplied_layers = list(supplied_layers.values())
         for supplied in supplied_layers:
-            if not isinstance(supplied, dict) or not supplied.get("id"):
+            if not isinstance(supplied, dict) or not isinstance(supplied.get("id"), str):
                 continue
             identifier = supplied["id"]
+            if _is_suhii_identifier(identifier):
+                continue
             template = layers.get(identifier) or _empty_layer((identifier, identifier.replace("_", " ").title(), identifier, "observed", None))
             candidate = _layer_from_asset(asset, template, **{k: v for k, v in supplied.items() if k in MapLayer.model_fields})
             candidate["asset_id"] = asset["id"]
@@ -189,6 +314,8 @@ def map_layers(city: str, stored: list[dict[str, Any]] | None = None) -> list[di
         samples = payload.get("samples")
         if isinstance(samples, dict):
             for identifier in ("lst", "suhii", "ndvi", "land_cover", "population"):
+                if identifier in DISABLED_LAYERS:
+                    continue
                 sample = _sample_layer(asset, layers[identifier], samples)
                 if sample:
                     layers[identifier] = sample
@@ -196,7 +323,7 @@ def map_layers(city: str, stored: list[dict[str, Any]] | None = None) -> list[di
         # Existing Sentinel index grids already carry their true affine/CRS.
         if all(key in payload for key in ("crs", "transform", "shape")):
             for identifier, index in (payload.get("indices") or {}).items():
-                if not isinstance(index, dict) or "grid" not in index:
+                if _is_suhii_identifier(identifier) or not isinstance(index, dict) or "grid" not in index:
                     continue
                 try:
                     raster = RasterGrid(
@@ -264,9 +391,18 @@ def workspace(city: str) -> dict[str, Any]:
     capabilities["explainability"] = {"status": "unavailable", "reason": "No validated model explanation is available.", "asset_ids": []}
     capabilities["reports"] = {"status": "available" if stored else "unavailable", "reason": None if stored else "Retrieve evidence before generating an evidence report.", "asset_ids": [a["id"] for a in stored]}
     observed = by_layer["lst"]
-    ready = observed["status"] == "available" and observed["kind"] == "observed" and bool(observed["observation_time"])
+    ready = (
+        observed["status"] == "available"
+        and observed["kind"] == "observed"
+        and bool(observed["observation_time"])
+        and any(
+            asset["id"] == observed["asset_id"] and asset["analysis_ready"]
+            for asset in stored
+        )
+    )
     return {
         "schema_version": "1", "city": city, "center": CITIES[city], "mode": "normal",
+        "boundary_validation_status": "candidate" if city == "Ahmedabad" else "unverified",
         "analysis": {"status": "available" if ready else "unavailable", "synthetic": False,
                      "dataset_id": observed["asset_id"] if ready else None,
                      "reason": None if ready else "No verified surface-temperature observations with acquisition dates are available."},

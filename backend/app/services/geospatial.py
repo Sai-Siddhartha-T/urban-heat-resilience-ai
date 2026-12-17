@@ -695,10 +695,10 @@ AHMEDABAD_AMC_48_WARDS: List[Dict[str, Any]] = [
 
 
 def ahmedabad_amc_wards(delta_deg: float = 0.009) -> gpd.GeoDataFrame:
-    """Generate GeoDataFrame of Ahmedabad Municipal Corporation (AMC) 48 wards.
+    """Legacy demonstration boxes, NOT municipal ward boundaries or measured geography.
 
-    Creates polygon boundaries centered around authentic AMC ward centroids across
-    all 7 administrative zones (West, North West, South West, Central, North, East, South).
+    Retained for compatibility with demonstration tests only. Authoritative analysis
+    must use the separately versioned and reviewed boundary registry.
     """
     features = []
     for w in AHMEDABAD_AMC_48_WARDS:
@@ -711,6 +711,8 @@ def ahmedabad_amc_wards(delta_deg: float = 0.009) -> gpd.GeoDataFrame:
             "name": w["name"],
             "zone": w["zone"],
             "ward_name": f"{w['name']} ({w['zone']} Zone)",
+            "boundary_validation_status": "synthetic_demonstration",
+            "authoritative_analysis_allowed": False,
             "latitude": lat,
             "longitude": lon,
         })
@@ -727,17 +729,9 @@ def compile_analysis_ready_dataset(
     rural_reference: Optional[float] = None,
     live_records: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Compile acquired live environmental evidence into an analysis-ready zone FeatureCollection.
-
-    Ensures:
-    - metadata['analysis_ready'] == True
-    - metadata['synthetic'] == False
-    - metadata['rural_method'] is documented
-    - metadata['crs'] == 'EPSG:4326'
-    - Every feature has finite numeric 'lst' and 'rural_reference' properties.
-
-    Fulfills `app.services.state.real_dataset_ready()` validation contract.
-    """
+    """Disabled legacy promotion: coordinate-derived values are not observations."""
+    raise ValueError("Legacy analytical promotion is disabled: verified ward geometry, measured raster aggregation and an approved rural reference are required.")
+    # Historical implementation retained for review, unreachable by design.
     from datetime import datetime, timezone
     from app.db import records as db_records
 

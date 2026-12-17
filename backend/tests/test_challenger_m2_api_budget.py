@@ -404,10 +404,10 @@ def test_router_data_edge_cases(client):
         json={"start_date": "2025-06-01", "end_date": "2025-05-01"}
     ).status_code == 422
 
-    # Ingest: date range > 366 days
+    # Ingest: date range exceeds the five-year temporal analysis contract.
     assert client.post(
         "/api/data/ingest",
-        json={"start_date": "2024-01-01", "end_date": "2025-02-01"}
+        json={"start_date": "2020-01-01", "end_date": "2025-02-01"}
     ).status_code == 422
 
     # Ingest: invalid GeoJSON boundary (Point instead of Polygon)

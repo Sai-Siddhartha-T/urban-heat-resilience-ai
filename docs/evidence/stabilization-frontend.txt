@@ -1,0 +1,14 @@
+
+> heatwise@0.1.0 test
+> vitest run --reporter=dot
+
+
+ RUN  v3.2.7 D:/Urban-Heat-Resilience-AI/frontend
+
+···························································································
+
+ Test Files  11 passed (11)
+      Tests  91 passed (91)
+   Start at  21:37:21
+   Duration  5.86s (transform 3.66s, setup 0ms, collect 13.10s, tests 616ms, environment 9ms, prepare 10.49s)
+

@@ -1,0 +1,36 @@
+{
+  "id": "delhi-core-test",
+  "city": "Delhi",
+  "label": "Delhi core study area (not municipal extent)",
+  "kind": "test_area",
+  "approved_for_citywide_analysis": false,
+  "crs": "EPSG:4326",
+  "source": "0.10 degree study window around Heatwise city reference point",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          77.259,
+          28.5639
+        ],
+        [
+          77.259,
+          28.6639
+        ],
+        [
+          77.159,
+          28.6639
+        ],
+        [
+          77.159,
+          28.5639
+        ],
+        [
+          77.259,
+          28.5639
+        ]
+      ]
+    ]
+  }
+}

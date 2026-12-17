@@ -26,6 +26,9 @@ export interface DataIngestRequest {
   latitude?: number;
   longitude?: number;
   boundary?: GeoJSONPolygon | string | null;
+  rural_boundary?: GeoJSONPolygon | string | null;
+  cloud_cover_max_pct?: number;
+  st_qa_max_k?: number;
   source: IngestSource | string;
   start_date?: string; // "YYYY-MM-DD"
   end_date?: string;   // "YYYY-MM-DD"

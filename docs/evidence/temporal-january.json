@@ -1,0 +1,1 @@
+{"frequency": "monthly", "products": [{"label": "2025-01", "status": "missing", "period": ["2025-01-01", "2025-01-31"], "reason": "No valid Landsat composite pixels remain inside the requested AOI."}], "is_live_temperature": false, "limitations": ["Uneven clear-sky sampling can bias seasonal comparisons.", "Clipped date windows may represent partial seasons."]}

@@ -1,0 +1,36 @@
+{
+  "id": "hyderabad-core-test",
+  "city": "Hyderabad",
+  "label": "Hyderabad core study area (not municipal extent)",
+  "kind": "test_area",
+  "approved_for_citywide_analysis": false,
+  "crs": "EPSG:4326",
+  "source": "0.10 degree study window around Heatwise city reference point",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          78.5367,
+          17.335
+        ],
+        [
+          78.5367,
+          17.435000000000002
+        ],
+        [
+          78.4367,
+          17.435000000000002
+        ],
+        [
+          78.4367,
+          17.335
+        ],
+        [
+          78.5367,
+          17.335
+        ]
+      ]
+    ]
+  }
+}

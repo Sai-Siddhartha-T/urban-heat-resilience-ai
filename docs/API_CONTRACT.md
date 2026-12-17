@@ -6,9 +6,12 @@ These additive endpoints support normal operation without synthetic zones or a t
 
 * `GET /api/workspace?city=Ahmedabad`: a normal-mode workspace; never triggers training, demo creation or external retrieval.
 * `GET /api/data/assets?city=Ahmedabad&category=weather`: summary list, latest first. `category` is optional. Demo and unscoped legacy records are excluded.
-* `GET /api/data/assets/{id}?city=Ahmedabad`: one summary plus `payload`; another city's ID returns 404. A city is required.
+* `GET /api/data/assets/{id}?city=Ahmedabad`: one summary plus `payload`; SUHII values in legacy payloads are suppressed and disclosed in `disabled_content`. Another city's ID returns 404. A city is required.
+* `GET /api/data/assets/{id}/rasters/{lst|ndvi|ndbi|suhii}?city=Ahmedabad`: download an available native-grid Landsat GeoTIFF band; `suhii` returns 409 until its reference geometry and methodology are approved.
 * `GET /api/data/layers?city=Ahmedabad`: `{city,layers}`; every supported layer is listed, including unavailable layers.
 * Existing `POST /api/data/ingest`: retrieves and persists evidence, then invalidates the client's workspace/assets/layers queries. Normal evidence never activates a model automatically.
+
+For Landsat, POST `/api/data/ingest` with `source:"earth_engine"`, `satellite_product:"landsat"`, a GeoJSON `boundary`, and `start_date`/`end_date` (up to five years). Optional `cloud_cover_max_pct` defaults to 30 and `st_qa_max_k` defaults to 2 K. Live SUHII is disabled; a supplied `rural_boundary` is rejected before retrieval or cache access. Legacy SUHII fields are suppressed from asset details and raw records, not promoted as a map layer, and its GeoTIFF route returns 409. The response and evidence asset record each selected scene's ID, platform, acquisition time, processing level, scene cloud metadata, valid coverage and processing status, plus masked raster and composite coverage metadata. Cache identity includes project, geometry, date range and quality parameters. `GET /api/data/layers` exposes observed LST/NDVI/NDBI; SUHII is listed as unavailable with the approval requirement.
 
 Supported city values are exactly `Ahmedabad`, `Delhi`, and `Hyderabad`. Coordinates in GeoJSON are longitude, latitude in WGS84. `center` is latitude, longitude for Leaflet. Dates are source dates or ISO 8601 timestamps; source timestamps are never replaced by retrieval time.
 
@@ -28,7 +31,7 @@ Supported city values are exactly `Ahmedabad`, `Delhi`, and `Hyderabad`. Coordin
 }
 ```
 
-`analysis.available` means verified observed surface-temperature evidence is present. It does **not** mean an ML model is trained or validated. Consult `capabilities.prediction` and `capabilities.explainability` separately. Capability values are `{status:'available'|'partial'|'unavailable',reason:string|null,asset_ids:string[]}`. A weather-only workspace is useful and returns HTTP 200.
+`analysis.available` means an observed LST asset has explicitly been marked analysis-ready. A retrieved Landsat asset is evidence-only until separately validated for analysis and does **not** imply a trained or validated ML model. Consult `capabilities.prediction` and `capabilities.explainability` separately. Capability values are `{status:'available'|'partial'|'unavailable',reason:string|null,asset_ids:string[]}`. A weather-only workspace is useful and returns HTTP 200.
 
 ## Evidence asset
 
@@ -76,10 +79,29 @@ limitations: string[]
 
 An available layer must contain genuine georeferenced observations/estimates. Missing layers have null geometry and an actionable `reason`. `geojson.features[].properties.value` is the selected numeric value (null for missing); retain original station/zone properties for selection. Feature dates and units override layer-wide metadata when observations differ. Do not manufacture polygons for station coverage or empty maps.
 
-`RasterGrid` is `{crs:string,transform:[a,b,c,d,e,f],shape:[height,width],values:(number|null)[][],bounds:[west,south,east,north]|null}`. Affine order follows Rasterio: `x=a*col+b*row+c`, `y=d*col+e*row+f`. Values and the affine refer to the **actual processed raster**, never an illustrative grid. Bounds, when supplied, are WGS84. Display code must respect CRS and rotated affine transforms. Pixel nulls are no-data, not zero. Native resolution and processing limitations must remain in metadata when a display grid is aggregated.
+`RasterGrid` is `{crs:string,transform:[a,b,c,d,e,f],shape:[height,width],values:(number|null)[][],bounds:[west,south,east,north]|null}`. Affine order follows Rasterio: `x=a*col+b*row+c`, `y=d*col+e*row+f`. Values and the affine refer to a georeferenced display grid derived from the cached native GeoTIFF. Bounds, when supplied, are WGS84. Pixel nulls are no-data, not zero. Native resolution and processing limitations must remain in metadata when a display grid is aggregated. Landsat LST is delivered on a 30 m grid but has 100 m native thermal sampling.
 
 ## Failure and demo behavior
 
 Unavailability of one source does not turn the workspace into a 409 or create invented data. Invalid cities/requests return 422; unavailable asset IDs return 404. Source request failures return a useful upstream error and leave existing evidence intact. Source credentials configured, authentication successful, latest retrieval successful and last success time are distinct statuses.
 
 Normal workspace/assets/layers always exclude demo evidence, even if a demo is activated elsewhere. Legacy analysis accepts explicit `mode=demo` for GET or `mode:'demo'` in request JSON; a development `HEATWISE_DEMO_MODE=1` flag remains supported for existing demo tests. Cache entries for normal and demo analysis are separate. No demographic values, heat values, metrics, SHAP, or intervention cooling are filled to satisfy these contracts.
+
+## Verified observations and local tools
+
+Use the project virtual environment from the repository root on Windows.
+
+```powershell
+.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8500
+```
+
+Normal mode requires a registered Landsat product and its matching local GeoTIFF. A new Docker image contains boundaries only. Back up both the database and raster cache before migrating observations.
+
+- GET /api/observations?city=Ahmedabad returns the selected study area, observed statistics, previous composites, hotspot geometry and map previews.
+- GET /api/observations/point accepts city, product, latitude and longitude for native pixel inspection.
+- GET /api/observations/report accepts city and an optional product digest. It returns the selection, typed evidence and a Markdown report.
+- POST /api/observations/ask accepts city, product digest, question and optional provider. The default local topic matcher uses the selected raster. Choosing nugen permits sending an unmatched question for topic classification. No remote numerical output enters the answer.
+
+For a local MCP client, set its working directory to backend and use the absolute path to the virtual environment Python executable with arguments `-m app.observed_mcp`. The stdio server exposes observed_report(city, product). It reads local evidence directly and requires a trusted local client.
+
+Coverage refers to the recorded study area. The historical composite cannot establish citywide risk, forecast performance, intervention effects or feasibility. See [the Ahmedabad example](evidence/ahmedabad-observed-report.md).

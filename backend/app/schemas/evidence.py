@@ -97,6 +97,7 @@ class AnalysisAvailability(EvidenceModel):
 
 
 class WorkspaceResponse(EvidenceModel):
+    boundary_validation_status: Literal["candidate", "unverified", "verified"] = "unverified"
     schema_version: Literal["1"] = "1"
     city: CityName
     center: tuple[float, float]

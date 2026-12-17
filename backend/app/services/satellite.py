@@ -17,6 +17,7 @@ This module provides production-grade Earth Observation (EO) ingestion pipelines
 
 from __future__ import annotations
 
+from app.settings import env
 import logging
 import os
 import sys
@@ -83,7 +84,7 @@ def _ensure_ee_initialized(project: Optional[str] = None) -> Any:
     if ee_mod is None:
         raise ValueError("EARTH_ENGINE_PROJECT and Google application credentials are required.")
 
-    p = project or os.getenv("EARTH_ENGINE_PROJECT")
+    p = project or env("EARTH_ENGINE_PROJECT")
     if not p:
         raise ValueError("EARTH_ENGINE_PROJECT and Google application credentials are required.")
 
@@ -317,8 +318,8 @@ def sentinel_indices(catalog: Dict[str, Any], lat: float, lon: float) -> Dict[st
         "GDAL_HTTP_TIMEOUT": "25",
         "GDAL_HTTP_MAX_RETRY": "1",
     }
-    if os.getenv("HTTPS_PROXY"):
-        options["GDAL_HTTP_PROXY"] = os.environ["HTTPS_PROXY"]
+    if env("HTTPS_PROXY"):
+        options["GDAL_HTTP_PROXY"] = env("HTTPS_PROXY")
 
     with rasterio.Env(**options):
         for key in ["red", "nir", "green", "swir16", "scl"]:
@@ -458,8 +459,8 @@ def landsat_indices(catalog: Dict[str, Any], lat: float, lon: float) -> Dict[str
         "GDAL_HTTP_TIMEOUT": "25",
         "GDAL_HTTP_MAX_RETRY": "1",
     }
-    if os.getenv("HTTPS_PROXY"):
-        options["GDAL_HTTP_PROXY"] = os.environ["HTTPS_PROXY"]
+    if env("HTTPS_PROXY"):
+        options["GDAL_HTTP_PROXY"] = env("HTTPS_PROXY")
 
     asset_keys = {
         "thermal": ["lwir11", "st_b10", "ST_B10", "thermal"],
@@ -782,7 +783,7 @@ def synthetic_satellite_fallback(
 def fetch_landsat8(start_date: str, end_date: str, geometry_geojson: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch Landsat 8/9 Level-2 data via GEE or return labelled synthetic fallback."""
     ee_mod = _get_ee()
-    has_project = bool(os.getenv("EARTH_ENGINE_PROJECT"))
+    has_project = bool(env("EARTH_ENGINE_PROJECT"))
     is_mock = isinstance(ee_mod, (MagicMock, Mock)) or getattr(getattr(ee_mod, "data", None), "_initialized", False)
 
     if ee_mod is None or (not has_project and not is_mock):
@@ -885,7 +886,7 @@ def fetch_landsat8(start_date: str, end_date: str, geometry_geojson: Dict[str, A
 def fetch_sentinel2(start_date: str, end_date: str, geometry_geojson: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch Sentinel-2 Level-2A optical imagery via GEE or return labelled synthetic fallback."""
     ee_mod = _get_ee()
-    has_project = bool(os.getenv("EARTH_ENGINE_PROJECT"))
+    has_project = bool(env("EARTH_ENGINE_PROJECT"))
     is_mock = isinstance(ee_mod, (MagicMock, Mock)) or getattr(getattr(ee_mod, "data", None), "_initialized", False)
 
     if ee_mod is None or (not has_project and not is_mock):
@@ -962,7 +963,7 @@ def fetch_sentinel2(start_date: str, end_date: str, geometry_geojson: Dict[str, 
 def fetch_modis_lst(start_date: str, end_date: str, geometry_geojson: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch MODIS MOD11A2 Land Surface Temperature via GEE or return labelled synthetic fallback."""
     ee_mod = _get_ee()
-    has_project = bool(os.getenv("EARTH_ENGINE_PROJECT"))
+    has_project = bool(env("EARTH_ENGINE_PROJECT"))
     is_mock = isinstance(ee_mod, (MagicMock, Mock)) or getattr(getattr(ee_mod, "data", None), "_initialized", False)
 
     if ee_mod is None or (not has_project and not is_mock):

@@ -1,5 +1,6 @@
 """Google Gemini LLM provider implementation with model discovery, retries, and rate-limit handling."""
 
+from app.settings import env
 import asyncio
 import logging
 import os
@@ -29,13 +30,13 @@ class GeminiProvider(BaseLLMProvider):
         1. GEMINI_API_KEY or GOOGLE_API_KEY
         2. AGY_ACCOUNT (as API key token, OAuth token, or via google.auth ADC)
         """
-        key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+        key = env("GEMINI_API_KEY") or env("GOOGLE_API_KEY")
         if key:
             if key.startswith("ya29."):
                 return {"Authorization": f"Bearer {key}"}
             return {"x-goog-api-key": key}
 
-        agy_account = os.getenv("AGY_ACCOUNT")
+        agy_account = env("AGY_ACCOUNT")
         if agy_account:
             if agy_account.startswith("ya29."):
                 return {"Authorization": f"Bearer {agy_account}"}
@@ -59,7 +60,7 @@ class GeminiProvider(BaseLLMProvider):
         return None
 
     def get_model(self) -> str | None:
-        return os.getenv("GEMINI_MODEL") or None
+        return env("GEMINI_MODEL") or None
 
     def is_configured(self) -> bool:
         return bool(self.get_auth_headers() and self.get_model())

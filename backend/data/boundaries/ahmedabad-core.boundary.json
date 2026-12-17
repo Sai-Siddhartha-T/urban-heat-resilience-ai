@@ -1,0 +1,36 @@
+{
+  "id": "ahmedabad-core-test",
+  "city": "Ahmedabad",
+  "label": "Ahmedabad core-area experiment (not municipal extent)",
+  "kind": "test_area",
+  "approved_for_citywide_analysis": false,
+  "crs": "EPSG:4326",
+  "source": "Existing Landsat core-area experiment",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          72.6214,
+          22.9725
+        ],
+        [
+          72.6214,
+          23.0725
+        ],
+        [
+          72.5214,
+          23.0725
+        ],
+        [
+          72.5214,
+          22.9725
+        ],
+        [
+          72.6214,
+          22.9725
+        ]
+      ]
+    ]
+  }
+}

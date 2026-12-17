@@ -21,6 +21,7 @@ def test_models_spatial_evaluation(analysis):
     d, a, i = analysis
     assert len(a["evaluations"]) == 3
     assert a["split"] == {
+        "strategy": "spatial",
         "training": 162,
         "validation": 54,
         "test": 54,

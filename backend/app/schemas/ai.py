@@ -1,5 +1,6 @@
 """Pydantic v2 schemas for Generative AI decision support and chat contracts."""
 
+from app.settings import env
 import os
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -17,14 +18,14 @@ class ChatRequest(StrictModel):
     zone_id: str | None = None
     features: dict[str, float] | None = None
     message: str = Field(min_length=1, max_length=2000)
-    provider: Literal["auto", "groq", "gemini", "local"] = "auto"
+    provider: Literal["auto", "nugen", "groq", "gemini", "local"] = "auto"
 
     @model_validator(mode="before")
     @classmethod
     def resolve_mode_default(cls, values: Any) -> Any:
         if isinstance(values, dict):
             if values.get("mode") is None:
-                if os.getenv("HEATWISE_DEMO_MODE") == "1" or os.getenv("TESTING") == "1":
+                if env("HEATWISE_DEMO_MODE") == "1" or env("TESTING") == "1":
                     values["mode"] = "demo"
         return values
 

@@ -265,7 +265,8 @@ def test_mode_resolution_logic(monkeypatch):
 
     monkeypatch.setenv("HEATWISE_MODE", "normal")
     monkeypatch.setenv("TESTING", "1")
-    assert resolve_mode(None) == "demo"
+    # TESTING must never silently authorize synthetic analytical data.
+    assert resolve_mode(None) == "normal"
 
     monkeypatch.setenv("HEATWISE_DEMO_MODE", "0")
     monkeypatch.setenv("HEATWISE_MODE", "0")

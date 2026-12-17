@@ -1,0 +1,443 @@
+{
+  "decision": "candidate_only",
+  "official_comparator": null,
+  "reason": "No independently authenticated current AMC vector boundary obtained.",
+  "ward_count": 48,
+  "all_wards_valid": true,
+  "union": {
+    "valid": true,
+    "crs": "EPSG:4326",
+    "area_km2": 439.4697780635491,
+    "bounds": [
+      72.449281,
+      22.9139487,
+      72.7014909,
+      23.140458
+    ]
+  },
+  "overlaps": [
+    {
+      "ward_indices": [
+        0,
+        1
+      ],
+      "area_km2": 0.14770135090024583
+    },
+    {
+      "ward_indices": [
+        0,
+        5
+      ],
+      "area_km2": 0.0032069155246689917
+    },
+    {
+      "ward_indices": [
+        0,
+        6
+      ],
+      "area_km2": 0.009505867547587725
+    },
+    {
+      "ward_indices": [
+        0,
+        7
+      ],
+      "area_km2": 9.069009675923736e-05
+    },
+    {
+      "ward_indices": [
+        1,
+        2
+      ],
+      "area_km2": 0.004160698025528466
+    },
+    {
+      "ward_indices": [
+        1,
+        4
+      ],
+      "area_km2": 0.0036752905897684397
+    },
+    {
+      "ward_indices": [
+        2,
+        3
+      ],
+      "area_km2": 0.0009946070855088765
+    },
+    {
+      "ward_indices": [
+        2,
+        13
+      ],
+      "area_km2": 0.0072939112879151944
+    },
+    {
+      "ward_indices": [
+        2,
+        14
+      ],
+      "area_km2": 0.37733427231227606
+    },
+    {
+      "ward_indices": [
+        3,
+        12
+      ],
+      "area_km2": 7.209867646802195e-07
+    },
+    {
+      "ward_indices": [
+        3,
+        13
+      ],
+      "area_km2": 6.622486663400196e-05
+    },
+    {
+      "ward_indices": [
+        4,
+        5
+      ],
+      "area_km2": 0.0018332390684548299
+    },
+    {
+      "ward_indices": [
+        4,
+        9
+      ],
+      "area_km2": 0.004464667371132669
+    },
+    {
+      "ward_indices": [
+        4,
+        10
+      ],
+      "area_km2": 0.0002182162081115157
+    },
+    {
+      "ward_indices": [
+        4,
+        11
+      ],
+      "area_km2": 0.007854734859460732
+    },
+    {
+      "ward_indices": [
+        5,
+        6
+      ],
+      "area_km2": 0.020908591675072908
+    },
+    {
+      "ward_indices": [
+        6,
+        7
+      ],
+      "area_km2": 0.014105288122256577
+    },
+    {
+      "ward_indices": [
+        6,
+        8
+      ],
+      "area_km2": 0.00029252023411548
+    },
+    {
+      "ward_indices": [
+        6,
+        9
+      ],
+      "area_km2": 0.00426163950324466
+    },
+    {
+      "ward_indices": [
+        6,
+        23
+      ],
+      "area_km2": 0.0009434493861277442
+    },
+    {
+      "ward_indices": [
+        7,
+        8
+      ],
+      "area_km2": 0.012187921115136181
+    },
+    {
+      "ward_indices": [
+        8,
+        23
+      ],
+      "area_km2": 0.024018728318322857
+    },
+    {
+      "ward_indices": [
+        8,
+        24
+      ],
+      "area_km2": 0.01619460446999449
+    },
+    {
+      "ward_indices": [
+        9,
+        10
+      ],
+      "area_km2": 0.0021360616101500744
+    },
+    {
+      "ward_indices": [
+        9,
+        23
+      ],
+      "area_km2": 1.6640818187966942e-05
+    },
+    {
+      "ward_indices": [
+        10,
+        11
+      ],
+      "area_km2": 2.672045847866684e-05
+    },
+    {
+      "ward_indices": [
+        10,
+        20
+      ],
+      "area_km2": 0.012515995447535417
+    },
+    {
+      "ward_indices": [
+        10,
+        21
+      ],
+      "area_km2": 3.0165753936802502e-05
+    },
+    {
+      "ward_indices": [
+        10,
+        23
+      ],
+      "area_km2": 0.01691319945275446
+    },
+    {
+      "ward_indices": [
+        11,
+        20
+      ],
+      "area_km2": 2.4595263604715003e-06
+    },
+    {
+      "ward_indices": [
+        12,
+        13
+      ],
+      "area_km2": 0.003963662410793549
+    },
+    {
+      "ward_indices": [
+        13,
+        17
+      ],
+      "area_km2": 0.029947684926040472
+    },
+    {
+      "ward_indices": [
+        13,
+        18
+      ],
+      "area_km2": 0.06939216236318647
+    },
+    {
+      "ward_indices": [
+        18,
+        19
+      ],
+      "area_km2": 0.07766250167275779
+    },
+    {
+      "ward_indices": [
+        19,
+        20
+      ],
+      "area_km2": 0.0015238118465619045
+    },
+    {
+      "ward_indices": [
+        19,
+        30
+      ],
+      "area_km2": 0.09004252285569907
+    },
+    {
+      "ward_indices": [
+        19,
+        31
+      ],
+      "area_km2": 0.0010650550649258222
+    },
+    {
+      "ward_indices": [
+        20,
+        27
+      ],
+      "area_km2": 0.0014830187233057805
+    },
+    {
+      "ward_indices": [
+        20,
+        32
+      ],
+      "area_km2": 0.0010304389804112724
+    },
+    {
+      "ward_indices": [
+        21,
+        22
+      ],
+      "area_km2": 0.026702857795583318
+    },
+    {
+      "ward_indices": [
+        21,
+        26
+      ],
+      "area_km2": 0.01780368950824905
+    },
+    {
+      "ward_indices": [
+        22,
+        26
+      ],
+      "area_km2": 0.028987999281803147
+    },
+    {
+      "ward_indices": [
+        23,
+        24
+      ],
+      "area_km2": 0.0034997699181797217
+    },
+    {
+      "ward_indices": [
+        23,
+        25
+      ],
+      "area_km2": 0.002846558239122387
+    },
+    {
+      "ward_indices": [
+        24,
+        25
+      ],
+      "area_km2": 0.008689759466097922
+    },
+    {
+      "ward_indices": [
+        24,
+        36
+      ],
+      "area_km2": 0.0030978607196833472
+    },
+    {
+      "ward_indices": [
+        25,
+        26
+      ],
+      "area_km2": 0.007249966694790404
+    },
+    {
+      "ward_indices": [
+        25,
+        36
+      ],
+      "area_km2": 0.0003845577990137972
+    },
+    {
+      "ward_indices": [
+        26,
+        35
+      ],
+      "area_km2": 0.03245577726288873
+    },
+    {
+      "ward_indices": [
+        27,
+        31
+      ],
+      "area_km2": 0.0010967435541354425
+    },
+    {
+      "ward_indices": [
+        27,
+        32
+      ],
+      "area_km2": 0.00466138264048961
+    },
+    {
+      "ward_indices": [
+        30,
+        31
+      ],
+      "area_km2": 0.04009201867329888
+    },
+    {
+      "ward_indices": [
+        31,
+        32
+      ],
+      "area_km2": 0.0008366858317760053
+    },
+    {
+      "ward_indices": [
+        31,
+        38
+      ],
+      "area_km2": 0.1089940076108158
+    },
+    {
+      "ward_indices": [
+        32,
+        33
+      ],
+      "area_km2": 0.006319142936859746
+    },
+    {
+      "ward_indices": [
+        33,
+        34
+      ],
+      "area_km2": 0.0034679193144720047
+    },
+    {
+      "ward_indices": [
+        33,
+        35
+      ],
+      "area_km2": 2.1318765215575697e-05
+    },
+    {
+      "ward_indices": [
+        34,
+        37
+      ],
+      "area_km2": 0.000644213173068456
+    },
+    {
+      "ward_indices": [
+        35,
+        36
+      ],
+      "area_km2": 5.819356828904711e-05
+    },
+    {
+      "ward_indices": [
+        37,
+        44
+      ],
+      "area_km2": 0.0003191554008497333
+    }
+  ],
+  "interior_ring_count": 100,
+  "coverage_comparison": "blocked: authoritative comparator missing",
+  "gaps": "Interior rings are potential gaps or intentional exclusions; require official comparison."
+}

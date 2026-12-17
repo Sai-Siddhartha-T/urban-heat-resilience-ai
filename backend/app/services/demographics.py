@@ -15,6 +15,7 @@ fallback labeling, ensuring system resilience in offline or rate-limited environ
 
 from __future__ import annotations
 
+from app.settings import env
 import asyncio
 import copy
 import logging
@@ -1132,7 +1133,7 @@ async def fetch_census(
     country_iso = COUNTRY_ISO_MAP.get(country_clean, country_clean)
 
     # Replace hardcoded US Census (api.census.gov) with authentic municipal endpoints for Indian target cities
-    url = endpoint_url or os.getenv("CENSUS_API_URL")
+    url = endpoint_url or env("CENSUS_API_URL")
     if not url:
         if city.lower() in ("ahmedabad", "delhi", "hyderabad") or country_iso == "IND":
             url = f"https://censusindia.gov.in/api/v1/municipal_wards/{city.lower()}"

@@ -13,6 +13,7 @@ from app.services.llm.guardrails import (
 )
 from app.services.llm.gemini import gemini_provider
 from app.services.llm.groq import groq_provider
+from app.services.llm.nugen import nugen_provider
 from app.services.llm.provider import BaseLLMProvider, sanitize_error
 
 log = logging.getLogger("heatwise.llm.fallback")
@@ -27,6 +28,7 @@ SETUP_GUIDANCE = (
 )
 
 PROVIDERS: dict[str, BaseLLMProvider] = {
+    "nugen": nugen_provider,
     "groq": groq_provider,
     "gemini": gemini_provider,
 }

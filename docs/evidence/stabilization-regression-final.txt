@@ -1,0 +1,13 @@
+......                                                                   [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\_pytest\config\__init__.py:1636
+  D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\config\__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+backend/tests/test_stabilization.py::test_invalid_temporal_dates_cannot_become_row_order
+  D:\Urban-Heat-Resilience-AI\backend\app\services\features.py:452: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+    series_time = pd.to_datetime(frame[detected_col], errors="coerce")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 2 warnings in 19.45s

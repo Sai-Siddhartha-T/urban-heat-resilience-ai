@@ -6,6 +6,7 @@ and SHAP value persistence.
 
 from __future__ import annotations
 
+from app.settings import env
 import logging
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ from app.services.features import DEFAULT_FEATURES, FEATURES
 
 logger = logging.getLogger("heatwise.xai")
 
-MODEL_DIR = Path(os.getenv("MODEL_DIR", str(ROOT / "models")))
+MODEL_DIR = Path(env("MODEL_DIR", str(ROOT / "models")))
 MODEL_DIR.mkdir(exist_ok=True, parents=True)
 
 NON_CAUSAL_DISCLAIMER: str = (
@@ -84,13 +85,33 @@ def format_understandable_contributions(
 
 def get_model_dir() -> Path:
     """Return current MODEL_DIR respecting runtime environment variable changes."""
-    p = Path(os.getenv("MODEL_DIR", str(MODEL_DIR)))
+    p = Path(env("MODEL_DIR", str(MODEL_DIR)))
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 
+class NativeXGBoostExplainer:
+    """Persistable exact TreeSHAP adapter using XGBoost's supported prediction API."""
+    def __init__(self, model):
+        self.booster = model.get_booster()
+        self.iteration_end = getattr(model, "best_iteration", None)
+
+    def __call__(self, X):
+        import xgboost as xgb
+        values = self.booster.predict(
+            xgb.DMatrix(X, feature_names=self.booster.feature_names),
+            pred_contribs=True, approx_contribs=False,
+            iteration_range=(0, 0 if self.iteration_end is None else self.iteration_end + 1),
+        )
+        if values.ndim != 2:
+            raise ValueError("Heatwise requires single-output regression explanations.")
+        return shap.Explanation(values=values[:, :-1], base_values=values[:, -1], data=X)
+
+
 def create_tree_explainer(model: Any) -> shap.TreeExplainer:
     """Create a TreeExplainer for a trained tree ensemble (RF, XGBoost, LightGBM)."""
+    if type(model).__module__.startswith("xgboost"):
+        return NativeXGBoostExplainer(model)
     try:
         return shap.TreeExplainer(model)
     except Exception as exc:

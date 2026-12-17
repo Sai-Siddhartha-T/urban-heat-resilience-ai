@@ -1,5 +1,6 @@
 """Metadata and results in SQLAlchemy; boundaries use PostGIS on PostgreSQL."""
 
+from app.settings import env
 import atexit
 import os
 from contextlib import contextmanager
@@ -9,12 +10,10 @@ from pathlib import Path
 from sqlalchemy import create_engine, String, JSON, DateTime, Text, Boolean, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from geoalchemy2 import Geometry
-from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT.parent / ".env")
 (ROOT / "data").mkdir(exist_ok=True)
-URL = os.getenv("DATABASE_URL") or f"sqlite:///{ROOT}/data/heatwise.db"
+URL = env("DATABASE_URL") or f"sqlite:///{ROOT}/data/heatwise.db"
 if URL.startswith("postgres://"):
     URL = URL.replace("postgres://", "postgresql://", 1)
 

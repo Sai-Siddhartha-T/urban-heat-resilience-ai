@@ -1,0 +1,6 @@
+9.14.6206
+Windows fatal exception: access violation
+
+Current thread 0x00005970 (most recent call first):
+  File "D:\Urban-Heat-Resilience-AI\work\ortools-9.14\ortools\sat\python\cp_model.py", line 2500 in solve
+  File "<string>", line 1 in <module>

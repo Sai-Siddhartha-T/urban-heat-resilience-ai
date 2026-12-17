@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter
 from app.db import save, records
 from app.schemas import OptimizationRequest, OptimizationResponse
-from app.services.optimization import optimize
+from app.services.solver_worker import isolated as optimize
 from app.services.state import state, zone
 
 router = APIRouter(prefix="/api/optimization", tags=["optimization"])

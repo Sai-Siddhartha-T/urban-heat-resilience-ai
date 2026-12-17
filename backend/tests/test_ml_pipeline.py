@@ -83,6 +83,7 @@ def test_modular_architecture_exports():
     assert hasattr(ml_unified, "validate_no_leakage")
     assert hasattr(ml_unified, "FEATURES")
 
+
     # Training module
     assert hasattr(ml_unified, "train")
     assert hasattr(ml_unified, "evaluate_models")
@@ -382,3 +383,21 @@ def test_api_xai_shap_endpoints(client):
     assert res_get_city.status_code == 200
     assert "shap_values" in res_get_city.json()
     assert "global_importance" in res_get_city.json()
+
+
+
+def test_native_xgboost_explanations_survive_persistence(synthetic_data, tmp_path):
+    """Reuse the existing test fixture; native TreeSHAP must match actual predictions."""
+    import xgboost as xgb
+    from app.services.xai import NativeXGBoostExplainer
+    frame = extract_feature_frame(synthetic_data)
+    X = frame[FEATURES].to_numpy(dtype=float)
+    y = frame['observed_suhii'].to_numpy(dtype=float)
+    model = xgb.XGBRegressor(n_estimators=8, max_depth=2, n_jobs=1).fit(X, y)
+    explainer = create_tree_explainer(model)
+    assert isinstance(explainer, NativeXGBoostExplainer)
+    path = tmp_path / 'native-explainer.joblib'
+    save_explainer(explainer, path)
+    restored = load_explainer(path)
+    values, bases, _ = explain_predictions(restored, X, FEATURES)
+    np.testing.assert_allclose(values.sum(axis=1) + bases, model.predict(X), atol=1e-5)

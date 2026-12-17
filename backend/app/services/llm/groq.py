@@ -1,5 +1,6 @@
 """Groq LLM provider implementation with model discovery, retries, and rate-limit handling."""
 
+from app.settings import env
 import asyncio
 import logging
 import os
@@ -23,10 +24,10 @@ class GroqProvider(BaseLLMProvider):
     max_retries: int = 2
 
     def get_api_key(self) -> str | None:
-        return os.getenv("GROQ_API_KEY") or None
+        return env("GROQ_API_KEY") or None
 
     def get_model(self) -> str | None:
-        return os.getenv("GROQ_MODEL") or None
+        return env("GROQ_MODEL") or None
 
     def is_configured(self) -> bool:
         return bool(self.get_api_key() and self.get_model())

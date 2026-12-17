@@ -121,6 +121,9 @@ function renderWorkspace(selectedAsset?: EvidenceAsset): string {
 describe("normal-mode evidence workspace", () => {
   it("clearly reports unavailable analysis and shows genuine asset provenance and layer reasons", () => {
     const html = renderWorkspace();
+    expect(html).toContain("Boundary validation:");
+    expect(html).toContain("unverified");
+    expect(html).toContain("require a documented boundary approval");
     expect(html).toContain("Heat analysis unavailable");
     expect(html).toContain("No validated analysis dataset is available");
     expect(html).toContain("Open-Meteo");

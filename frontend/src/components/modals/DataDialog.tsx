@@ -23,6 +23,9 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [boundary, setBoundary] = useState("");
+  const [ruralBoundary, setRuralBoundary] = useState("");
+  const [cloudCoverMax, setCloudCoverMax] = useState(30);
+  const [stQaMax, setStQaMax] = useState(2);
   const [sketchMode, setSketchMode] = useState<"map" | "manual">("map");
   const [rural, setRural] = useState(33);
   const [satelliteProduct, setSatelliteProduct] = useState("landsat");
@@ -40,6 +43,10 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
         rural_reference: rural,
         satellite_product: satelliteProduct,
       };
+      if (source === "earth_engine" && satelliteProduct === "landsat") {
+        body.cloud_cover_max_pct = cloudCoverMax;
+        body.st_qa_max_k = stQaMax;
+      }
       if (lat || lon) {
         body.latitude = Number(lat);
         body.longitude = Number(lon);
@@ -53,6 +60,13 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
           body.boundary = JSON.parse(boundary);
         } catch {
           body.boundary = boundary;
+        }
+        if (source === "earth_engine" && satelliteProduct === "landsat" && ruralBoundary.trim()) {
+          try {
+            body.rural_boundary = JSON.parse(ruralBoundary);
+          } catch {
+            body.rural_boundary = ruralBoundary;
+          }
         }
       }
       return dataService.ingestData(body);
@@ -171,6 +185,32 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
             </label>
           )}
 
+          {source === "earth_engine" && satelliteProduct === "landsat" && (
+            <div className="two-columns">
+              <label>
+                Maximum scene cloud cover (%)
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={cloudCoverMax}
+                  onChange={(e) => setCloudCoverMax(Number(e.target.value))}
+                />
+              </label>
+              <label>
+                Maximum ST_QA uncertainty (K)
+                <input
+                  type="number"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={stQaMax}
+                  onChange={(e) => setStQaMax(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
+
           <div className="two-columns">
             <label>
               Latitude (optional)
@@ -196,17 +236,19 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
 
           <div className="two-columns">
             <label>
-              Start date (optional)
+              Start date {source === "earth_engine" ? "(required)" : "(optional)"}
               <input
                 type="date"
+                required={source === "earth_engine"}
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
               />
             </label>
             <label>
-              End date (optional)
+              End date {source === "earth_engine" ? "(required)" : "(optional)"}
               <input
                 type="date"
+                required={source === "earth_engine"}
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
               />
@@ -258,6 +300,19 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
                       <CheckCircle2 size={13} /> Boundary polygon captured ({boundary.length} chars)
                     </div>
                   )}
+
+                  {source === "earth_engine" && satelliteProduct === "landsat" && (
+                    <label className="mt-2 block">
+                      Separate rural reference polygon (optional GeoJSON; required to calculate SUHII)
+                      <textarea
+                        value={ruralBoundary}
+                        onChange={(e) => setRuralBoundary(e.target.value)}
+                        rows={3}
+                        className="w-full text-xs font-mono p-2 border border-gray-300 rounded"
+                        placeholder='{"type":"Polygon","coordinates":[[[...]]]}'
+                      />
+                    </label>
+                  )}
                 </div>
               ) : (
                 <textarea
@@ -284,7 +339,11 @@ export function DataDialog({ city, close, notify, onDemoMode }: DataDialogProps)
 
           <Button
             onClick={() => ingest.mutate()}
-            disabled={ingest.isPending || Boolean(lat) !== Boolean(lon)}
+            disabled={
+              ingest.isPending ||
+              Boolean(lat) !== Boolean(lon) ||
+              (source === "earth_engine" && (!boundary.trim() || !start || !end))
+            }
           >
             <Database size={16} />
             {ingest.isPending

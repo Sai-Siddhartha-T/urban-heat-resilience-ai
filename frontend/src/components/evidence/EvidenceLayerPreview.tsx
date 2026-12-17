@@ -160,9 +160,57 @@ function GeometryPreview({ geojson }: { geojson: Record<string, unknown> }) {
 function RasterPreview({ layer }: { layer: EvidenceLayer }) {
   const raster = layer.raster;
   if (!raster) return null;
+  const [height, width] = raster.shape;
+  const cellColor = (value: number | null): string => {
+    if (value === null) return "transparent";
+    if (layer.variable === "ndvi") {
+      const hue = Math.max(0, Math.min(120, (value + 0.1) * 120));
+      return `hsl(${hue}, 70%, 42%)`;
+    }
+    if (layer.variable === "ndbi") {
+      const hue = Math.max(0, Math.min(45, 28 - value * 40));
+      return `hsl(${hue}, 78%, 48%)`;
+    }
+    if (layer.variable === "suhii") {
+      return value >= 0 ? "#e44d32" : "#2686b7";
+    }
+    return value >= 44 ? "#c92f48"
+      : value >= 40 ? "#ee6a36"
+        : value >= 36 ? "#f5b441"
+          : value >= 32 ? "#52a9a2"
+            : "#327c91";
+  };
 
   return (
     <div>
+      <svg
+        role="img"
+        aria-label={`Georeferenced ${layer.name} raster preview`}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        style={{ background: "#18232b", border: "1px solid #dfe7df", borderRadius: 8, maxHeight: 420, width: "100%" }}
+      >
+        {raster.values.flatMap((row, rowIndex) =>
+          row.map((value, columnIndex) => value === null ? null : (
+            <rect
+              key={`${rowIndex}-${columnIndex}`}
+              x={columnIndex}
+              y={rowIndex}
+              width="1"
+              height="1"
+              fill={cellColor(value)}
+              aria-label={`${layer.variable} ${value}`}
+            />
+          )),
+        )}
+      </svg>
+      {layer.asset_id && (
+        <p style={{ marginTop: 8 }}>
+          <a href={`/api/data/assets/${encodeURIComponent(layer.asset_id)}/rasters/${encodeURIComponent(layer.variable)}`}>
+            Download native 30 m GeoTIFF
+          </a>
+        </p>
+      )}
       <div style={{ overflowX: "auto" }}>
         <table aria-label={`${layer.name} raster values`} style={{ borderCollapse: "collapse", fontVariantNumeric: "tabular-nums" }}>
           <tbody>

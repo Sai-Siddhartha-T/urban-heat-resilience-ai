@@ -46,7 +46,7 @@ export interface PageDefinition {
 // 10 Canonical Views
 export const PAGES: PageDefinition[] = [
   { slug: "overview", title: "Overview", icon: Compass },
-  { slug: "map", title: "Live Environmental Map", icon: MapIcon },
+  { slug: "map", title: "Environmental Map", icon: MapIcon },
   { slug: "prediction", title: "Heat Analysis", icon: Cpu },
   { slug: "environmental", title: "Environmental Analysis", icon: Activity },
   { slug: "risk", title: "Heat Risk", icon: AlertTriangle },

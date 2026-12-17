@@ -13,7 +13,12 @@ import { EvidenceLayerPreview } from "../components/evidence/EvidenceLayerPrevie
 
 function showValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "Not supplied";
-  if (Array.isArray(value)) return value.join(", ");
+  if (Array.isArray(value)) {
+    if (value.length > 3) {
+      return `${value.length} observations (${value[0]} to ${value[value.length - 1]})`;
+    }
+    return value.join(", ");
+  }
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
@@ -114,6 +119,8 @@ function AssetDetail({
 
 function LayerCard({ layer }: { layer: EvidenceLayer }) {
   const isWeatherAirTemperature = /air.?temperature|temperature_2m/i.test(`${layer.name} ${layer.variable}`);
+  const isObservedLST = layer.variable === "lst" && layer.kind === "observed";
+  const isPredictedHeat = layer.kind === "predicted" || layer.variable === "predicted_lst";
   return (
     <article className="card" style={{ padding: 18 }}>
       <div style={{ alignItems: "flex-start", display: "flex", gap: 12, justifyContent: "space-between" }}>
@@ -154,6 +161,16 @@ function LayerCard({ layer }: { layer: EvidenceLayer }) {
           Atmospheric air temperature is not satellite Land Surface Temperature (LST).
         </p>
       )}
+      {isObservedLST && (
+        <p className="muted" style={{ borderLeft: "3px solid #d5a755", marginTop: 12, paddingLeft: 10 }}>
+          Observed satellite surface skin temperature; not ambient air temperature or a model prediction.
+        </p>
+      )}
+      {isPredictedHeat && (
+        <p className="muted" style={{ borderLeft: "3px solid #d5a755", marginTop: 12, paddingLeft: 10 }}>
+          Model-predicted heat is distinct from observed satellite LST and modelled atmospheric air temperature.
+        </p>
+      )}
       {layer.limitations.length > 0 && (
         <ul className="muted" style={{ margin: "10px 0 0", paddingLeft: 18 }}>
           {layer.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}
@@ -188,6 +205,7 @@ export function EvidenceWorkspaceContent({
           Acquired evidence · {workspace.city}
         </p>
         <h1 style={{ marginTop: 5 }}>Evidence workspace</h1>
+        <p role="note">Boundary validation: {workspace.boundary_validation_status ?? "unverified"}. Ward rankings, population exposure, intervention optimization and citywide aggregation require a documented boundary approval. Historical satellite composites are not live temperatures.</p>
         <section
           className="card"
           role="status"

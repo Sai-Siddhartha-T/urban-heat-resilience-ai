@@ -88,6 +88,7 @@ export interface AnalysisAvailability {
 }
 
 export interface WorkspaceResponse {
+  boundary_validation_status?: "candidate" | "unverified" | "verified";
   schema_version: "1";
   city: City;
   center: [number, number];

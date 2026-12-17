@@ -929,11 +929,11 @@ def test_tier2_bva_inverted_date_range_rejected(client):
     assert res.status_code == 422
 
 
-def test_tier2_bva_date_range_exceeds_one_year_rejected(client):
-    """BVA: Query range spanning > 366 days must be rejected."""
+def test_tier2_bva_date_range_exceeds_five_years_rejected(client):
+    """BVA: Query range exceeding the five-year temporal contract is rejected."""
     res = client.post(
         "/api/data/ingest",
-        json={"city": "Ahmedabad", "start_date": "2024-01-01", "end_date": "2025-06-01"},
+        json={"city": "Ahmedabad", "start_date": "2020-01-01", "end_date": "2025-06-01"},
     )
     assert res.status_code == 422
 

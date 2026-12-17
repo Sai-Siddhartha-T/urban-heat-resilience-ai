@@ -21,6 +21,7 @@ Implements:
 
 from __future__ import annotations
 
+from app.settings import env
 import logging
 import os
 from pathlib import Path
@@ -83,7 +84,7 @@ from app.services.xai import (
 logger = logging.getLogger("heatwise.ml")
 log = logger
 
-MODEL_DIR = Path(os.getenv("MODEL_DIR", str(ROOT / "models")))
+MODEL_DIR = Path(env("MODEL_DIR", str(ROOT / "models")))
 MODEL_DIR.mkdir(exist_ok=True, parents=True)
 
 
@@ -309,7 +310,7 @@ def train_candidate_models(
 ) -> Dict[str, Any]:
     """Train the three candidate regression models (Random Forest, XGBoost, LightGBM) on training tensors."""
     jobs = n_jobs or int(
-        os.getenv("ML_JOBS", os.getenv("ML_N_JOBS", "1" if os.getenv("FAST_STARTUP") == "1" else "2"))
+        env("ML_JOBS", env("ML_N_JOBS", "1" if env("FAST_STARTUP") == "1" else "2"))
     )
 
     candidates = {
@@ -563,12 +564,12 @@ def train(
         "spatial_error_autocorrelation": spatial_error_autocorrelation,
         "metadata": data.get("metadata", {}),
         "split": {
+            "strategy": validation_strategy,
             "training": int(tr.sum()),
             "validation": int(val.sum()),
             "test": int(test.sum()),
             "buffer": buffer_count,
             "method": method,
-            "strategy": validation_strategy,
         },
     }
 

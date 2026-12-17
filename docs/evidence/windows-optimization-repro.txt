@@ -1,0 +1,84 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0 -- D:\Urban-Heat-Resilience-AI\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Urban-Heat-Resilience-AI
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+Windows fatal exception: access violation
+
+Current thread 0x00004028 (most recent call first):
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 1771 in solve
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 2021 in Solve
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 203 in deprecated_func
+  File "D:\Urban-Heat-Resilience-AI\backend\app\services\optimization.py", line 42 in safe_solve
+  File "D:\Urban-Heat-Resilience-AI\backend\app\services\optimization.py", line 306 in optimize
+  File "D:\Urban-Heat-Resilience-AI\backend\app\routes\optimization.py", line 29 in run_optimization
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\fastapi\telemetry\_api.py", line 244 in _run_sync_endpoint
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124 in run
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 1073 in _bootstrap_inner
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 1030 in _bootstrap
+
+Thread 0x00008b6c (most recent call first):
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\windows_events.py", line 774 in _poll
+  File "D:\Urban-Heat-Resilience-AI\backend\tests\conftest.py", line 74 in _safe_poll
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\windows_events.py", line 445 in select
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\base_events.py", line 1949 in _run_once
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\base_events.py", line 641 in run_forever
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\windows_events.py", line 322 in run_forever
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\base_events.py", line 674 in run_until_complete
+  File "C:\Users\siddh\anaconda3\Lib\asyncio\runners.py", line 118 in run
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2621 in run
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\anyio\_core\_eventloop.py", line 83 in run
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\anyio\from_thread.py", line 639 in run_blocking_portal
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 1010 in run
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 1073 in _bootstrap_inner
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 1030 in _bootstrap
+
+Thread 0x0000b280 (most recent call first):
+  File "C:\Users\siddh\anaconda3\Lib\threading.py", line 355 in wait
+  File "C:\Users\siddh\anaconda3\Lib\concurrent\futures\_base.py", line 451 in result
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\anyio\from_thread.py", line 347 in call
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\starlette\testclient.py", line 416 in handle_request
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 1014 in _send_single_request
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 979 in _send_handling_redirects
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 942 in _send_handling_auth
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 914 in send
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 825 in request
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\starlette\testclient.py", line 518 in request
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\httpx\_client.py", line 1144 in post
+  File "D:\Urban-Heat-Resilience-AI\backend\tests\test_api.py", line 39 in test_integrated_workflow
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+  File "D:\Urban-Heat-Resilience-AI\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+backend/tests/test_api.py::test_integrated_workflow 

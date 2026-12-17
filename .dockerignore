@@ -4,7 +4,8 @@
 work
 frontend/node_modules
 frontend/dist
-backend/data
+backend/data/*
+!backend/data/boundaries
 backend/models
 **/__pycache__
 **/.pytest_cache

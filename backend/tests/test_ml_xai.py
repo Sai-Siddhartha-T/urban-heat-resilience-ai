@@ -705,7 +705,7 @@ class TestTemporalCrossValidationAndNonCausalXAI:
         data_copy = copy.deepcopy(synthetic_city_data)
         # Inject synthetic chronological timestamps across zones
         for i, f in enumerate(data_copy["features"]):
-            f["properties"]["acquired_at"] = f"2023-0{(i % 6) + 1:02d}-15T10:00:00Z"
+            f["properties"]["acquired_at"] = f"2023-{(i % 6) + 1:02d}-15T10:00:00Z"
 
         artifact = train(data_copy, validation_strategy="temporal")
         assert artifact["validation_strategy"] == "temporal"

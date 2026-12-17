@@ -1,5 +1,6 @@
 """FastAPI application root assembly: lifecycle, security, CORS, exception handlers, and routes."""
 
+from app.settings import env
 import asyncio, os, secrets, sys, time, httpx, logging
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -9,7 +10,7 @@ from fastapi.responses import JSONResponse, Response, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app.db import init_db, engine, POSTGIS, ROOT
+from .db import init_db, engine, POSTGIS, ROOT
 from app.migrations import current_revision
 from app.schemas import HealthResponse
 from app.services.state import STATE, LOCK, state, zone, analyze, analysis_cached, resolve_mode, get_city_overview as overview
@@ -22,7 +23,7 @@ from app.routes import (
 
 # Structured logging with timestamps, levels, logger name, and message format
 logging.basicConfig(
-    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    level=env("LOG_LEVEL", "INFO").upper(),
     format="%(asctime)s [%(levelname)s] [%(name)s] %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
     stream=sys.stdout,
@@ -36,9 +37,11 @@ tile_lock = asyncio.Lock()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.settings import get_settings
+    get_settings()  # Validate configuration without logging secrets or contacting providers.
     init_db()
-    fast = os.getenv("FAST_STARTUP", "0") == "1" or os.getenv("PREWARM_STATE", "1").lower() in ("0", "false", "no")
-    if not fast and os.getenv("HEATWISE_DEMO_MODE") == "1":
+    fast = env("FAST_STARTUP", "0") == "1" or env("PREWARM_STATE", "1").lower() in ("0", "false", "no")
+    if not fast and env("HEATWISE_DEMO_MODE") == "1":
         log.info("Pre-warming ML models and state for Ahmedabad...")
         await asyncio.to_thread(state, "Ahmedabad")
     else:
@@ -55,7 +58,7 @@ app = FastAPI(
 
 allowed_origins = [
     origin.strip()
-    for origin in os.getenv("CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
+    for origin in env("CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
     if origin.strip()
 ]
 app.add_middleware(
@@ -77,13 +80,13 @@ async def security(request: Request, call_next):
     client_host = request.client.host if request.client else "local"
 
     if request.url.path.startswith("/api"):
-        token = os.getenv("API_TOKEN", "")
+        token = env("API_TOKEN", "")
         if token and request.method != "OPTIONS" and not request.url.path.startswith("/api/tiles/") and not secrets.compare_digest(
             request.headers.get("Authorization", ""), f"Bearer {token}"
         ):
             log.warning("Unauthorized access to [%s %s] from %s", request.method, request.url.path, client_host)
             return JSONResponse({"detail": "API token required."}, 401)
-        if os.getenv("FAST_STARTUP") == "1" or os.getenv("TESTING") == "1":
+        if env("TESTING") == "1" and env("ENVIRONMENT") != "production":
             pass
         else:
             now = time.monotonic()
@@ -166,11 +169,18 @@ async def bad_value(request: Request, exc: ValueError):
 
 @app.exception_handler(httpx.HTTPError)
 async def upstream_error(request: Request, exc: httpx.HTTPError):
-    log.warning("Upstream request failed on [%s %s]: %s (%s)", request.method, request.url.path, type(exc).__name__, exc)
+    log.warning("Upstream request failed on [%s %s]: %s", request.method, request.url.path, type(exc).__name__)
+    upstream_request = getattr(exc, "_request", None)
+    host = upstream_request.url.host if upstream_request else None
+    connection_failure = isinstance(exc, httpx.ConnectError)
     return JSONResponse(
         {
             "status": "unavailable",
-            "detail": "External source unavailable. No substitute data was inserted. Retry later.",
+            "detail": (
+                f"Cannot connect to {host or 'the external source'}. Check DNS, network and proxy settings. Cached observations remain available. No substitute data was inserted."
+                if connection_failure else "External source unavailable. Cached observations remain available. No substitute data was inserted. Retry later."
+            ),
+            "upstream_host": host,
             "error_type": type(exc).__name__,
         },
         status_code=502,
@@ -181,7 +191,7 @@ async def upstream_error(request: Request, exc: httpx.HTTPError):
 async def internal_error(request: Request, exc: Exception):
     if _is_credential_error(str(exc)):
         return _credential_unavailable_response(exc, request)
-    log.error("Internal error on [%s %s]: %s (%s)", request.method, request.url.path, type(exc).__name__, exc)
+    log.error("Internal error on [%s %s]: %s", request.method, request.url.path, type(exc).__name__)
     return JSONResponse(
         {"detail": "Operation failed. Check server configuration and logs; existing results were preserved."},
         status_code=500,

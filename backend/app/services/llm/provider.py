@@ -102,7 +102,8 @@ def extract_json_str(text: str) -> str:
 
 def sanitize_error(err: Exception | str) -> str:
     """Mask credential signatures from error strings to prevent accidental key leakage."""
-    msg = str(err)
+    from app.settings import redact
+    msg = redact(str(err))
     return re.sub(
         r"(?:gsk_[a-zA-Z0-9_\-]+|AIza[a-zA-Z0-9_\-]+|ya29\.[a-zA-Z0-9_\-]+|AQ\.[a-zA-Z0-9_\-]+)",
         "[REDACTED]",

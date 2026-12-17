@@ -5,6 +5,7 @@ Guarantees no data leakage through spatial KMeans clustering and strict train-on
 
 from __future__ import annotations
 
+from app.settings import env
 import logging
 import os
 from pathlib import Path
@@ -46,7 +47,7 @@ from app.services.xai import (
 
 log = logging.getLogger("heatwise.ml_train")
 
-MODEL_DIR = Path(os.getenv("MODEL_DIR", str(ROOT / "models")))
+MODEL_DIR = Path(env("MODEL_DIR", str(ROOT / "models")))
 MODEL_DIR.mkdir(exist_ok=True, parents=True)
 
 
@@ -161,7 +162,7 @@ def train_candidate_models(
 ) -> Dict[str, Any]:
     """Train the three candidate regression models on the training feature tensors."""
     jobs = n_jobs or int(
-        os.getenv("ML_JOBS", os.getenv("ML_N_JOBS", "1" if os.getenv("FAST_STARTUP") == "1" else "2"))
+        env("ML_JOBS", env("ML_N_JOBS", "1" if env("FAST_STARTUP") == "1" else "2"))
     )
 
     candidates = {

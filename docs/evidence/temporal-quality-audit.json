@@ -1,0 +1,437 @@
+[
+  {
+    "period": "2025-03",
+    "status": "available",
+    "requested_period": [
+      "2025-03-01",
+      "2025-03-31"
+    ],
+    "coverage_pct": 99.32,
+    "acquisition_dates": [
+      "2025-03-09T05:32:39.440000+00:00",
+      "2025-03-25T05:32:28.987000+00:00",
+      "2025-03-16T05:38:44.928000+00:00",
+      "2025-03-01T05:32:51.685000+00:00",
+      "2025-03-17T05:32:45.710000+00:00",
+      "2025-03-08T05:39:03.405000+00:00",
+      "2025-03-24T05:38:51.818000+00:00"
+    ],
+    "dates_in_range": true,
+    "qa": {
+      "source": "USGS Landsat Collection 2 Level-2 via Google Earth Engine",
+      "project": "sai-gae-app-2026",
+      "collections": [
+        "LANDSAT/LC08/C02/T1_L2",
+        "LANDSAT/LC09/C02/T1_L2"
+      ],
+      "retrieved_at": "2026-11-10T15:42:10.484936+00:00",
+      "qa_pixel_masked_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "qa_radsat_masked_bits": [
+        2,
+        3,
+        4,
+        5,
+        9
+      ],
+      "st_qa_max_k": 2.0,
+      "cloud_cover_max_pct": 100
+    },
+    "method": "per-pixel median of QA-masked observations",
+    "native_thermal_resolution_m": 100,
+    "crs": "EPSG:32643",
+    "transform": [
+      30.0,
+      0.0,
+      245880.0,
+      0.0,
+      -30.0,
+      2553720.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "shape": [
+      376,
+      348
+    ],
+    "counts_integer_and_nonnegative": true,
+    "counts_bounded_by_selected_scenes": true,
+    "count_band_present": true,
+    "counts": {
+      "0.0": 782,
+      "1.0": 117,
+      "2.0": 427,
+      "3.0": 3071,
+      "4.0": 1725,
+      "5.0": 55445,
+      "6.0": 64622,
+      "7.0": 35
+    },
+    "count_nodata_pixels": 4624,
+    "count_encoding": "zero within AOI; NoData outside",
+    "caveat": "Counts measure scene samples, not independent dates; two-observation minimum for persistence.",
+    "aligned_with_other_products": true
+  },
+  {
+    "period": "2025-04",
+    "status": "available",
+    "requested_period": [
+      "2025-04-01",
+      "2025-04-30"
+    ],
+    "coverage_pct": 99.262,
+    "acquisition_dates": [
+      "2025-04-10T05:32:23.588000+00:00",
+      "2025-04-26T05:32:12.678000+00:00",
+      "2025-04-01T05:38:38.948000+00:00",
+      "2025-04-17T05:38:30.419000+00:00",
+      "2025-04-02T05:32:36.330000+00:00",
+      "2025-04-18T05:32:38.557000+00:00",
+      "2025-04-09T05:38:51.511000+00:00",
+      "2025-04-25T05:38:42.479000+00:00"
+    ],
+    "dates_in_range": true,
+    "qa": {
+      "source": "USGS Landsat Collection 2 Level-2 via Google Earth Engine",
+      "project": "sai-gae-app-2026",
+      "collections": [
+        "LANDSAT/LC08/C02/T1_L2",
+        "LANDSAT/LC09/C02/T1_L2"
+      ],
+      "retrieved_at": "2026-11-10T15:42:31.223838+00:00",
+      "qa_pixel_masked_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "qa_radsat_masked_bits": [
+        2,
+        3,
+        4,
+        5,
+        9
+      ],
+      "st_qa_max_k": 2.0,
+      "cloud_cover_max_pct": 100
+    },
+    "method": "per-pixel median of QA-masked observations",
+    "native_thermal_resolution_m": 100,
+    "crs": "EPSG:32643",
+    "transform": [
+      30.0,
+      0.0,
+      245880.0,
+      0.0,
+      -30.0,
+      2553720.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "shape": [
+      376,
+      348
+    ],
+    "counts_integer_and_nonnegative": true,
+    "counts_bounded_by_selected_scenes": true,
+    "count_band_present": true,
+    "counts": {
+      "0.0": 842,
+      "1.0": 127,
+      "2.0": 31,
+      "3.0": 405,
+      "4.0": 98,
+      "5.0": 273,
+      "6.0": 95429,
+      "7.0": 29019
+    },
+    "count_nodata_pixels": 4624,
+    "count_encoding": "zero within AOI; NoData outside",
+    "caveat": "Counts measure scene samples, not independent dates; two-observation minimum for persistence.",
+    "aligned_with_other_products": true
+  },
+  {
+    "period": "2025-05",
+    "status": "available",
+    "requested_period": [
+      "2025-05-01",
+      "2025-05-31"
+    ],
+    "coverage_pct": 99.038,
+    "acquisition_dates": [
+      "2025-05-12T05:32:11.991000+00:00",
+      "2025-05-28T05:32:16.864000+00:00",
+      "2025-05-03T05:38:23.970000+00:00",
+      "2025-05-19T05:38:25.055000+00:00",
+      "2025-05-04T05:32:30.656000+00:00",
+      "2025-05-20T05:32:19.447000+00:00",
+      "2025-05-11T05:38:35.840000+00:00",
+      "2025-05-27T05:38:27.415000+00:00"
+    ],
+    "dates_in_range": true,
+    "qa": {
+      "source": "USGS Landsat Collection 2 Level-2 via Google Earth Engine",
+      "project": "sai-gae-app-2026",
+      "collections": [
+        "LANDSAT/LC08/C02/T1_L2",
+        "LANDSAT/LC09/C02/T1_L2"
+      ],
+      "retrieved_at": "2026-11-10T15:42:56.088916+00:00",
+      "qa_pixel_masked_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "qa_radsat_masked_bits": [
+        2,
+        3,
+        4,
+        5,
+        9
+      ],
+      "st_qa_max_k": 2.0,
+      "cloud_cover_max_pct": 100
+    },
+    "method": "per-pixel median of QA-masked observations",
+    "native_thermal_resolution_m": 100,
+    "crs": "EPSG:32643",
+    "transform": [
+      30.0,
+      0.0,
+      245880.0,
+      0.0,
+      -30.0,
+      2553720.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "shape": [
+      376,
+      348
+    ],
+    "counts_integer_and_nonnegative": true,
+    "counts_bounded_by_selected_scenes": true,
+    "count_band_present": true,
+    "counts": {
+      "0.0": 1196,
+      "1.0": 125028
+    },
+    "count_nodata_pixels": 4624,
+    "count_encoding": "zero within AOI; NoData outside",
+    "caveat": "Counts measure scene samples, not independent dates; two-observation minimum for persistence.",
+    "aligned_with_other_products": true
+  },
+  {
+    "period": "2025-summer",
+    "status": "available",
+    "requested_period": [
+      "2025-03-01",
+      "2025-05-31"
+    ],
+    "coverage_pct": 99.32,
+    "acquisition_dates": [
+      "2025-03-09T05:32:39.440000+00:00",
+      "2025-03-25T05:32:28.987000+00:00",
+      "2025-04-10T05:32:23.588000+00:00",
+      "2025-04-26T05:32:12.678000+00:00",
+      "2025-05-12T05:32:11.991000+00:00",
+      "2025-05-28T05:32:16.864000+00:00",
+      "2025-03-16T05:38:44.928000+00:00",
+      "2025-04-01T05:38:38.948000+00:00",
+      "2025-04-17T05:38:30.419000+00:00",
+      "2025-05-03T05:38:23.970000+00:00",
+      "2025-05-19T05:38:25.055000+00:00",
+      "2025-03-01T05:32:51.685000+00:00",
+      "2025-03-17T05:32:45.710000+00:00",
+      "2025-04-02T05:32:36.330000+00:00",
+      "2025-04-18T05:32:38.557000+00:00",
+      "2025-05-04T05:32:30.656000+00:00",
+      "2025-05-20T05:32:19.447000+00:00",
+      "2025-03-08T05:39:03.405000+00:00",
+      "2025-03-24T05:38:51.818000+00:00",
+      "2025-04-09T05:38:51.511000+00:00",
+      "2025-04-25T05:38:42.479000+00:00",
+      "2025-05-11T05:38:35.840000+00:00",
+      "2025-05-27T05:38:27.415000+00:00"
+    ],
+    "dates_in_range": true,
+    "qa": {
+      "source": "USGS Landsat Collection 2 Level-2 via Google Earth Engine",
+      "project": "sai-gae-app-2026",
+      "collections": [
+        "LANDSAT/LC08/C02/T1_L2",
+        "LANDSAT/LC09/C02/T1_L2"
+      ],
+      "retrieved_at": "2026-11-10T15:39:51.071352+00:00",
+      "qa_pixel_masked_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "qa_radsat_masked_bits": [
+        2,
+        3,
+        4,
+        5,
+        9
+      ],
+      "st_qa_max_k": 2.0,
+      "cloud_cover_max_pct": 100
+    },
+    "method": "per-pixel median of QA-masked observations",
+    "native_thermal_resolution_m": 100,
+    "crs": "EPSG:32643",
+    "transform": [
+      30.0,
+      0.0,
+      245880.0,
+      0.0,
+      -30.0,
+      2553720.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "shape": [
+      376,
+      348
+    ],
+    "counts_integer_and_nonnegative": true,
+    "counts_bounded_by_selected_scenes": true,
+    "count_band_present": true,
+    "counts": {
+      "1.0": 37,
+      "2.0": 61,
+      "3.0": 73,
+      "4.0": 71,
+      "5.0": 101,
+      "6.0": 116,
+      "7.0": 232,
+      "8.0": 121,
+      "9.0": 151,
+      "10.0": 2730,
+      "11.0": 1695,
+      "12.0": 55307,
+      "13.0": 36583,
+      "14.0": 28823
+    },
+    "count_nodata_pixels": 4747,
+    "count_encoding": "earlier seasonal cache masks zero-count pixels",
+    "caveat": "Counts measure scene samples, not independent dates; two-observation minimum for persistence.",
+    "aligned_with_other_products": true
+  },
+  {
+    "period": "2025-monsoon",
+    "status": "missing",
+    "reason": "No valid Landsat composite pixels remain inside the requested AOI.",
+    "coverage_pct": 0
+  },
+  {
+    "period": "2025-post-monsoon",
+    "status": "available",
+    "requested_period": [
+      "2025-10-01",
+      "2025-11-30"
+    ],
+    "coverage_pct": 95.594,
+    "acquisition_dates": [
+      "2025-10-03T05:33:01.238000+00:00",
+      "2025-10-19T05:33:03.349000+00:00",
+      "2025-11-04T05:33:06.389000+00:00",
+      "2025-11-20T05:33:06.510000+00:00",
+      "2025-10-10T05:39:15.361000+00:00",
+      "2025-10-26T05:39:14.262000+00:00",
+      "2025-11-11T05:39:14.988000+00:00",
+      "2025-11-27T05:39:16.863000+00:00",
+      "2025-10-11T05:33:09.924000+00:00",
+      "2025-11-12T05:33:11.654000+00:00",
+      "2025-11-28T05:33:09.925000+00:00",
+      "2025-11-03T05:39:18.577000+00:00",
+      "2025-11-19T05:39:18.298000+00:00"
+    ],
+    "dates_in_range": true,
+    "qa": {
+      "source": "USGS Landsat Collection 2 Level-2 via Google Earth Engine",
+      "project": "sai-gae-app-2026",
+      "collections": [
+        "LANDSAT/LC08/C02/T1_L2",
+        "LANDSAT/LC09/C02/T1_L2"
+      ],
+      "retrieved_at": "2026-11-10T15:40:41.152752+00:00",
+      "qa_pixel_masked_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "qa_radsat_masked_bits": [
+        2,
+        3,
+        4,
+        5,
+        9
+      ],
+      "st_qa_max_k": 2.0,
+      "cloud_cover_max_pct": 100
+    },
+    "method": "per-pixel median of QA-masked observations",
+    "native_thermal_resolution_m": 100,
+    "crs": "EPSG:32643",
+    "transform": [
+      30.0,
+      0.0,
+      245880.0,
+      0.0,
+      -30.0,
+      2553720.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "shape": [
+      376,
+      348
+    ],
+    "counts_integer_and_nonnegative": true,
+    "counts_bounded_by_selected_scenes": true,
+    "count_band_present": true,
+    "counts": {
+      "1.0": 121282
+    },
+    "count_nodata_pixels": 9566,
+    "count_encoding": "earlier seasonal cache masks zero-count pixels",
+    "caveat": "Counts measure scene samples, not independent dates; two-observation minimum for persistence.",
+    "aligned_with_other_products": true
+  },
+  {
+    "period": "2025-winter",
+    "status": "missing",
+    "reason": "No valid Landsat composite pixels remain inside the requested AOI.",
+    "coverage_pct": 0
+  },
+  {
+    "period": "2025-01",
+    "status": "missing",
+    "reason": "No valid Landsat composite pixels remain inside the requested AOI.",
+    "coverage_pct": 0
+  }
+]

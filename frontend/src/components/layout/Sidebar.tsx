@@ -137,8 +137,8 @@ export function Sidebar({
               </div>
               <strong className="city-telemetry-name">{city}</strong>
               <div className="city-telemetry-provenance">
-                <span>Analytical Grid</span>
-                <span className="font-mono text-cyan-400">AMC Wards</span>
+                <span>Spatial scope</span>
+                <span className="font-mono text-cyan-400">See source AOI</span>
               </div>
             </div>
           ) : (

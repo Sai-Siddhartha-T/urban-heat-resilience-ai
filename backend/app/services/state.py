@@ -1,5 +1,6 @@
 """Shared state management, analysis pipeline invocation, and thread-safe city caching."""
 
+from app.settings import env
 import os
 import logging
 import threading
@@ -28,8 +29,8 @@ def resolve_mode(mode: str | None = None) -> str:
         m = str(mode).strip().lower()
         if m in ("demo", "normal"):
             return m
-    for env_var in ("HEATWISE_DEMO_MODE", "HEATWISE_MODE", "TESTING"):
-        val = os.getenv(env_var, "").strip().lower()
+    for env_var in ("HEATWISE_DEMO_MODE", "HEATWISE_MODE"):
+        val = env(env_var, "").strip().lower()
         if val in ("1", "true", "demo"):
             return "demo"
     return "normal"
@@ -42,6 +43,9 @@ def state_cache(mode: str | None = None):
 def real_dataset_ready(data: Dict[str, Any]) -> bool:
     """Require explicit measured labels and lineage, not an absent demo flag."""
     meta = data.get("metadata") or {}
+    from app.services.boundaries import boundary_approved
+    if not boundary_approved(meta.get("boundary_id"), meta.get("boundary_version")):
+        return False
     if not (meta.get("synthetic") is False and meta.get("analysis_ready") is True
             and meta.get("source") and meta.get("acquisition_date")
             and meta.get("rural_method") and meta.get("crs") == "EPSG:4326"):
@@ -67,6 +71,8 @@ def analysis_cached(city: str, mode: str | None = None) -> bool:
 def analyze(data: Dict[str, Any], retrain: bool = False) -> Dict[str, Any]:
     """Execute model training or cached load, run inference & SHAP, and compute base risk."""
     data = copy.deepcopy(data)
+    if data.get("metadata", {}).get("synthetic") is not True and not real_dataset_ready(data):
+        raise HTTPException(409, "Authoritative analysis requires a reviewed, versioned boundary and validated measurements.")
     city = data.get("metadata", {}).get("city")
     # Existing ML persistence is city-named. Namespace demo artifacts until the
     # model-registry phase supplies versioned content hashes for every model.

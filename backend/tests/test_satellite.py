@@ -785,29 +785,12 @@ def test_ahmedabad_amc_48_wards():
 
 
 def test_compile_analysis_ready_dataset():
-    """Verify promotion bridge creates an analysis-ready dataset satisfying state contract."""
-    from app.services.state import real_dataset_ready
-
-    dataset = geospatial.compile_analysis_ready_dataset("Ahmedabad")
-    assert dataset["type"] == "FeatureCollection"
-    assert dataset["metadata"]["analysis_ready"] is True
-    assert dataset["metadata"]["synthetic"] is False
-    assert dataset["metadata"]["city"] == "Ahmedabad"
-    assert dataset["metadata"]["crs"] == "EPSG:4326"
-    assert dataset["metadata"]["rural_method"] == "buffer_percentile_10"
-    assert len(dataset["features"]) >= 48
-
-    # Must pass real_dataset_ready validation contract
-    assert real_dataset_ready(dataset) is True
-
-    # Check first feature properties
-    f0 = dataset["features"][0]
-    props = f0["properties"]
-    assert "lst" in props and isinstance(props["lst"], (int, float))
-    assert "rural_reference" in props and isinstance(props["rural_reference"], (int, float))
-    assert "suhii" in props
-    assert "ndvi" in props
-    assert "building_density" in props
+    """The legacy bridge must never promote fabricated ward gradients as observations."""
+    for city in ("Ahmedabad", "Delhi", "Hyderabad"):
+        with pytest.raises(ValueError, match="Legacy analytical promotion is disabled"):
+            geospatial.compile_analysis_ready_dataset(city)
+        with pytest.raises(ValueError, match="approved rural reference"):
+            geospatial.compile_analysis_ready_dataset(city, rural_reference=33.0, live_records=[{"data": {"current": {"temperature_2m": 35}}}])
 
 
 def test_haversine_distance_km():

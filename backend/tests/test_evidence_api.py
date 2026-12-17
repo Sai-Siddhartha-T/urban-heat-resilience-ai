@@ -166,3 +166,92 @@ def test_catalog_ingestion_stays_unavailable_until_it_contains_mappable_evidence
     layers = map_layers("Ahmedabad", [catalog_asset])
     assert all(layer["status"] == "unavailable" for layer in layers)
     assert all(layer["geojson"] is None for layer in layers)
+
+
+def test_suhii_remains_unavailable_in_legacy_evidence_assets():
+    from app.services.evidence import map_layers
+
+    legacy_asset = {
+        "id": "legacy-suhii",
+        "category": "satellite",
+        "provenance": _live_provenance("Ahmedabad", "Legacy Landsat", "satellite"),
+        "payload": {
+            "layers": [{
+                "id": "suhii",
+                "variable": "observed_suhii",
+                "geojson": {
+                    "type": "FeatureCollection",
+                    "features": [{
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [72.55, 23.0]},
+                        "properties": {"observed_suhii": 4.0},
+                    }],
+                },
+            }],
+            "samples": {"suhii": [{"value": 4.0}]},
+            "crs": "EPSG:4326",
+            "transform": [1, 0, 0, 0, -1, 1],
+            "shape": [1, 1],
+            "indices": {"suhii": {"grid": [[4.0]]}},
+        },
+    }
+
+    suhii = next(layer for layer in map_layers("Ahmedabad", [legacy_asset]) if layer["id"] == "suhii")
+
+    assert suhii["status"] == "unavailable"
+    assert suhii["geojson"] is None
+    assert suhii["raster"] is None
+    assert "disabled pending approval" in suhii["reason"]
+
+
+def test_suhii_raster_download_is_rejected_before_asset_or_cache_lookup(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    def unexpected_lookup(*args, **kwargs):
+        raise AssertionError("Disabled SUHII must not inspect cached evidence.")
+
+    monkeypatch.setattr("app.routes.data.asset_by_id", unexpected_lookup)
+
+    with TestClient(app) as client:
+        response = client.get("/api/data/assets/legacy-suhii/rasters/suhii")
+
+    assert response.status_code == 409
+    assert "disabled pending approval" in response.json()["detail"]
+
+
+def test_legacy_suhii_is_suppressed_from_asset_and_record_payloads(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    legacy_payload = {
+        "layers": [
+            {"id": "suhii", "values": [4.0]},
+            {"id": "legacy_heat", "variable": "observed_suhii", "values": [5.0]},
+        ],
+        "samples": {"observed_suhii": [4.0]},
+        "raster": {"band_names": ["lst", "suhii"]},
+    }
+    legacy_asset = {
+        "id": "legacy-suhii",
+        "city": "Ahmedabad",
+        "category": "satellite",
+        "source": "Legacy Landsat",
+        "mode": "live",
+        "analysis_ready": False,
+        "provenance": _live_provenance("Ahmedabad", "Legacy Landsat", "satellite"),
+        "created_at": "2025-01-01T00:00:00Z",
+        "payload": legacy_payload,
+    }
+    monkeypatch.setattr("app.services.evidence.asset_by_id", lambda *args, **kwargs: legacy_asset)
+    monkeypatch.setattr("app.routes.data.records", lambda *args, **kwargs: [legacy_payload])
+
+    with TestClient(app) as client:
+        detail = client.get("/api/data/assets/legacy-suhii?city=Ahmedabad")
+        raw_records = client.get("/api/data/records?kind=satellite")
+
+    assert detail.status_code == 200
+    assert raw_records.status_code == 200
+    for payload in (detail.json()["payload"], raw_records.json()[0]):
+        assert payload["layers"] == []
+        assert payload["samples"] == {}
+        assert payload["raster"]["band_names"] == ["lst"]
+        assert payload["disabled_content"]["suhii"].startswith("SUHII is disabled")

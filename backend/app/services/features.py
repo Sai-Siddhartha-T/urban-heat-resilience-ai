@@ -368,9 +368,9 @@ class TemporalSplitResult(list):
         self.time_column = time_column
         self.n_folds = len(folds)
         if folds:
-            self.train_indices = folds[0].train_indices
-            self.val_indices = folds[0].val_indices
-            self.test_indices = folds[0].test_indices
+            self.train_indices = folds[-2].train_indices
+            self.val_indices = folds[-2].val_indices
+            self.test_indices = folds[-1].val_indices
         else:
             self.train_indices = np.array([], dtype=int)
             self.val_indices = np.array([], dtype=int)
@@ -447,13 +447,11 @@ def temporal_split(
             break
 
     if detected_col is None:
-        logger.warning("No explicit timestamp column found for temporal split; using sequential index order.")
-        series_time = pd.Series(pd.date_range("2024-01-01", periods=n, freq="D"), index=frame.index)
-        detected_col = "inferred_sequential_date"
+        raise ValueError("Temporal validation requires observation timestamps; missing dates cannot be inferred from row order.")
     else:
         series_time = pd.to_datetime(frame[detected_col], errors="coerce")
-        if series_time.isna().all():
-            series_time = pd.Series(range(n), index=frame.index)
+        if series_time.isna().any():
+            raise ValueError("Temporal validation requires valid observation timestamps; invalid dates cannot be replaced with row order.")
 
     # Sort indices strictly chronologically
     sorted_idx = series_time.argsort().to_numpy()
@@ -464,7 +462,13 @@ def temporal_split(
         raise ValueError(f"Need more observations ({n}) than splits ({n_splits}) for temporal cross-validation.")
 
     # Forward-chaining / expanding window splits: split sorted indices into n_splits + 1 buckets
-    chunk_splits = np.array_split(sorted_idx, n_splits + 1)
+    unique_times = np.sort(series_time.unique())
+    if len(unique_times) <= n_splits:
+        raise ValueError("Temporal validation needs more distinct acquisition times than splits.")
+    chunk_splits = [np.flatnonzero(series_time.isin(times).to_numpy())
+                    for times in np.array_split(unique_times, n_splits + 1)]
+    if min_train_size is not None and len(chunk_splits[0]) < min_train_size:
+        raise ValueError("Initial temporal training partition is smaller than min_train_size.")
     folds: List[TemporalFold] = []
 
     for k in range(n_splits):
@@ -655,12 +659,12 @@ def assign_spatial_partitions(
 
         if primary_axis == 0:
             method = (
-                "Western 9 columns train; next 3 validate; 3-column buffer; eastern 3 test. "
+                "Western 9 columns train; next 3 validate; 3-column buffer; eastern 3 test along axis 0. "
                 "No coordinates or target-derived predictors."
             )
         else:
             method = (
-                "Southern 9 rows train; next 3 validate; 3-row buffer; northern 3 test. "
+                "Southern 9 rows train; next 3 validate; 3-row buffer; northern 3 test along axis 1. "
                 "No coordinates or target-derived predictors."
             )
 

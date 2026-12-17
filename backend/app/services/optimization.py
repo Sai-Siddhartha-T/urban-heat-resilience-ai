@@ -22,8 +22,8 @@ def safe_solve(
 ) -> int:
     """Execute CP-SAT solver with exception trapping and single-worker fallback.
 
-    Prevents native C++ access violation crashes or threading collisions on Windows Python 3.14
-    by catching runtime/system exceptions and falling back to a deterministic single-worker search.
+    Handles Python solver exceptions with a single-worker retry. Native access
+    violations terminate the process and cannot be caught by this function.
 
     Args:
         solver: OR-Tools CpSolver instance.
@@ -40,7 +40,7 @@ def safe_solve(
     solver.parameters.log_search_progress = False
     try:
         return solver.Solve(model)
-    except (SystemError, RuntimeError, MemoryError, Exception, BaseException) as exc:
+    except Exception as exc:
         log.warning(
             "CP-SAT solver encountered exception during execution: %s. Falling back to single-worker safe search.",
             exc,
@@ -49,7 +49,7 @@ def safe_solve(
             solver.parameters.num_search_workers = 1
             solver.parameters.interleave_search = True
             return solver.Solve(model)
-        except (Exception, BaseException) as fallback_exc:
+        except Exception as fallback_exc:
             log.error("CP-SAT fallback solve failed: %s", fallback_exc)
             return cp_model.UNKNOWN
 
