@@ -80,3 +80,21 @@ def observed_report(city: CityName, product: str | None = Query(None, pattern=r"
 def ward_reference(city: CityName, product: str | None = Query(None, pattern=r"^[a-f0-9]{64}$")):
     from app.services.ward_reference import intersect
     return intersect(city, product)
+
+
+from app.services import survey
+
+
+@router.post("/reviews")
+def submit_survey(plan: survey.Plan):
+    return survey.create(plan)
+
+
+@router.get("/reviews/latest")
+def latest_survey(city: CityName, product: str = Query(pattern=r"^[a-f0-9]{64}$")):
+    return survey.latest(city,product)
+
+
+@router.post("/reviews/{identifier}")
+def review_survey(identifier: str, decision: survey.Decision):
+    return survey.decide(identifier,decision)

@@ -11,12 +11,13 @@ from datetime import datetime, timezone
 
 from sqlalchemy import inspect, text
 
-from app.db import Base, DataAsset, Record, SchemaMigration, Zone, engine
+from app.db import SurveyReview, Base, DataAsset, Record, SchemaMigration, Zone, engine
 
 
 MIGRATIONS = (
     ("0001_initial_records_and_zones", (Record.__table__, Zone.__table__)),
     ("0002_provenance_assets", (DataAsset.__table__, SchemaMigration.__table__)),
+    ("0003_survey_reviews", (SurveyReview.__table__,)),
 )
 
 

@@ -26,5 +26,19 @@ async def ask_study(city: CityName, product: str, question: str) -> dict[str, ob
     return await answer_observation(ObservationQuestion(city=city, product=product, question=question))
 
 
+@server.tool()
+def official_roster(city: CityName) -> dict[str, object]:
+    """Retrieve the dated or historical public directory, separate from map features."""
+    from app.services.ward_reference import roster
+    return roster(city)
+
+
+@server.tool()
+def survey_preview(city: CityName, product: str, slots: int, cooling: float) -> dict[str, object]:
+    """Compute a hypothetical field survey shortlist without recording a decision."""
+    from app.services.survey import Plan, propose
+    return propose(Plan(city=city,product=product,slots=slots,cooling=cooling))
+
+
 if __name__ == "__main__":
     server.run(transport="stdio")

@@ -54,7 +54,7 @@ export function ObservedAnalysisPage({ city, page, workspace, onOpenData }: {
         {page==='map' && <WardPanel key={data.product_id} data={data}/>}
       </React.Suspense>
       {page === 'assistant' && <EvidenceAssistant key={data.product_id} data={data} />}
-      {data.study && <StudyPanel key={data.product_id+page} study={data.study} page={page} product={data.product_id} />}
+      {data.study && <StudyPanel city={city} key={data.product_id+page} study={data.study} page={page} product={data.product_id} />}
       {blocker && <article className="card" role="status"><h2>This capability is unavailable</h2><p>{blocker}</p></article>}
       <div className="observation-controls">
         <label>Observation / composite period <select value={data.product_id} onChange={e => { setProduct(e.target.value); setLocation(undefined); }}>

@@ -1534,3 +1534,29 @@ tbody tr:last-child td {
 @keyframes atlas-in{from{transform:translateX(32px);opacity:.2}to{transform:translateX(0);opacity:1}}
 @media(max-width:760px){.walk canvas{width:100%;height:100%;opacity:.45;mask-image:linear-gradient(90deg,transparent,#000)}.walk-copy{max-width:95%}.walk button{padding:9px;font-size:12px}.walk-copy small{font-size:10px}.walk{min-height:400px}.walk .expand-walk{top:10px;right:10px}}
 @media(prefers-reduced-motion:reduce){.walk canvas,.walk-copy{animation:none}}
+
+/* Frame the original data layers without applying filters to their pixels. */
+.observed-analysis { color:#e8eff6; font-variant-numeric:tabular-nums; line-height:1.55; }
+.observed-analysis header h1 { font:750 clamp(26px,2.5vw,38px)/1.16 var(--font-display);letter-spacing:-.035em; }
+.observed-analysis header .muted {color:#86d6c6;font-weight:600;letter-spacing:.035em}
+.observed-analysis .card {background:linear-gradient(120deg,#132131,#101925 78%);border:1px solid #2b4053;border-radius:16px;padding:clamp(16px,2vw,28px);box-shadow:0 10px 25px #0002}
+.observed-analysis h2,.observed-analysis h3{color:#f0f6fb;letter-spacing:-.022em;font-weight:700}
+.observed-analysis .muted,.observed-analysis small {color:#afc3d5}
+.observed-analysis .observation-metrics strong{font:700 clamp(19px,1.8vw,30px)/1.3 var(--font-display);color:#baf3e2;letter-spacing:-.02em}
+.observed-analysis .walk{background:linear-gradient(110deg,#081826,#0b2937);border-color:#365569;box-shadow:0 16px 42px #0003}
+.walk .walk-copy h2{letter-spacing:-.045em;font-weight:750;color:#fff}
+.walk .walk-copy small{color:#a9e7d8}
+.walk .walk-copy strong{color:#ffda9a}
+.walk canvas{image-rendering:pixelated}
+.observed-analysis button:not(:disabled):hover{border-color:#83d7c5}
+.observed-analysis :focus-visible{outline:3px solid #a3e9dc;outline-offset:3px}
+.observed-analysis .observation-table th{position:sticky;top:0;background:#162a3b;color:#c5e5e9;z-index:1}
+.observed-analysis tbody tr:hover{background:#1c3244}
+.observed-analysis .roster,.survey-review{margin:18px 0;background:#0c1926;border:1px solid #345065;border-radius:12px;padding:18px}
+.observed-analysis .roster summary{color:#b4f1e0;font-weight:650}
+.survey-review{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.survey-review :is(h3,p,details){flex-basis:100%;margin:0}
+.survey-review button:not(:disabled):first-of-type{background:#aff0dd;color:#092a27;font-weight:650}
+.observed-analysis label{color:#d5e3ed;font-weight:550}
+.observed-analysis .observation-controls{align-items:end;gap:16px}
+@media(max-width:760px){.walk-copy p,.walk-copy small,.walk-copy h2,.walk-copy strong{text-shadow:0 1px 5px #06141f}.observed-analysis .card{padding:15px}.survey-review button{width:100%}.observed-analysis .roster{padding:12px}}

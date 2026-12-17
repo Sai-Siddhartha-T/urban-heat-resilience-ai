@@ -262,3 +262,14 @@ def records(kind, limit=100, city=None):
                 .limit(limit)
             )
         ]
+
+
+class SurveyReview(Base):
+    __tablename__ = "survey_reviews"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    city: Mapped[str] = mapped_column(String(30), index=True)
+    product: Mapped[str] = mapped_column(String(64), index=True)
+    revision: Mapped[int]
+    status: Mapped[str] = mapped_column(String(16))
+    history: Mapped[list] = mapped_column(JSON)
+    updated: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -24,6 +24,10 @@ def reference(city):
     return polygons, outline, [hashlib.sha256(blob).hexdigest() for blob in (wards, area)]
 
 
+def roster(city):
+    return json.loads((ROOT/"official-rosters.json").read_text(encoding="utf8"))[city]
+
+
 def intersect(city, product=None):
     _, key, (payload, _, _) = _select(city, product)
     aoi = shape(payload["aoi"])
@@ -47,6 +51,6 @@ def intersect(city, product=None):
             rows.append(dict(name=name, pixels=int(valid.size), mean=round(float(valid.mean()),2),
                              geometry=mapping(part.simplify(.00004))))
     return dict(city=city, product=key, count=len(features), rows=sorted(rows,key=lambda r:r["name"]),
-                approved=False, scope="Reference intersections only. Ward versions are unverified. No full-ward or municipal estimates.",
+                roster=roster(city), approved=False, scope="Reference intersections only. Ward versions are unverified. No full-ward or municipal estimates.",
                 source=f"https://github.com/datameet/Municipal_Spatial_Data/tree/master/{city}",
                 hashes=hashes, outline=outline)

@@ -128,3 +128,9 @@ GET /api/observations/wards accepts city and the selected product digest. The re
 The DataMeet source records are in backend/data/boundaries. Delhi and Ahmedabad are CC BY-SA 2.5 India. Hyderabad includes OpenStreetMap contributors under ODbL. Check the upstream records before redistribution.
 
 The local MCP server now exposes observed_report, reference_wards and ask_study. The assistant uses a LangGraph routing node followed by a LangChain ward tool or a deterministic topic-specific answer. Only opt-in unmatched HTTP questions can reach Nugen. A provider cannot supply measurements. MCP queries use local routing.
+
+## Persistent survey decisions and published directories
+
+Migration 0003 adds survey_reviews without replacing existing assets. GET /api/reviews/latest requires city and product. POST /api/reviews takes city, product, slots, cooling and excluded block IDs. The planning graph re-reads the evidence and ranks blocks by estimated residents aged 65+ under equal visit costs. POST /api/reviews/{identifier} takes decision (approve, reject, modify), expected_revision, optional comment and a full replacement changes object for modify. Each successful change increments the revision. Final decisions are immutable. A stale revision returns 409. Reviews are shared across the workspace. Authentication is application-wide and does not distinguish reviewers. Do not treat these records as signed municipal authorizations.
+
+MCP official_roster reads the published directory by city. survey_preview takes city, product, slots and cooling and never persists decisions. The ward API includes roster.title, url, sha256 and records. Ahmedabad numbers are directory positions. Delhi population is from the delimitation summary and is separate from WorldPop. Hyderabad's older roster predates the December 2025 gazette and subsequent reorganization. No roster is used to relabel legacy geometries.

@@ -50,14 +50,23 @@ export function Walkthrough({data:d}:{data:Observations}) {
   </section>
 }
 
-type Reference={count:number;source:string;scope:string;outline:GeoJsonObject;rows:{name:string;mean:number;pixels:number;geometry:GeoJsonObject}[]};
+type Reference={roster:{title:string;url:string;sha256:string;records:{number:number;name:string;population?:number}[]};count:number;source:string;scope:string;outline:GeoJsonObject;rows:{name:string;mean:number;pixels:number;geometry:GeoJsonObject}[]};
 export function WardPanel({data}:{data:Observations}) {
   const q=useQuery({queryKey:['ward-reference',data.city,data.product_id],queryFn:()=>request<Reference>(`/observations/wards?city=${data.city}&product=${data.product_id}`),staleTime:300000});
   const [index,select]=useState(0);
+  const [search,filter]=useState('');
   const w=q.data;
   if(!w)return <p role="status">{q.isError?q.error.message:'Checking boundary sources…'}</p>;
   const row=w.rows[index];
   return <article className="card"><h2>Ward reference explorer</h2>
+    <details className="roster"><summary>Published ward directory · {w.roster.records.length} entries</summary>
+      <p><a target="_blank" rel="noreferrer" href={w.roster.url}>{w.roster.title}</a></p>
+      <p>Historical records. Directory numbers are independent of the map below. {data.city==='Ahmedabad'?'Numbers indicate list order.':''}</p>
+      {data.city==='Hyderabad'&&<p>The historical directory predates the <a href="https://www.ghmc.gov.in/quicklinks/Notification%20on%20delimitation%20300%20wards%20in%20GHMC.pdf" target="_blank" rel="noreferrer">300-ward notification</a> and <a href="https://cmc.telangana.gov.in/" target="_blank" rel="noreferrer">subsequent municipal reorganization</a>.</p>}
+      <label>Find a listed ward <input type="search" value={search} onChange={e=>filter(e.target.value)}/></label>
+      <div className="observation-table"><table><thead><tr><th>No.</th><th>Published name</th>{data.city==='Delhi'&&<th>Population in source</th>}</tr></thead>
+      <tbody>{w.roster.records.filter(r=>(r.number+' '+r.name).toLowerCase().includes(search.trim().toLowerCase())).map(r=><tr key={r.number}><td>{r.number}</td><td>{r.name}</td>{r.population!==undefined&&<td>{r.population.toLocaleString()}</td>}</tr>)}</tbody></table></div>
+      <small>Source SHA-256 · {w.roster.sha256}</small></details>
     <p>{w.rows.length} of {w.count} source features contain observed pixels. {w.scope}</p>
     {row && <div className="observation-columns"><div>
     <label>Reference ward <select value={index} onChange={e=>select(Number(e.target.value))}>{w.rows.map((r,i)=><option key={i} value={i}>{r.name}</option>)}</select></label>

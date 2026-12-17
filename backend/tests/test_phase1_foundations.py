@@ -39,7 +39,7 @@ def test_evidence_assets_have_standardized_provenance():
 
 def test_schema_migrations_are_recorded():
     init_db()
-    assert current_revision() == "0002_provenance_assets"
+    assert current_revision() == "0003_survey_reviews"
 
 
 def test_normal_mode_api_returns_a_truthful_no_analysis_state(monkeypatch):
