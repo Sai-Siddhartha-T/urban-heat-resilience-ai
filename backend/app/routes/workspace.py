@@ -41,8 +41,6 @@ class ObservationQuestion(BaseModel):
 async def answer_observation(req: ObservationQuestion):
     """Only allow the language model to select a topic, never generate measurements."""
     import asyncio
-    import httpx
-    from app.services.llm.nugen import nugen_provider
 
     data = await asyncio.to_thread(analyze, req.city, req.product)
     stats = data["statistics"]
@@ -56,28 +54,29 @@ async def answer_observation(req: ObservationQuestion):
         "unknown": "Ask about historical surface temperature, coverage, hotspots or environmental correlations.",
         **data["blockers"],
     }
-    q = req.question.lower()
-    labels = {"risk": ["risk", "health"], "prediction": ["predict", "forecast", "tomorrow"],
+    study = data.get("study")
+    if study:
+        topics["risk"] = f"WorldPop 2020 estimates {study['exposed']:,} residents including {study['older']:,} aged 65+ in hot grid cells. This measures exposure only."
+        model = study["model"]
+        if model:
+            topics["prediction"] = f"Seasonal 2026 holdout MAE {model['mae']:.2f} °C. " + (f"Experimental {model['window']} 2027 mean surface temperature {model['forecast']:.2f} °C." if model['forecast'] is not None else "Forecast withheld because persistence performed as well or better.")
+    labels = {"risk": ["risk", "health", "residents", "population", "exposure"], "prediction": ["predict", "forecast", "tomorrow"],
               "simulator": ["cooling", "mitigat"], "optimizer": ["optimiz", "budget"],
               "coverage": ["coverage", "valid"], "drivers": ["driver", "vegetation", "ndvi", "ndbi", "correlat"],
               "hotspots": ["hotspot", "hot spot"], "temperature": ["temperature", "lst", "mean"]}
-    topic = next((k for k, words in labels.items() if any(w in q for w in words)), "unknown")
-    provider = "local"
-    if req.provider == "nugen" and topic == "unknown":
-        try:
-            result = await nugen_provider.complete([
-                {"role": "system", "content": "Classify the question. Return exactly one label from " + ", ".join(topics)},
-                {"role": "user", "content": req.question}])
-            label = (result.get("content") or "").strip().lower()
-            if label in topics:
-                topic, provider = label, "nugen"
-        except (httpx.HTTPError, ValueError, RuntimeError):
-            pass
-    return {"answer": topics[topic], "provider": provider, "topic": topic,
-            "product": data["product_id"], "asset": data["asset_id"], "period": data["period"]}
+    from app.services.assistant_graph import assistant
+    result = await assistant.ainvoke({**req.model_dump(), "topics":topics, "labels":labels})
+    return {"answer":result["answer"], "topic":result["topic"], "provider":result["used"],
+            "agent":result["agent"], "product":data["product_id"], "asset":data["asset_id"], "period":data["period"]}
 
 
 @router.get("/observations/report")
 def observed_report(city: CityName, product: str | None = Query(None, pattern=r"^[a-f0-9]{64}$")):
     from app.services.observed_workflow import run_report
     return run_report(city, product)
+
+
+@router.get("/observations/wards")
+def ward_reference(city: CityName, product: str | None = Query(None, pattern=r"^[a-f0-9]{64}$")):
+    from app.services.ward_reference import intersect
+    return intersect(city, product)

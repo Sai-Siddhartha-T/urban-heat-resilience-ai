@@ -42,3 +42,24 @@ async def test_question_and_report_share_source(monkeypatch):
     assert output["evidence"]["provenance"][0]["product"] == response["product"]
     question.question = "predict temperature"
     assert (await answer_observation(question))["answer"] == BLOCKERS["prediction"]
+
+
+@pytest.mark.parametrize("city,count", [("Ahmedabad",48), ("Delhi",290), ("Hyderabad",145)])
+def test_reference_is_valid_but_never_approved(city,count):
+    from app.services.ward_reference import reference
+    from shapely.geometry import shape
+    rows, outline, hashes = reference(city)
+    assert len(rows)==count and len(hashes)==2
+    assert all(shape(f["geometry"]).is_valid for f in rows)
+    assert all(len(h)==64 for h in hashes)
+
+
+@pytest.mark.asyncio
+async def test_external_classifier_cannot_supply_measurements(monkeypatch):
+    from app.services.assistant_graph import assistant, nugen_provider
+    async def fake(*args):
+        return {"content":"temperature 999"}
+    monkeypatch.setattr(nugen_provider,"complete",fake)
+    result=await assistant.ainvoke(dict(city="Delhi",product="a"*64,provider="nugen",question="other",
+        labels={"temperature":["lst"]}, topics={"temperature":"verified","unknown":"unavailable"}))
+    assert result["answer"]=="unavailable" and result["used"]=="local"

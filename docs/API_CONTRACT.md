@@ -105,3 +105,26 @@ Normal mode requires a registered Landsat product and its matching local GeoTIFF
 For a local MCP client, set its working directory to backend and use the absolute path to the virtual environment Python executable with arguments `-m app.observed_mcp`. The stdio server exposes observed_report(city, product). It reads local evidence directly and requires a trusted local client.
 
 Coverage refers to the recorded study area. The historical composite cannot establish citywide risk, forecast performance, intervention effects or feasibility. See [the Ahmedabad example](evidence/ahmedabad-observed-report.md).
+
+## Three-city core studies
+
+Run from the repository root with an Earth Engine enabled project. Use the local signed-in Google Cloud CLI account only when explicitly selected. Omit the flag for Application Default Credentials.
+
+```powershell
+$env:PYTHONPATH="$PWD/backend"
+.venv/Scripts/python.exe scripts/refresh-studies.py --gcloud
+```
+
+The command saves a fresh Open-Meteo forecast per city and reuses matching Landsat products and existing context rasters. Preserve backend/data/context alongside the database and Landsat cache. The three 0.10° study windows are not municipal boundaries.
+
+WorldPop 2020 India age/sex counts are summed once per native population cell with valid overlapping LST. Exposure uses average cell LST at or above the native study median plus 2 °C. Site screening further requires at least 50% built cover in ESA WorldCover 2021. Equal-cost visits maximize estimated older residents across distinct blocks. The shortlist is a local review aid and authorizes no construction.
+
+The separate seasonal random forest uses QA-masked Landsat L2SP seasonal medians of LST, NDVI and NDBI sampled at 90 m with two or more clear observations. Ahmedabad and Delhi use March–May with a 2 K ST_QA ceiling. Hyderabad uses January–May with a 3 K ceiling due to sparse observations. Avoid direct comparisons across these windows. Next-season training targets span 2022–2025 in western cells. The eastern 30% in 2026 provides one spatial and temporal validation split. Model selection on this split limits independent evidence. SHAP summarizes associations only.
+
+## Reference geography and specialist routing
+
+GET /api/observations/wards accepts city and the selected product digest. The response includes source links, SHA-256 digests in ward and outline order, reference geometry and clipped native-pixel statistics. No ward aggregates are additive. Overlapping features can include the same pixels. The Delhi outline includes areas beyond municipal jurisdiction. Ahmedabad uses a dissolved candidate boundary. Hyderabad has incomplete historical coverage. Never treat these as election or statutory boundaries.
+
+The DataMeet source records are in backend/data/boundaries. Delhi and Ahmedabad are CC BY-SA 2.5 India. Hyderabad includes OpenStreetMap contributors under ODbL. Check the upstream records before redistribution.
+
+The local MCP server now exposes observed_report, reference_wards and ask_study. The assistant uses a LangGraph routing node followed by a LangChain ward tool or a deterministic topic-specific answer. Only opt-in unmatched HTTP questions can reach Nugen. A provider cannot supply measurements. MCP queries use local routing.

@@ -186,6 +186,14 @@ def analyze(city, product=None):
     if isinstance(latest, dict):
         latest = latest.get('acquisition_date')
     repeat = persistence(products)
+    from app.services.study import context
+    study = context(city,key,payload,threshold)
+    blockers = BLOCKERS.copy()
+    if study:
+        blockers.pop('risk')
+        if study['model']:
+            blockers.pop('prediction')
+            blockers.pop('explain')
     return {'city': city, 'kind': 'observed', 'product_id': key, 'asset_id': asset_id,
             'scope': 'Recorded core experiment AOI', 'aoi': payload['aoi'],
             'period': payload.get('requested_period'), 'latest_valid_acquisition': latest,
@@ -200,7 +208,7 @@ def analyze(city, product=None):
             'hotspot_threshold_c': threshold, 'hotspot_area_km2': sum(f['properties']['area_km2'] for f in features),
             'drivers': drivers, 'history': sorted(history, key=lambda h: h['period'] or []), 'persistence': repeat,
             'layers': [l for l in _map_layers(path) if l['id'] != 'suhii'] + ([repeat.pop('layer')] if 'layer' in repeat else []),
-            'blockers': BLOCKERS, 'limitations': LIMITATIONS}
+            'study': study, 'blockers': blockers, 'limitations': LIMITATIONS}
 
 
 def inspect(city, product, latitude, longitude):

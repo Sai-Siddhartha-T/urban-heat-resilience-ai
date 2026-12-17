@@ -22,6 +22,8 @@ def observed_heat(city: CityName, product: str | None = None) -> dict:
     fields = ("period", "scope", "scene_count", "coverage_pct", "statistics", "drivers",
               "hotspot_threshold_c", "hotspot_area_km2", "methodology", "blockers")
     summary = {k: d[k] for k in fields}
+    if d.get("study"):
+        summary["study"] = d["study"]
     summary["hotspot_count"] = len(d["hotspots"]["features"])
     summary["persistence"] = {k:v for k,v in d["persistence"].items() if k != "layer"}
     return HeatAnalysisResponse(
@@ -57,6 +59,12 @@ def report(state: State):
         value = row["pearson_r"]
         correlation = "unavailable" if value is None else f"{value:.3f}"
         lines.append(f"- {row['indicator']} Pearson r = {correlation} ({row['paired_pixels']} pairs)")
+    if study := d.get("study"):
+        lines.extend(["## Modelled exposure", f"WorldPop 2020 India age/sex estimates in cells with mean surface temperature at or above the study threshold: {study['exposed']:,} residents, including {study['older']:,} aged 65+. Historical population overlap only. No individual risk inferred."])
+        if model := study["model"]:
+            lines.extend(["## Experimental seasonal model", f"{model['window']} Landsat medians, 2021–2026. Eastern 30% held out in 2026. MAE {model['mae']:.2f} °C versus persistence {model['baseline']:.2f} °C. One validation season only."])
+            if model["forecast"] is not None:
+                lines.append(f"Experimental 2027 seasonal mean surface temperature: {model['forecast']:.2f} °C.")
     lines.extend(["## Methodology", *filter(None, d["methodology"].values()),
                   "## Limitations", *result["limitations"], "## Source",
                   f"Landsat product {source['product']}", f"Registered asset {source['asset']}"])

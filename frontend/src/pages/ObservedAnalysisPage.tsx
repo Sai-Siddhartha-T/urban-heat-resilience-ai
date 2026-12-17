@@ -1,3 +1,4 @@
+import { StudyPanel } from '../components/StudyPanel';
 import React, { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { City, WorkspaceResponse } from '../types';
@@ -6,6 +7,8 @@ import { request } from '../services/apiClient';
 import { ObservedMap } from '../components/ObservedMap';
 import { EvidenceWorkspacePage } from './EvidenceWorkspacePage';
 
+const Tour = React.lazy(() => import('../components/Walkthrough').then(m=>({default:m.Walkthrough})));
+const WardPanel = React.lazy(() => import('../components/Walkthrough').then(m=>({default:m.WardPanel})));
 const number = (v: number | null | undefined, digits = 2) => v == null ? 'Unavailable' : v.toFixed(digits);
 const titles: Record<string, string> = { overview: 'Observed urban heat', map: 'Thermal map', compare: 'Historical composites',
   environmental: 'Environmental drivers', explain: 'Heat explanations', prediction: 'Heat prediction', heat: 'Heat prediction',
@@ -46,7 +49,12 @@ export function ObservedAnalysisPage({ city, page, workspace, onOpenData }: {
     {query.isLoading && <p role="status">Analyzing cached QA-masked rasters…</p>}
     {query.isError && <p role="alert">{query.error.message}</p>}
     {data && <>
+      <React.Suspense fallback={<p>Preparing study layers…</p>}>
+        {page==='overview' && <Tour key={data.product_id} data={data}/>}
+        {page==='map' && <WardPanel key={data.product_id} data={data}/>}
+      </React.Suspense>
       {page === 'assistant' && <EvidenceAssistant key={data.product_id} data={data} />}
+      {data.study && <StudyPanel key={data.product_id+page} study={data.study} page={page} product={data.product_id} />}
       {blocker && <article className="card" role="status"><h2>This capability is unavailable</h2><p>{blocker}</p></article>}
       <div className="observation-controls">
         <label>Observation / composite period <select value={data.product_id} onChange={e => { setProduct(e.target.value); setLocation(undefined); }}>
@@ -103,7 +111,7 @@ export function ObservedAnalysisPage({ city, page, workspace, onOpenData }: {
 function EvidenceAssistant({ data }: { data: Observations }) {
   const [question, setQuestion] = useState('');
   const [remote, setRemote] = useState(false);
-  const ask = useMutation({ mutationFn: () => request<{answer:string; provider:string; asset:string}>('/observations/ask',
+  const ask = useMutation({ mutationFn: () => request<{answer:string; agent:string; provider:string; asset:string}>('/observations/ask',
     { city:data.city, product:data.product_id, question:question.trim(), provider:remote ? 'nugen' : 'local' }) });
   return <article className="card"><h2>Ask about this composite</h2>
     <form onSubmit={e => { e.preventDefault(); if (question.trim()) ask.mutate(); }}>
@@ -114,6 +122,6 @@ function EvidenceAssistant({ data }: { data: Observations }) {
       <button disabled={!question.trim() || ask.isPending}>Ask</button>
     </form>
     {ask.isError && <p role="alert">{ask.error.message}</p>}
-    {ask.data && <div role="status"><p>{ask.data.answer}</p><small>{ask.data.provider} · {data.period.join(' – ')} · {ask.data.asset}</small></div>}
+    {ask.data && <div role="status"><p>{ask.data.answer}</p><small>{ask.data.agent} · {ask.data.provider} · {data.period.join(' – ')} · {ask.data.asset}</small></div>}
   </article>;
 }

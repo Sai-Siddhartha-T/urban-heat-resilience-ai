@@ -1514,3 +1514,23 @@ tbody tr:last-child td {
   .observation-metrics { grid-template-columns: 1fr; }
   .observed-analysis .card { padding: 14px; }
 }
+
+.walk {position:relative;isolation:isolate;overflow:hidden;background:#071a29;border:1px solid #335064;border-radius:24px;padding:clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:430px;touch-action:pan-y}
+.walk.wide{position:fixed;inset:0;z-index:9999;border-radius:0;justify-content:center}
+.walk canvas{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 55%);z-index:-1;animation:atlas-in .65s ease-out}
+.walk-copy{max-width:48%;animation:atlas-in .45s ease-out}
+.walk-copy small{color:#99e0ce;font-size:12px;letter-spacing:.095em;font-weight:650}
+.walk-copy h2{font:650 clamp(28px,3.3vw,56px)/1.08 Manrope,sans-serif;letter-spacing:-.045em;margin:20px 0}
+.walk-copy strong{font-size:clamp(28px,3vw,52px);color:#ffcf8b;letter-spacing:-.04em}
+.walk-copy p{color:#e4eef6;max-width:34ch;padding-bottom:12px}
+.walk nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.walk button{display:inline-flex;align-items:center;border-radius:40px;background:#0b2135eb;border-color:#517184;padding:10px 15px;font-size:13px}
+.walk button[aria-current],.walk button:hover{background:#a6efdc;color:#072333;border-color:#a6efdc}
+.walk .expand-walk{position:absolute;right:18px;top:18px;padding:12px}
+.observed-analysis input:not([type=checkbox]){padding:10px 14px;background:#0b1e30;color:#f4fafb;border:1px solid #536a83;border-radius:9px;max-width:100%}
+.observed-analysis form{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.observed-analysis select{max-width:100%}
+.observed-analysis a{color:#81dbc7;text-decoration:underline}
+@keyframes atlas-in{from{transform:translateX(32px);opacity:.2}to{transform:translateX(0);opacity:1}}
+@media(max-width:760px){.walk canvas{width:100%;height:100%;opacity:.45;mask-image:linear-gradient(90deg,transparent,#000)}.walk-copy{max-width:95%}.walk button{padding:9px;font-size:12px}.walk-copy small{font-size:10px}.walk{min-height:400px}.walk .expand-walk{top:10px;right:10px}}
+@media(prefers-reduced-motion:reduce){.walk canvas,.walk-copy{animation:none}}

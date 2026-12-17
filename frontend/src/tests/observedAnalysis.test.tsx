@@ -33,3 +33,20 @@ describe('observed analytical navigation', () => {
     expect(html).toContain('Download observed analysis JSON');
   });
 });
+
+import { PAGES, PAGE_MAP } from '../lib/constants';
+import { StudyPanel } from '../components/StudyPanel';
+
+it('resolves every sidebar title and slug to the same page', () => {
+  for (const page of PAGES) {
+    expect(PAGE_MAP[page.title]?.slug).toBe(page.slug);
+    expect(PAGE_MAP[page.slug]?.slug).toBe(page.slug);
+  }
+});
+
+it('withholds weaker seasonal forecasts', () => {
+  const study = {residents:10,exposed:1,older:0,sites:[],model:{window:'March–May',train:800,test:200,mae:2,baseline:1,p90:3,forecast:null,shap:{}}};
+  const html = renderToStaticMarkup(<StudyPanel study={study} page="prediction" product="sample" />);
+  expect(html).toContain('estimate withheld');
+  expect(html).not.toContain('temperature estimate ·');
+});

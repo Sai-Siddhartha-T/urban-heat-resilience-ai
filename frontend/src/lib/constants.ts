@@ -72,6 +72,7 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // Live Environmental Map
   map: PAGES[1],
+  "Environmental Map": PAGES[1],
   "Heat map": PAGES[1],
   "Live Environmental Map": PAGES[1],
   Map: PAGES[1],
@@ -97,6 +98,7 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // Heat Risk
   risk: PAGES[4],
+  "Heat Risk": PAGES[4],
   "Heat risk": PAGES[4],
   "Heat Risk & Vulnerability": PAGES[4],
   Risk: PAGES[4],

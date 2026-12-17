@@ -107,7 +107,7 @@ export function Sidebar({
                 type="button"
                 className={`nav-item ${isActive ? "active" : ""}`}
                 onClick={() => {
-                  onNavigate(title);
+                  onNavigate(slug);
                   onCloseMobile?.();
                 }}
                 title={isCollapsed ? title : undefined}
@@ -144,7 +144,7 @@ export function Sidebar({
           ) : (
             <div
               className="city-telemetry-mini"
-              title={`Active City: ${city} (AMC Municipal Analysis)`}
+              title={`Active City: ${city}`}
             >
               <Radio size={14} className="text-emerald-400" />
             </div>

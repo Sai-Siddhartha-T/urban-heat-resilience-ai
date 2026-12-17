@@ -29,6 +29,9 @@ function isDemoModeStored(): boolean {
 
 function HeatwiseApp() {
   const { page, city, zoneId, layer, navigate, setCity, setLayer } = useHashRouter();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [page, city]);
   const [showData, setShowData] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<ZoneProperties | null>(null);
