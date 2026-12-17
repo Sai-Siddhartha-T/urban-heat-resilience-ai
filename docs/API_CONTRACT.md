@@ -134,3 +134,42 @@ The local MCP server now exposes observed_report, reference_wards and ask_study.
 Migration 0003 adds survey_reviews without replacing existing assets. GET /api/reviews/latest requires city and product. POST /api/reviews takes city, product, slots, cooling and excluded block IDs. The planning graph re-reads the evidence and ranks blocks by estimated residents aged 65+ under equal visit costs. POST /api/reviews/{identifier} takes decision (approve, reject, modify), expected_revision, optional comment and a full replacement changes object for modify. Each successful change increments the revision. Final decisions are immutable. A stale revision returns 409. Reviews are shared across the workspace. Authentication is application-wide and does not distinguish reviewers. Do not treat these records as signed municipal authorizations.
 
 MCP official_roster reads the published directory by city. survey_preview takes city, product, slots and cooling and never persists decisions. The ward API includes roster.title, url, sha256 and records. Ahmedabad numbers are directory positions. Delhi population is from the delimitation summary and is separate from WorldPop. Hyderabad's older roster predates the December 2025 gazette and subsequent reorganization. No roster is used to relabel legacy geometries.
+
+## Regional Landsat raster overlays
+
+GET /api/india/city/observations?city=Mumbai returns the selected local product without waiting for atmospheric services. Use landsat.product_id to pin both the image and inspector to that product. A missing Landsat result means there is no validated city raster. Do not draw weather or background tiles in its place.
+
+GET /api/india/city/raster.png?city=Mumbai&band=lst&product=PRODUCT returns RGBA pixels. The corresponding landsat.lst_overlay contains the EPSG:3857 image dimensions, source CRS, Celsius color stops and outer pixel bounds in WGS84 west, south, east, north order. Leaflet ImageOverlay uses southwest and northeast corners. EPSG:3857 pixels are inverse projected onto the source grid at pixel centers using nearest-neighbor sampling. Outside-study and masked pixels have zero alpha. Values outside the color range use endpoint colors. GET /api/india/city/pixel uses the same product, lat and lon to return the unrounded source value. Temperature is surface temperature, not air temperature. The delivered grid is 30 m and native Landsat thermal sampling is about 100 m.
+
+The existing three study areas are retained. The other 33 city-centre windows extend 0.045 degrees in each direction from the project coordinates. Their Landsat 8/9 Collection 2 L2SP composites use per-pixel medians, QA_PIXEL, QA_RADSAT and ST_QA at most 2 K. Default dates are 2025-01-01 through 2026-11-10, starting in 2022 for Leh, Shillong, Sri Vijaya Puram, Vijayawada and Kavaratti. Check displayed dates before comparing locations. Coverage is limited to each study window.
+
+Keep the local database, backend/data/landsat GeoTIFFs, metadata sidecars and india_city_products.json together. Raster caches are excluded from Git. To populate the regional additions and run the offline alignment audit from the project root in PowerShell, use an Earth Engine enabled project and the existing signed-in Google Cloud account.
+
+```powershell
+$env:PYTHONPATH="$PWD/backend"
+.venv/Scripts/python.exe scripts/cache-regions.py --gcloud
+.venv/Scripts/python.exe scripts/verify-overlays.py
+```
+
+The verifier requires the original three city assets too. It checks PNG dimensions, source pixel correspondence, opacity and point inspection and writes docs/evidence/landsat-overlays.json.
+
+### Municipal overlay exception — Chennai
+
+The default for Chennai is now the union of all 200 ward polygons from [Greater Chennai Corporation GIS layer 6](https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCDepts/GCC_COLLABORATION_LAYER/MapServer/6). This is the published GIS footprint. No separate legal delimitation date was established. The older city-centre product remains cached. The other 35 defaults retain their existing study areas.
+
+The observations response includes municipal_source for this composite. GET /api/india/wards/{digest} returns the matching GeoJSON snapshot or 404. Displayed coverage counts QA-valid LST cells within the dissolved union once. Ward-level counts in docs/evidence/chennai-coverage.json use each published geometry independently. Minor source overlaps mean they must not be summed. No missing pixels are filled.
+
+With PYTHONPATH set as above, run scripts/cache-chennai.py with the project virtual environment and signed-in gcloud to acquire the source and composite. Run scripts/verify-chennai.py to audit every ward. The GeoTIFF and local product index remain outside Git. The snapshot test pins the reviewed source digest. Review any source change before replacing that pin.
+
+### Government ward imports
+
+The municipal registry now includes [Gurugram layer 66](https://onemapdepts.gmda.gov.in/server/rest/services/onemap/Boundary_GMDA/MapServer/66), [Patna Get My Ward](https://pmcworkshop.bihar.gov.in/gmw/) and [Srinagar ward KMLs](https://smcsrinagar.jk.gov.in/Home/WarsMaps). The digest covers the exact GeoJSON served by the API. Counts were compared with [Haryana ULB](https://ulbharyana.gov.in/Website/DynamicUploadContent/CONTENTFILES/84c60943-d110-4a5b-b374-fe2c2b88d992.pdf), [PMC](https://www.pmc.bihar.gov.in/about.aspx) and [SMC jurisdiction](https://smcsrinagar.jk.gov.in/Home/SMCJurisdiction). This checks government publication and ward counts. It does not certify legal currency or resolve every shared-edge discrepancy.
+
+Patna includes 2013 source records. Each ward is matched by its full ID because the ward 050 entry embeds the entire layer and four ward 22 records share a numeric code. The Srinagar import uses the 74 individual files, excludes the tentative city outline and removes a zero-area line at a self-intersection in ward 73. Independent ward counts may include overlaps. The dissolved union is used for total coverage.
+
+With the same environment as above, use the following commands for each reviewed city. Changing source digests fail closed.
+
+```powershell
+.venv/Scripts/python.exe scripts/cache-municipal.py Gurugram
+.venv/Scripts/python.exe scripts/verify-chennai.py Gurugram
+```

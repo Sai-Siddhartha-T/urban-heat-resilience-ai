@@ -1,0 +1,230 @@
+{
+  "product": "c011b0037404314827bbd30372d9d8c90a4e077f4fa24f89f8ca01cab9050ff2",
+  "source": {
+    "authority": "Gurugram Metropolitan Development Authority",
+    "wards": 36,
+    "field": "Ward_No",
+    "file": "gurugram-wards.geojson",
+    "sha256": "8beff53ce11495fb8e7f9e2efdb2f57987102f42925943ed3577595db692e3ac",
+    "url": "https://onemapdepts.gmda.gov.in/server/rest/services/onemap/Boundary_GMDA/MapServer/66/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
+    "area_km2": 298.19012279499935
+  },
+  "wards": [
+    {
+      "ward": "1",
+      "cells": 8496,
+      "valid": 8496,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "10",
+      "cells": 2172,
+      "valid": 2172,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "11",
+      "cells": 7887,
+      "valid": 7887,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "12",
+      "cells": 4427,
+      "valid": 4427,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "13",
+      "cells": 4252,
+      "valid": 4252,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "14",
+      "cells": 6477,
+      "valid": 6477,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "15",
+      "cells": 14703,
+      "valid": 14701,
+      "valid_pct": 99.99
+    },
+    {
+      "ward": "16",
+      "cells": 12180,
+      "valid": 12180,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "17",
+      "cells": 23283,
+      "valid": 23262,
+      "valid_pct": 99.91
+    },
+    {
+      "ward": "18",
+      "cells": 13748,
+      "valid": 13748,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "19",
+      "cells": 25127,
+      "valid": 25116,
+      "valid_pct": 99.96
+    },
+    {
+      "ward": "2",
+      "cells": 12246,
+      "valid": 12246,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "20",
+      "cells": 57030,
+      "valid": 57030,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "21",
+      "cells": 10987,
+      "valid": 10915,
+      "valid_pct": 99.34
+    },
+    {
+      "ward": "22",
+      "cells": 10361,
+      "valid": 10361,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "23",
+      "cells": 4284,
+      "valid": 4284,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "24",
+      "cells": 8709,
+      "valid": 8709,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "25",
+      "cells": 5931,
+      "valid": 5931,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "26",
+      "cells": 2136,
+      "valid": 2136,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "27",
+      "cells": 2233,
+      "valid": 2233,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "28",
+      "cells": 1638,
+      "valid": 1638,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "29",
+      "cells": 1368,
+      "valid": 1368,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "3",
+      "cells": 5399,
+      "valid": 5378,
+      "valid_pct": 99.61
+    },
+    {
+      "ward": "30",
+      "cells": 660,
+      "valid": 660,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "31",
+      "cells": 1470,
+      "valid": 1470,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "32",
+      "cells": 1806,
+      "valid": 1806,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "33",
+      "cells": 2137,
+      "valid": 2137,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "34",
+      "cells": 2539,
+      "valid": 2539,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "35",
+      "cells": 1442,
+      "valid": 1442,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "36",
+      "cells": 6940,
+      "valid": 6940,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "4",
+      "cells": 6107,
+      "valid": 6107,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "5",
+      "cells": 9829,
+      "valid": 9829,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "6",
+      "cells": 31931,
+      "valid": 31904,
+      "valid_pct": 99.92
+    },
+    {
+      "ward": "7",
+      "cells": 12069,
+      "valid": 12069,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "8",
+      "cells": 2795,
+      "valid": 2795,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "9",
+      "cells": 6594,
+      "valid": 6594,
+      "valid_pct": 100.0
+    }
+  ]
+}

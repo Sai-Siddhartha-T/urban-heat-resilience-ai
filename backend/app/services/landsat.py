@@ -290,6 +290,7 @@ def _write_geotiff(download: bytes, path: Path, boundary: dict | None = None) ->
                 inside = geometry_mask([transform_geom("EPSG:4326", source.crs, boundary)],
                                        out_shape=(source.height, source.width),
                                        transform=source.transform, invert=True)
+                arrays[:, ~inside] = np.nan
                 count_index = names.index("observation_count")
                 arrays[count_index] = np.where(inside, np.nan_to_num(arrays[count_index], nan=0), np.nan)
             profile = source.profile.copy()
@@ -309,6 +310,8 @@ def _write_geotiff(download: bytes, path: Path, boundary: dict | None = None) ->
                 for index, array in enumerate(arrays, start=1):
                     output.write(np.where(np.isfinite(array), array, RASTER_NODATA), index)
                     output.set_band_description(index, names[index - 1])
+                    if names[index - 1] == "lst":
+                        output.set_band_unit(index, "°C")
         os.replace(temporary_output, path)
 
     with rasterio.open(path) as output:
@@ -731,6 +734,7 @@ def _map_layers(raster_path: Path) -> list[dict[str, Any]]:
     }
     with rasterio.open(raster_path) as raster:
         available_bands = set(raster.descriptions)
+        native_crs = str(raster.crs)
     for band_name, (name, unit) in definitions.items():
         if band_name not in available_bands:
             continue
@@ -745,7 +749,7 @@ def _map_layers(raster_path: Path) -> list[dict[str, Any]]:
                 "native_raster": {
                     "format": "GeoTIFF",
                     "band": band_name,
-                    "crs": CRS,
+                    "crs": native_crs,
                     "resolution_m": OUTPUT_RESOLUTION_M,
                 },
             }

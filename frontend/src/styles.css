@@ -1563,3 +1563,11 @@ tbody tr:last-child td {
 .observed-analysis label{color:#d5e3ed;font-weight:550}
 .observed-analysis .observation-controls{align-items:end;gap:16px}
 @media(max-width:760px){.walk-copy p,.walk-copy small,.walk-copy h2,.walk-copy strong{text-shadow:0 1px 5px #06141f}.observed-analysis .card{padding:15px}.survey-review button{width:100%}.observed-analysis .roster{padding:12px}}
+
+.leaflet-container img.native-raster { image-rendering: pixelated; }
+.lst-scale { flex:1 1 330px; min-width:0; font-size:12px; line-height:1.6; color:#e3edf7; margin:8px 0 }
+.lst-scale > span {color:#b7ccde}
+
+.lst-scale span { white-space:nowrap; }
+.lst-scale > span { white-space:normal; }
+[data-testid="thermal-intelligence-map"] .leaflet-container { background:#142333; isolation:isolate; }

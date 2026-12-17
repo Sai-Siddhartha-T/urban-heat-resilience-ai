@@ -112,3 +112,27 @@ def test_ingestion_connection_error_identifies_host_without_secrets(monkeypatch)
     assert response.json()['upstream_host'] == 'weather.example'
     assert 'Cached observations remain available' in response.json()['detail']
     assert 'secret' not in response.text
+
+
+def test_leaflet_png_matches_cached_mask_and_scale(raster_asset):
+    from rasterio.io import MemoryFile
+    from app.services.lst_overlay import STOPS
+    _, payload, path = raster_asset
+    key = payload["cache"]["key"]
+    with TestClient(app) as client:
+        params = {"city":"Ahmedabad","product":key}
+        meta = client.get("/api/india/city/observations",params=params).json()["landsat"]["lst_overlay"]
+        assert meta["crs"]=="EPSG:3857" and meta["source_crs"]=="EPSG:4326"
+        assert meta["unit"]=="°C" and meta["bounds"]==pytest.approx([72,22.997,72.003,23],abs=.00025)
+        png = client.get("/api/india/city/raster.png",params=params)
+        assert png.status_code==200 and png.headers["content-type"]=="image/png"
+        assert client.get("/api/observations/lst.png",params=params).content==png.content
+        with MemoryFile(png.content) as f, f.open() as src:
+            data=src.read()
+            assert data.shape==(4,meta["height"],meta["width"])
+            assert data[3,1,1]==0 and data[3,0,0]==255
+            assert bytes(data[:3,0,0]).hex()==dict(STOPS)[30][1:]
+            assert bytes(data[:3,0,2]).hex()==dict(STOPS)[40][1:]
+        assert client.get("/api/india/city/raster.png",params={**params,"product":"b"*64}).status_code==404
+        path.unlink()
+        assert client.get("/api/india/city/raster.png",params=params).status_code==409

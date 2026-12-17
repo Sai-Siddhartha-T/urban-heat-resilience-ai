@@ -79,7 +79,7 @@ export function ObservedAnalysisPage({ city, page, workspace, onOpenData, onSele
         {point.isFetching && <p role="status">Inspecting native pixel…</p>}
         {point.isError && <p role="alert">{point.error.message}</p>}
         {point.data && <div aria-live="polite"><h3>Selected location · {point.data.latitude.toFixed(5)}, {point.data.longitude.toFixed(5)}</h3>
-          <p>{Object.entries(point.data.values).map(([key, value]) => `${key.toUpperCase()}: ${value === null ? 'NoData / masked' : number(value)}`).join(' · ')}</p></div>}
+          <p>{Object.entries(point.data.values).map(([key, value]) => `${key.toUpperCase()}: ${value === null ? 'NoData / masked' : number(value)+(key==='lst'?' °C':'')}`).join(' · ')}</p></div>}
       </article>
       <div className="observation-columns">
         <article className="card"><h2>Hotspot distribution</h2><p>{data.hotspots.features.length} connected regions ≥ {number(data.hotspot_threshold_c)} °C (AOI median + 2°C).</p>

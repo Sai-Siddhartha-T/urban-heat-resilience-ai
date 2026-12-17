@@ -36,16 +36,29 @@ BLOCKERS = {
 
 def catalog(city):
     """Anchor cached temporal products to a validated city's exact observed AOI."""
+    import re
+    from app.services.india_regions import find_india_region, _load_india_products_index
+    from shapely.geometry import Point
+    region = find_india_region(city)
     products = {}
+    indexed = _load_india_products_index().get(city.lower())
     anchors = [a for a in live_assets(city) if a['analysis_ready'] and a['payload'].get('cache') and a['payload'].get('aoi')]
     for asset in anchors:
         payload = asset['payload']
         products[payload['cache']['key']] = (payload, asset['id'], asset['provenance'])
-    for file in sorted(_cache_dir().glob('*.json')):
+    files = sorted(_cache_dir().glob('*.json'))
+    for file in files:
+        if not re.fullmatch(r'[0-9a-f]{64}', file.stem):
+            continue
         try:
             payload = json.loads(file.read_text(encoding='utf-8'))
             key = payload.get('cache', {}).get('key')
             if key != file.stem or key in products:
+                continue
+            if region and payload.get("processing_level") == "L2SP" and (
+                    payload.get("city") == city or (not payload.get("city") and key == indexed)) and payload.get("aoi"):
+                if shape(payload["aoi"]).covers(Point(region["lon"],region["lat"])) and verify_landsat_raster_observations(payload):
+                    products[key] = (payload,key,{"source":payload.get("source"),"resolution":"30 m"})
                 continue
             anchor = next((a for a in anchors if payload.get('aoi') and shape(a['payload']['aoi']).equals(shape(payload['aoi']))
                            and a['payload'].get('processing_level') == payload.get('processing_level') == 'L2SP'), None)
@@ -53,6 +66,8 @@ def catalog(city):
                 products[key] = (payload, anchor['id'], payload.get('provenance', {}))
         except (ValueError, TypeError, AttributeError, OSError):
             continue
+    if indexed in products and not anchors:
+        return {indexed:products[indexed], **products}
     return products
 
 
@@ -125,7 +140,7 @@ def persistence(products):
         values = array[np.isfinite(array)]
     if not values.size:
         return {'status':'unavailable','reason':'No pixels meet the repeat sampling threshold.'}
-    return {'status':'available','periods':[[str(a),str(b)] for a,b,_,_ in selected],
+    return {'status':'available','filename':path.name,'periods':[[str(a),str(b)] for a,b,_,_ in selected],
             'minimum_observations_per_period':2,'minimum_eligible_periods':2,
             'eligible_pixels':int(values.size),'mean_hotspot_fraction':float(values.mean()) if values.size else None,
             'method':'Shortest non-overlapping available composites; per-period median + 2°C; missing periods excluded.',
@@ -133,10 +148,12 @@ def persistence(products):
             'layer':{'id':'hotspot_fraction','name':'Observed hotspot persistence','unit':'fraction','raster':_display_raster(path,'hotspot_fraction')}}
 
 
-def analyze(city, product=None):
+def analyze(city, product=None, *, map_only=False):
     products, key, (payload, asset_id, provenance) = _select(city, product)
     path = _cache_dir() / f'{key}.tif'
     with rasterio.open(path) as src:
+        from app.services.lst_overlay import layout
+        _, overlay = layout(src)
         bands, inside = _read(src, payload)
         lst = bands['lst']
         stats = _stats(lst)
@@ -161,7 +178,7 @@ def analyze(city, product=None):
                 'mean_c': float(means[identifier - 1]), 'max_c': float(maxima[identifier - 1]),
                 'excess_above_median_c': float(means[identifier - 1] - stats['median']),
                 'kind': 'observed', 'persistence': None,
-                'environment': {name:_stats(array[labels == identifier]) for name,array in bands.items() if name in ('ndvi','ndbi')},
+                'environment': {} if map_only else {name:_stats(array[labels == identifier]) for name,array in bands.items() if name in ('ndvi','ndbi')},
                 'explanation':'Observed spatial contrast. Index means describe this patch; they do not establish a causal cooling effect.'}})
         drivers = []
         for name in ('ndvi', 'ndbi'):
@@ -187,7 +204,7 @@ def analyze(city, product=None):
         latest = latest.get('acquisition_date')
     repeat = persistence(products)
     from app.services.study import context
-    study = context(city,key,payload,threshold)
+    study = context(city,key,payload,threshold) if not map_only and city in {"Delhi","Ahmedabad","Hyderabad"} else None
     blockers = BLOCKERS.copy()
     if study:
         blockers.pop('risk')
@@ -195,14 +212,15 @@ def analyze(city, product=None):
             blockers.pop('prediction')
             blockers.pop('explain')
     return {'city': city, 'kind': 'observed', 'product_id': key, 'asset_id': asset_id,
-            'scope': 'Recorded core experiment AOI', 'aoi': payload['aoi'],
+            'municipal_source': payload.get("municipal_source"),
+            'scope': 'Municipal ward union' if payload.get("municipal_source") else 'Recorded core experiment AOI', 'aoi': payload['aoi'],
             'period': payload.get('requested_period'), 'latest_valid_acquisition': latest,
             'scene_count': payload.get('scene_count'), 'provenance': provenance,
             'methodology': {'hotspot': 'LST >= selected AOI valid-pixel median + 2°C; four-neighbour connected native-grid pixels.',
                             'statistics': 'Unweighted valid native-grid pixel statistics inside recorded AOI; NoData excluded.',
                             'persistence': repeat.get('method', repeat.get('reason')),
                             'drivers': 'Pearson correlation of co-located valid native-grid pixels; descriptive only.'},
-            'statistics': stats, 'coverage_pct': 100 * stats['count'] / int(inside.sum()),
+            'lst_overlay': overlay, 'statistics': stats, 'coverage_pct': 100 * stats['count'] / int(inside.sum()),
             'histogram': [{'low': float(edges[i]), 'high': float(edges[i+1]), 'count': int(n)} for i, n in enumerate(histogram)],
             'hotspots': {'type': 'FeatureCollection', 'features': sorted(features, key=lambda f: f['properties']['max_c'], reverse=True)},
             'hotspot_threshold_c': threshold, 'hotspot_area_km2': sum(f['properties']['area_km2'] for f in features),

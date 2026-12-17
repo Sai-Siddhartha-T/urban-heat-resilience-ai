@@ -11,6 +11,9 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import type { LatLngBoundsExpression } from "leaflet";
+import 'leaflet/dist/leaflet.css';
+import {TemperatureLegend,useRasterImage} from '../RasterImage';
+import type {Observations} from '../../types/observations';
 import { request } from "../../services/apiClient";
 
 interface NeighborhoodCell {
@@ -72,6 +75,8 @@ interface ThermalMapResponse {
   season_delta_c: number;
   landsat: null | {
     available: boolean;
+    municipal_source?: { field?: string; authority: string; area_km2: number; wards: number; sha256: string; url: string } | null;
+    lst_overlay: Observations['lst_overlay'];
     product_id: string;
     period: string[];
     latest_valid_acquisition: string | null;
@@ -144,34 +149,36 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
   const [season, setSeason] = useState<string>("latest");
   const [product, setProduct] = useState<string>("");
   const [activeLayer, setActiveLayer] = useState<string>("lst");
-  const [basemap, setBasemap] = useState<"satellite" | "street">("satellite");
+  const [basemap, setBasemap] = useState<"off" | "satellite" | "street">("off");
   const [showRasterOverlay, setShowRasterOverlay] = useState<boolean>(true);
-  const [opacity, setOpacity] = useState<number>(0.8);
-  const [showHotspotOutlines, setShowHotspotOutlines] = useState<boolean>(true);
+  const [opacity, setOpacity] = useState<number>(1);
+  const [showHotspotOutlines, setShowHotspotOutlines] = useState<boolean>(false);
   const [showAtmosphericMarkers, setShowAtmosphericMarkers] = useState<boolean>(false);
   const [pickedCoord, setPickedCoord] = useState<{ lat: number; lon: number } | null>(null);
   const [flyTarget, setFlyTarget] = useState<[number, number, number] | null>(null);
 
   const mapQuery = useQuery({
-    queryKey: ["india-thermal-map", city, season, product],
-    queryFn: () =>
-      request<ThermalMapResponse>(
-        `/india/city/thermal-map?city=${encodeURIComponent(city)}&season=${encodeURIComponent(season)}${
-          product ? `&product=${encodeURIComponent(product)}` : ""
-        }`,
-      ),
+    queryKey: ["india-raster", city, product],
+    queryFn: () => request<Pick<ThermalMapResponse,"city"|"landsat">>(
+      `/india/city/observations?city=${encodeURIComponent(city)}${product ? '&product='+product : ''}`),
     staleTime: 120_000,
   });
-
+  const weather = useQuery({
+    queryKey: ["india-weather-map",city,season],
+    queryFn: () => request<ThermalMapResponse>(
+      `/india/city/thermal-map?city=${encodeURIComponent(city)}&season=${season}&include_raster=false`),
+    staleTime:120_000,
+  });
+  const selectedProduct=mapQuery.data?.landsat?.product_id;
   const pixelQuery = useQuery({
-    queryKey: ["india-city-pixel", city, pickedCoord?.lat, pickedCoord?.lon, product],
+    queryKey: ["india-city-pixel", city, pickedCoord?.lat, pickedCoord?.lon, selectedProduct],
     queryFn: () =>
       request<PixelInspectResponse>(
         `/india/city/pixel?city=${encodeURIComponent(city)}&lat=${pickedCoord!.lat}&lon=${pickedCoord!.lon}${
-          product ? `&product=${encodeURIComponent(product)}` : ""
+          selectedProduct ? `&product=${selectedProduct}` : ""
         }`,
       ),
-    enabled: !!pickedCoord,
+    enabled: !!pickedCoord && !!selectedProduct,
   });
 
   const data = mapQuery.data;
@@ -186,7 +193,19 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
     return null;
   }, [data, activeLayer]);
 
-  const rasterBounds = landsatLayerObj?.bounds ?? landsatLayerObj?.raster?.bounds;
+  const source=data?.landsat?.municipal_source;
+  const wards=useQuery<GeoJSON.FeatureCollection>({
+    queryKey: ["ward-boundaries", source?.sha256],
+    enabled: !!source,
+    queryFn: async () => {
+      const response=await fetch("/api/india/wards/"+source!.sha256);
+      if (!response.ok) throw new Error("Ward layer unavailable");
+      return response.json();
+    },
+    staleTime: Infinity,
+  });
+  const meta=data?.landsat?.lst_overlay;
+  const rasterBounds = activeLayer==='lst'?meta?.bounds:landsatLayerObj?.bounds ?? landsatLayerObj?.raster?.bounds;
 
   const rasterUrl = useMemo(() => {
     if (!data?.landsat?.available || !landsatLayerObj || !rasterBounds || rasterBounds.length < 4) return null;
@@ -194,6 +213,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
     return `/api/india/city/raster.png?city=${encodeURIComponent(data.city)}&band=${encodeURIComponent(activeLayer)}&product=${encodeURIComponent(pid)}`;
   }, [data, landsatLayerObj, rasterBounds, activeLayer, product]);
 
+  const image=useRasterImage(showRasterOverlay?rasterUrl:null);
   const handleZoomTo = (lat: number, lon: number) => {
     setFlyTarget([lat, lon, 14]);
     setPickedCoord({ lat, lon });
@@ -205,16 +225,16 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
         <div>
           <h2>{city} · Thermal Intelligence Map (Satellite LST, Hotspots &amp; Raster Layers)</h2>
           <p className="muted">
-            Georeferenced USGS Landsat 8/9 Collection 2 Level-2 (30 m) thermal raster &amp; hotspot detection. Click any pixel to inspect raster values.
+            USGS Landsat 8/9 Collection 2 Level-2 · Median surface temperature on a 30 m grid. Thermal sampling is approximately 100 m.
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <button
             type="button"
-            onClick={() => setBasemap((b) => (b === "satellite" ? "street" : "satellite"))}
+            onClick={() => setBasemap((b) => (b === "off" ? "satellite" : b === "satellite" ? "street" : "off"))}
             style={{ background: "#202A34", padding: "6px 10px", borderRadius: 6 }}
           >
-            Basemap: {basemap === "satellite" ? "Satellite Imagery" : "Street / OSM"}
+            Background: {basemap === "off" ? "Off" : basemap === "satellite" ? "Satellite Imagery" : "Street / OSM"}
           </button>
           <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12 }}>
             <input type="checkbox" checked={showRasterOverlay} onChange={(e) => setShowRasterOverlay(e.target.checked)} />
@@ -235,11 +255,11 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12, alignItems: "center" }}>
         <label style={{ fontSize: 12 }}>
           Satellite Layer{" "}
-          <select value={activeLayer} onChange={(e) => setActiveLayer(e.target.value)} aria-label="Thermal map layer">
+          <select value={activeLayer} onChange={(e) => {setActiveLayer(e.target.value);setFlyTarget(null);}} aria-label="Thermal map layer">
             <option value="lst">LST — Land Surface Temperature (°C)</option>
             <option value="ndvi">NDVI — Vegetation Index</option>
             <option value="ndbi">NDBI — Built-up Intensity</option>
-            <option value="ndwi">NDWI — Water / Moisture</option>
+            <option value="ndwi">WorldCover water proxy</option>
             <option value="land_cover">Land Cover Classification</option>
             <option value="hotspot_fraction">Hotspot Persistence</option>
           </select>
@@ -251,7 +271,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             <select
               value={product || data.landsat.product_id}
               onChange={(e) => {
-                setProduct(e.target.value);
+                setProduct(e.target.value); setFlyTarget(null);
                 setPickedCoord(null);
               }}
               aria-label="Landsat composite"
@@ -266,7 +286,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
         )}
 
         <label style={{ fontSize: 12 }}>
-          Seasonal Archive{" "}
+          Weather archive (air only){" "}
           <select value={season} onChange={(e) => setSeason(e.target.value)} aria-label="Historical season selector">
             <option value="latest">Latest / Current</option>
             <option value="summer">Summer (Mar–May 2025)</option>
@@ -363,29 +383,11 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             </span>
           </>
         ) : (
-          <>
-            <strong>Heat Gradient (LST):</strong>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: BAND_COLORS.cool, display: "inline-block" }} />
-              Cool Zone (Blue)
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: BAND_COLORS.moderate, display: "inline-block" }} />
-              Moderate Zone (Yellow)
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: BAND_COLORS.hot, display: "inline-block" }} />
-              Hot Zone (Orange)
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: BAND_COLORS.extreme, display: "inline-block" }} />
-              Extreme Hotspot (Red)
-            </span>
-          </>
+          activeLayer==='lst' && meta ? <TemperatureLegend meta={meta}/> : <strong>{activeLayer==='hotspot_fraction'?'Hotspot frequency · fraction':'LST unavailable'}</strong>
         )}
-        {data?.season?.mean_max_c != null && (
+        {weather.data?.season?.mean_max_c != null && (
           <span className="muted" style={{ marginLeft: "auto" }}>
-            {data.season.label} (ERA5): Mean Max <strong>{data.season.mean_max_c} °C</strong> · Peak <strong>{data.season.peak_c} °C</strong>
+            {weather.data.season.label} (ERA5): Mean Max <strong>{weather.data.season.mean_max_c} °C</strong> · Peak <strong>{weather.data.season.peak_c} °C</strong>
           </span>
         )}
       </div>
@@ -403,7 +405,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             fontSize: 13,
           }}
         >
-          <strong>Satellite Landsat 8/9 30m Raster Unavailable for {city}:</strong> No cached GeoTIFF is stored yet for this city. Use{" "}
+          <strong>Satellite Landsat 8/9 30m Raster Unavailable for {city}:</strong> No validated composite is available for this selection. Use{" "}
           <em>Acquire Live Landsat 8/9 (GEE)</em> below to ingest real satellite LST. Weather readings are not substituted for satellite LST.
         </div>
       )}
@@ -429,14 +431,23 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
 
       {data && (
         <>
+          {!showRasterOverlay && <p role="status">Satellite raster is hidden.</p>}
+          {image?.error && <p role="alert">{image.error}</p>}
+          {rasterUrl && showRasterOverlay && !image && <p role="status">Loading cached observation pixels…</p>}
+          {rasterBounds && image?.url && showRasterOverlay && <>
+          {source ? <p><a href={source.url} target="_blank" rel="noreferrer">{source.authority}</a> · {source.wards} wards · {source.area_km2.toFixed(1)} km² combined footprint {wards.isError && "· Ward outlines unavailable"}</p>
+            : <p>Study area only · Municipal extent unverified</p>}
+          <p className="muted">{data.landsat?.period.join(' – ')} · {data.landsat?.coverage_pct.toFixed(1)}% valid study area · 30 m grid · Click to inspect</p>
+          {activeLayer==='lst' && data.landsat && data.landsat.coverage_pct<50 && <p role="status">Limited clear-sky coverage. Only colored pixels have valid observations.</p>}
           <div style={{ height: 460, marginTop: 10, borderRadius: 8, overflow: "hidden", border: "1px solid #202A34" }}>
             <MapContainer
-              key={`${data.city}-${basemap}`}
-              center={[data.center.lat, data.center.lon]}
-              zoom={12}
+              key={rasterUrl}
+              bounds={[[rasterBounds[1],rasterBounds[0]],[rasterBounds[3],rasterBounds[2]]]}
+              zoomSnap={0.25}
+              maxZoom={19}
               style={{ height: "100%", width: "100%" }}
             >
-              {basemap === "satellite" ? (
+              {basemap === "off" ? null : basemap === "satellite" ? (
                 <TileLayer
                   attribution="Tiles &copy; Esri"
                   url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
@@ -456,7 +467,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
               {/* Real 30m Landsat Raster Overlay */}
               {showRasterOverlay && rasterUrl && rasterBounds && rasterBounds.length >= 4 && (
                 <ImageOverlay
-                  url={rasterUrl}
+                  url={image.url} className="native-raster"
                   bounds={[
                     [rasterBounds[1], rasterBounds[0]],
                     [rasterBounds[3], rasterBounds[2]],
@@ -465,6 +476,9 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                 />
               )}
 
+              {source && wards.data && <GeoJSON key={source.sha256} data={wards.data}
+                style={{color:"#93aabd", weight:1, opacity:0.75, fillOpacity:0}}
+                onEachFeature={(feature, layer) => layer.bindTooltip("Ward "+String(feature.properties[source.field ?? "pro_ward_n"]))} />}
               {/* Landsat Detected Hotspot Polygons */}
               {showHotspotOutlines &&
                 data.landsat?.ranked_hotspots?.map((h) => (
@@ -475,7 +489,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                       color: h.severity === "Extreme" ? "#ef4444" : h.severity === "High" ? "#f97316" : "#eab308",
                       weight: 2,
                       fillColor: h.severity === "Extreme" ? "#ef4444" : "#f97316",
-                      fillOpacity: 0.14,
+                      fillOpacity: 0,
                     }}
                     eventHandlers={{
                       click: () => handleZoomTo(h.centroid[0], h.centroid[1]),
@@ -493,7 +507,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
 
               {/* Optional Atmospheric 2m Weather Overlay (explicitly separate from satellite LST) */}
               {showAtmosphericMarkers &&
-                data.neighborhood_grid.map((cell) => (
+                (weather.data?.neighborhood_grid ?? []).map((cell) => (
                   <CircleMarker
                     key={cell.id}
                     center={[cell.lat, cell.lon]}
@@ -518,7 +532,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                 />
               )}
             </MapContainer>
-          </div>
+          </div></>}
 
           {/* Satellite Pixel Inspector (Strictly Raster-Derived) */}
           <div
@@ -535,6 +549,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             {!pickedCoord && (
               <span className="muted">(Click any pixel inside the Landsat raster to inspect LST, NDVI, NDBI, acquisition date &amp; QA validity)</span>
             )}
+            {pixelQuery.isError && <p role="alert">Pixel inspection unavailable.</p>}
             {pixelQuery.isFetching && <span className="muted"> · Reading native 30m raster pixel…</span>}
             {pixelQuery.data && (
               <div style={{ marginTop: 6, fontSize: 13 }}>
@@ -554,7 +569,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                     LST: <strong>{typeof pixelQuery.data.landsat_pixel.values.lst === "number" ? `${pixelQuery.data.landsat_pixel.values.lst.toFixed(2)} °C` : "NoData / Masked"}</strong> ·{" "}
                     NDVI: <strong>{typeof pixelQuery.data.landsat_pixel.values.ndvi === "number" ? pixelQuery.data.landsat_pixel.values.ndvi.toFixed(3) : "Masked"}</strong> ·{" "}
                     NDBI: <strong>{typeof pixelQuery.data.landsat_pixel.values.ndbi === "number" ? pixelQuery.data.landsat_pixel.values.ndbi.toFixed(3) : "Masked"}</strong> ·{" "}
-                    NDWI: <strong>{pixelQuery.data.landsat_pixel.values.ndwi ?? "Unavailable"}</strong> ·{" "}
+                    WorldCover water proxy: <strong>{pixelQuery.data.landsat_pixel.values.ndwi ?? "Unavailable"}</strong> ·{" "}
                     Land Cover: <strong>{pixelQuery.data.landsat_pixel.values.land_cover ?? "Unavailable"}</strong>
                   </div>
                 ) : (
@@ -654,6 +669,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             }}
           >
             <h3 style={{ margin: 0 }}>Atmospheric 2m Weather Monitoring (Open-Meteo — Not Satellite LST)</h3>
+            {weather.isError && <p>Weather unavailable. Satellite observations are independent.</p>}
             <div className="observation-table" style={{ marginTop: 8 }}>
               <table>
                 <thead>
@@ -667,7 +683,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                   </tr>
                 </thead>
                 <tbody>
-                  {data.neighborhood_grid.slice(0, 5).map((cell) => (
+                  {(weather.data?.neighborhood_grid ?? []).slice(0, 5).map((cell) => (
                     <tr key={cell.id}>
                       <td>{cell.name}</td>
                       <td>{cell.temperature_c != null ? `${cell.temperature_c.toFixed(1)} °C` : "N/A"}</td>

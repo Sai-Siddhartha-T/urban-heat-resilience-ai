@@ -3,6 +3,7 @@ import type { FeatureCollection, Geometry } from 'geojson';
 
 export interface ObservationStats { min: number; max: number; mean: number; median: number; p90: number; count: number }
 export interface Observations {
+  lst_overlay: {bounds:[number,number,number,number]; width:number; height:number; source_crs:string; crs:string; unit:string; stops:[number,string][]};
   study?: import('../components/StudyPanel').Study | null;
   persistence?: {status:string; reason?:string; periods?:string[][]; eligible_pixels?:number; mean_hotspot_fraction?:number};
   city: string; product_id: string; asset_id: string; scope: string; kind: string;

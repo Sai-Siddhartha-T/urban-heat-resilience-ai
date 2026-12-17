@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from app.services.india_regions import (
-    ask_india_city_rag,
+    ask_india_city_rag, cached_map,
     get_india_city_thermal_map,
     get_india_city_workspace,
     get_india_regions,
@@ -62,15 +62,24 @@ def india_city_ingest(city: str = Query(..., min_length=2, max_length=80)):
         raise HTTPException(502, f"Earth Engine ingestion failed: {msg}") from exc
 
 
+@router.get("/city/observations")
+def city_observations(city: str = Query(min_length=2,max_length=80),product: str | None = Query(None,pattern=r"^[a-f0-9]{64}$")):
+    try:
+        return cached_map(city,product)
+    except ValueError as exc:
+        raise HTTPException(404,str(exc)) from exc
+
+
 @router.get("/city/thermal-map")
 def india_city_thermal_map(
     city: str = Query(..., min_length=2, max_length=80),
     season: str = Query("latest"),
+    include_raster: bool = True,
     product: str | None = Query(None),
 ):
     """Return Thermal Intelligence Map payload (LST, ranked hotspots, environmental layers, seasonal comparison) for any of the 36 cities."""
     try:
-        return get_india_city_thermal_map(city, season=season, product=product)
+        return get_india_city_thermal_map(city, season=season, product=product, include_raster=include_raster)
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
 
@@ -95,9 +104,27 @@ def india_city_raster_png(
     band: str = Query("lst"),
     product: str | None = Query(None),
 ):
-    """Serve full-resolution reprojected EPSG:4326 RGBA PNG from cached Landsat GeoTIFF."""
+    """Serve georeferenced RGBA PNG (LST in EPSG:3857) from cached Landsat GeoTIFF."""
     try:
         png = render_landsat_geotiff_png(city, band=band, product=product)
-        return Response(content=png, media_type="image/png", headers={"Cache-Control": "public, max-age=300"})
+        return Response(content=png, media_type="image/png", headers={"Cache-Control": "private, no-cache"})
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+
+@router.get("/wards/{digest}")
+def municipal_wards(digest: str):
+    """Only serve the exact municipal snapshot bound to the cached composite."""
+    import hashlib
+    from app.services.boundaries import ROOT
+    import json
+    registry = json.loads((ROOT / "municipal-sources.json").read_text(encoding="utf8"))
+    for record in registry.values():
+        if record["sha256"] != digest:
+            continue
+        path = ROOT / record["file"]
+        if path.is_file():
+            raw = path.read_bytes()
+            if hashlib.sha256(raw).hexdigest() == digest:
+                return Response(raw, media_type="application/geo+json")
+    raise HTTPException(404, "Municipal snapshot unavailable")

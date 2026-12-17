@@ -1,0 +1,1212 @@
+{
+  "product": "cd098e6fc290ea3b22c7e320c1412d0634e6f10058a6f7accc6031c9af4d3cc6",
+  "source": {
+    "url": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCDepts/GCC_COLLABORATION_LAYER/MapServer/6/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
+    "sha256": "20e0400f1042737026bd693a6c7d6b2e1ea61db13980c4803aa086b970914737",
+    "wards": 200,
+    "area_km2": 432.1363246528441,
+    "authority": "Greater Chennai Corporation GIS"
+  },
+  "wards": [
+    {
+      "ward": 1,
+      "cells": 1926,
+      "valid": 560,
+      "valid_pct": 29.08
+    },
+    {
+      "ward": 2,
+      "cells": 3241,
+      "valid": 48,
+      "valid_pct": 1.48
+    },
+    {
+      "ward": 3,
+      "cells": 3507,
+      "valid": 232,
+      "valid_pct": 6.62
+    },
+    {
+      "ward": 4,
+      "cells": 2309,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 5,
+      "cells": 2580,
+      "valid": 128,
+      "valid_pct": 4.96
+    },
+    {
+      "ward": 6,
+      "cells": 1517,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 7,
+      "cells": 8542,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 8,
+      "cells": 805,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 9,
+      "cells": 757,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 10,
+      "cells": 581,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 11,
+      "cells": 707,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 12,
+      "cells": 464,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 13,
+      "cells": 526,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 14,
+      "cells": 741,
+      "valid": 90,
+      "valid_pct": 12.15
+    },
+    {
+      "ward": 15,
+      "cells": 9674,
+      "valid": 830,
+      "valid_pct": 8.58
+    },
+    {
+      "ward": 16,
+      "cells": 11140,
+      "valid": 2954,
+      "valid_pct": 26.52
+    },
+    {
+      "ward": 17,
+      "cells": 7408,
+      "valid": 2028,
+      "valid_pct": 27.38
+    },
+    {
+      "ward": 18,
+      "cells": 8986,
+      "valid": 1909,
+      "valid_pct": 21.24
+    },
+    {
+      "ward": 19,
+      "cells": 4585,
+      "valid": 1422,
+      "valid_pct": 31.01
+    },
+    {
+      "ward": 20,
+      "cells": 704,
+      "valid": 38,
+      "valid_pct": 5.4
+    },
+    {
+      "ward": 21,
+      "cells": 2063,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 22,
+      "cells": 2392,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 23,
+      "cells": 4606,
+      "valid": 1862,
+      "valid_pct": 40.43
+    },
+    {
+      "ward": 24,
+      "cells": 3020,
+      "valid": 544,
+      "valid_pct": 18.01
+    },
+    {
+      "ward": 25,
+      "cells": 4414,
+      "valid": 515,
+      "valid_pct": 11.67
+    },
+    {
+      "ward": 26,
+      "cells": 2396,
+      "valid": 626,
+      "valid_pct": 26.13
+    },
+    {
+      "ward": 27,
+      "cells": 4048,
+      "valid": 111,
+      "valid_pct": 2.74
+    },
+    {
+      "ward": 28,
+      "cells": 1461,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 29,
+      "cells": 2527,
+      "valid": 209,
+      "valid_pct": 8.27
+    },
+    {
+      "ward": 30,
+      "cells": 3449,
+      "valid": 920,
+      "valid_pct": 26.67
+    },
+    {
+      "ward": 31,
+      "cells": 2769,
+      "valid": 1355,
+      "valid_pct": 48.93
+    },
+    {
+      "ward": 32,
+      "cells": 5525,
+      "valid": 3342,
+      "valid_pct": 60.49
+    },
+    {
+      "ward": 33,
+      "cells": 760,
+      "valid": 182,
+      "valid_pct": 23.95
+    },
+    {
+      "ward": 34,
+      "cells": 2710,
+      "valid": 132,
+      "valid_pct": 4.87
+    },
+    {
+      "ward": 35,
+      "cells": 1877,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 36,
+      "cells": 1530,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 37,
+      "cells": 4556,
+      "valid": 70,
+      "valid_pct": 1.54
+    },
+    {
+      "ward": 38,
+      "cells": 2000,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 39,
+      "cells": 1157,
+      "valid": 6,
+      "valid_pct": 0.52
+    },
+    {
+      "ward": 40,
+      "cells": 1185,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 41,
+      "cells": 998,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 42,
+      "cells": 1202,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 43,
+      "cells": 1101,
+      "valid": 76,
+      "valid_pct": 6.9
+    },
+    {
+      "ward": 44,
+      "cells": 767,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 45,
+      "cells": 1270,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 46,
+      "cells": 1597,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 47,
+      "cells": 694,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 48,
+      "cells": 531,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 49,
+      "cells": 870,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 50,
+      "cells": 1706,
+      "valid": 68,
+      "valid_pct": 3.99
+    },
+    {
+      "ward": 51,
+      "cells": 446,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 52,
+      "cells": 1156,
+      "valid": 38,
+      "valid_pct": 3.29
+    },
+    {
+      "ward": 53,
+      "cells": 944,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 54,
+      "cells": 663,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 55,
+      "cells": 643,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 56,
+      "cells": 629,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 57,
+      "cells": 1002,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 58,
+      "cells": 2877,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 59,
+      "cells": 3132,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 60,
+      "cells": 5715,
+      "valid": 1384,
+      "valid_pct": 24.22
+    },
+    {
+      "ward": 61,
+      "cells": 2457,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 62,
+      "cells": 927,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 63,
+      "cells": 1076,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 64,
+      "cells": 1750,
+      "valid": 415,
+      "valid_pct": 23.71
+    },
+    {
+      "ward": 65,
+      "cells": 2094,
+      "valid": 442,
+      "valid_pct": 21.11
+    },
+    {
+      "ward": 66,
+      "cells": 1148,
+      "valid": 33,
+      "valid_pct": 2.87
+    },
+    {
+      "ward": 67,
+      "cells": 1002,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 68,
+      "cells": 1540,
+      "valid": 88,
+      "valid_pct": 5.71
+    },
+    {
+      "ward": 69,
+      "cells": 1167,
+      "valid": 15,
+      "valid_pct": 1.29
+    },
+    {
+      "ward": 70,
+      "cells": 1921,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 71,
+      "cells": 1710,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 72,
+      "cells": 1454,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 73,
+      "cells": 1026,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 74,
+      "cells": 1051,
+      "valid": 16,
+      "valid_pct": 1.52
+    },
+    {
+      "ward": 75,
+      "cells": 1055,
+      "valid": 67,
+      "valid_pct": 6.35
+    },
+    {
+      "ward": 76,
+      "cells": 691,
+      "valid": 15,
+      "valid_pct": 2.17
+    },
+    {
+      "ward": 77,
+      "cells": 637,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 78,
+      "cells": 749,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 79,
+      "cells": 2323,
+      "valid": 2121,
+      "valid_pct": 91.3
+    },
+    {
+      "ward": 80,
+      "cells": 1651,
+      "valid": 1273,
+      "valid_pct": 77.1
+    },
+    {
+      "ward": 81,
+      "cells": 1838,
+      "valid": 1340,
+      "valid_pct": 72.91
+    },
+    {
+      "ward": 82,
+      "cells": 4307,
+      "valid": 3459,
+      "valid_pct": 80.31
+    },
+    {
+      "ward": 83,
+      "cells": 7365,
+      "valid": 4977,
+      "valid_pct": 67.58
+    },
+    {
+      "ward": 84,
+      "cells": 3483,
+      "valid": 2511,
+      "valid_pct": 72.09
+    },
+    {
+      "ward": 85,
+      "cells": 4873,
+      "valid": 4459,
+      "valid_pct": 91.5
+    },
+    {
+      "ward": 86,
+      "cells": 6950,
+      "valid": 5488,
+      "valid_pct": 78.96
+    },
+    {
+      "ward": 87,
+      "cells": 1062,
+      "valid": 897,
+      "valid_pct": 84.46
+    },
+    {
+      "ward": 88,
+      "cells": 2523,
+      "valid": 1384,
+      "valid_pct": 54.86
+    },
+    {
+      "ward": 89,
+      "cells": 1118,
+      "valid": 763,
+      "valid_pct": 68.25
+    },
+    {
+      "ward": 90,
+      "cells": 1197,
+      "valid": 875,
+      "valid_pct": 73.1
+    },
+    {
+      "ward": 91,
+      "cells": 1354,
+      "valid": 1134,
+      "valid_pct": 83.75
+    },
+    {
+      "ward": 92,
+      "cells": 1153,
+      "valid": 1040,
+      "valid_pct": 90.2
+    },
+    {
+      "ward": 93,
+      "cells": 1559,
+      "valid": 1331,
+      "valid_pct": 85.38
+    },
+    {
+      "ward": 94,
+      "cells": 1677,
+      "valid": 556,
+      "valid_pct": 33.15
+    },
+    {
+      "ward": 95,
+      "cells": 2593,
+      "valid": 951,
+      "valid_pct": 36.68
+    },
+    {
+      "ward": 96,
+      "cells": 3059,
+      "valid": 185,
+      "valid_pct": 6.05
+    },
+    {
+      "ward": 97,
+      "cells": 828,
+      "valid": 8,
+      "valid_pct": 0.97
+    },
+    {
+      "ward": 98,
+      "cells": 1597,
+      "valid": 70,
+      "valid_pct": 4.38
+    },
+    {
+      "ward": 99,
+      "cells": 1443,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 100,
+      "cells": 2449,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 101,
+      "cells": 1695,
+      "valid": 151,
+      "valid_pct": 8.91
+    },
+    {
+      "ward": 102,
+      "cells": 1979,
+      "valid": 804,
+      "valid_pct": 40.63
+    },
+    {
+      "ward": 103,
+      "cells": 2722,
+      "valid": 1374,
+      "valid_pct": 50.48
+    },
+    {
+      "ward": 104,
+      "cells": 2543,
+      "valid": 970,
+      "valid_pct": 38.14
+    },
+    {
+      "ward": 105,
+      "cells": 1456,
+      "valid": 505,
+      "valid_pct": 34.68
+    },
+    {
+      "ward": 106,
+      "cells": 978,
+      "valid": 443,
+      "valid_pct": 45.3
+    },
+    {
+      "ward": 107,
+      "cells": 1388,
+      "valid": 561,
+      "valid_pct": 40.42
+    },
+    {
+      "ward": 108,
+      "cells": 1702,
+      "valid": 8,
+      "valid_pct": 0.47
+    },
+    {
+      "ward": 109,
+      "cells": 1048,
+      "valid": 394,
+      "valid_pct": 37.6
+    },
+    {
+      "ward": 110,
+      "cells": 2274,
+      "valid": 259,
+      "valid_pct": 11.39
+    },
+    {
+      "ward": 111,
+      "cells": 3027,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 112,
+      "cells": 1176,
+      "valid": 706,
+      "valid_pct": 60.03
+    },
+    {
+      "ward": 113,
+      "cells": 1884,
+      "valid": 168,
+      "valid_pct": 8.92
+    },
+    {
+      "ward": 114,
+      "cells": 1953,
+      "valid": 115,
+      "valid_pct": 5.89
+    },
+    {
+      "ward": 115,
+      "cells": 943,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 116,
+      "cells": 756,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 117,
+      "cells": 1472,
+      "valid": 469,
+      "valid_pct": 31.86
+    },
+    {
+      "ward": 118,
+      "cells": 2120,
+      "valid": 50,
+      "valid_pct": 2.36
+    },
+    {
+      "ward": 119,
+      "cells": 1548,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 120,
+      "cells": 595,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 121,
+      "cells": 1024,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 122,
+      "cells": 2010,
+      "valid": 853,
+      "valid_pct": 42.44
+    },
+    {
+      "ward": 123,
+      "cells": 2491,
+      "valid": 470,
+      "valid_pct": 18.87
+    },
+    {
+      "ward": 124,
+      "cells": 1136,
+      "valid": 5,
+      "valid_pct": 0.44
+    },
+    {
+      "ward": 125,
+      "cells": 1378,
+      "valid": 0,
+      "valid_pct": 0.0
+    },
+    {
+      "ward": 126,
+      "cells": 1147,
+      "valid": 12,
+      "valid_pct": 1.05
+    },
+    {
+      "ward": 127,
+      "cells": 4298,
+      "valid": 2700,
+      "valid_pct": 62.82
+    },
+    {
+      "ward": 128,
+      "cells": 1771,
+      "valid": 1385,
+      "valid_pct": 78.2
+    },
+    {
+      "ward": 129,
+      "cells": 2102,
+      "valid": 1144,
+      "valid_pct": 54.42
+    },
+    {
+      "ward": 130,
+      "cells": 1338,
+      "valid": 652,
+      "valid_pct": 48.73
+    },
+    {
+      "ward": 131,
+      "cells": 1165,
+      "valid": 600,
+      "valid_pct": 51.5
+    },
+    {
+      "ward": 132,
+      "cells": 1220,
+      "valid": 922,
+      "valid_pct": 75.57
+    },
+    {
+      "ward": 133,
+      "cells": 2039,
+      "valid": 954,
+      "valid_pct": 46.79
+    },
+    {
+      "ward": 134,
+      "cells": 1048,
+      "valid": 773,
+      "valid_pct": 73.76
+    },
+    {
+      "ward": 135,
+      "cells": 1638,
+      "valid": 975,
+      "valid_pct": 59.52
+    },
+    {
+      "ward": 136,
+      "cells": 1330,
+      "valid": 656,
+      "valid_pct": 49.32
+    },
+    {
+      "ward": 137,
+      "cells": 1806,
+      "valid": 1376,
+      "valid_pct": 76.19
+    },
+    {
+      "ward": 138,
+      "cells": 1403,
+      "valid": 1139,
+      "valid_pct": 81.18
+    },
+    {
+      "ward": 139,
+      "cells": 809,
+      "valid": 741,
+      "valid_pct": 91.59
+    },
+    {
+      "ward": 140,
+      "cells": 849,
+      "valid": 689,
+      "valid_pct": 81.15
+    },
+    {
+      "ward": 141,
+      "cells": 865,
+      "valid": 624,
+      "valid_pct": 72.14
+    },
+    {
+      "ward": 142,
+      "cells": 1174,
+      "valid": 1029,
+      "valid_pct": 87.65
+    },
+    {
+      "ward": 143,
+      "cells": 2885,
+      "valid": 2764,
+      "valid_pct": 95.81
+    },
+    {
+      "ward": 144,
+      "cells": 1557,
+      "valid": 1283,
+      "valid_pct": 82.4
+    },
+    {
+      "ward": 145,
+      "cells": 1681,
+      "valid": 1161,
+      "valid_pct": 69.07
+    },
+    {
+      "ward": 146,
+      "cells": 1209,
+      "valid": 782,
+      "valid_pct": 64.68
+    },
+    {
+      "ward": 147,
+      "cells": 2264,
+      "valid": 1784,
+      "valid_pct": 78.8
+    },
+    {
+      "ward": 148,
+      "cells": 972,
+      "valid": 813,
+      "valid_pct": 83.64
+    },
+    {
+      "ward": 149,
+      "cells": 1577,
+      "valid": 1247,
+      "valid_pct": 79.07
+    },
+    {
+      "ward": 150,
+      "cells": 3917,
+      "valid": 3564,
+      "valid_pct": 90.99
+    },
+    {
+      "ward": 151,
+      "cells": 1855,
+      "valid": 1801,
+      "valid_pct": 97.09
+    },
+    {
+      "ward": 152,
+      "cells": 1782,
+      "valid": 1482,
+      "valid_pct": 83.16
+    },
+    {
+      "ward": 153,
+      "cells": 2517,
+      "valid": 2315,
+      "valid_pct": 91.97
+    },
+    {
+      "ward": 154,
+      "cells": 1297,
+      "valid": 1184,
+      "valid_pct": 91.29
+    },
+    {
+      "ward": 155,
+      "cells": 1719,
+      "valid": 1635,
+      "valid_pct": 95.11
+    },
+    {
+      "ward": 156,
+      "cells": 3083,
+      "valid": 2954,
+      "valid_pct": 95.82
+    },
+    {
+      "ward": 157,
+      "cells": 5085,
+      "valid": 4756,
+      "valid_pct": 93.53
+    },
+    {
+      "ward": 158,
+      "cells": 2228,
+      "valid": 1939,
+      "valid_pct": 87.03
+    },
+    {
+      "ward": 159,
+      "cells": 3735,
+      "valid": 3441,
+      "valid_pct": 92.13
+    },
+    {
+      "ward": 160,
+      "cells": 743,
+      "valid": 670,
+      "valid_pct": 90.17
+    },
+    {
+      "ward": 161,
+      "cells": 873,
+      "valid": 810,
+      "valid_pct": 92.78
+    },
+    {
+      "ward": 162,
+      "cells": 1374,
+      "valid": 1311,
+      "valid_pct": 95.41
+    },
+    {
+      "ward": 163,
+      "cells": 843,
+      "valid": 700,
+      "valid_pct": 83.04
+    },
+    {
+      "ward": 164,
+      "cells": 667,
+      "valid": 653,
+      "valid_pct": 97.9
+    },
+    {
+      "ward": 165,
+      "cells": 1295,
+      "valid": 1262,
+      "valid_pct": 97.45
+    },
+    {
+      "ward": 166,
+      "cells": 1447,
+      "valid": 1407,
+      "valid_pct": 97.24
+    },
+    {
+      "ward": 167,
+      "cells": 1269,
+      "valid": 1248,
+      "valid_pct": 98.35
+    },
+    {
+      "ward": 168,
+      "cells": 3964,
+      "valid": 3208,
+      "valid_pct": 80.93
+    },
+    {
+      "ward": 169,
+      "cells": 4180,
+      "valid": 3069,
+      "valid_pct": 73.42
+    },
+    {
+      "ward": 170,
+      "cells": 3000,
+      "valid": 2177,
+      "valid_pct": 72.57
+    },
+    {
+      "ward": 171,
+      "cells": 3728,
+      "valid": 1812,
+      "valid_pct": 48.61
+    },
+    {
+      "ward": 172,
+      "cells": 9315,
+      "valid": 8787,
+      "valid_pct": 94.33
+    },
+    {
+      "ward": 173,
+      "cells": 3039,
+      "valid": 2585,
+      "valid_pct": 85.06
+    },
+    {
+      "ward": 174,
+      "cells": 3849,
+      "valid": 2560,
+      "valid_pct": 66.51
+    },
+    {
+      "ward": 175,
+      "cells": 1591,
+      "valid": 1591,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": 176,
+      "cells": 1988,
+      "valid": 1985,
+      "valid_pct": 99.85
+    },
+    {
+      "ward": 177,
+      "cells": 3098,
+      "valid": 2742,
+      "valid_pct": 88.51
+    },
+    {
+      "ward": 178,
+      "cells": 2995,
+      "valid": 2736,
+      "valid_pct": 91.35
+    },
+    {
+      "ward": 179,
+      "cells": 2085,
+      "valid": 1719,
+      "valid_pct": 82.45
+    },
+    {
+      "ward": 180,
+      "cells": 2015,
+      "valid": 1903,
+      "valid_pct": 94.44
+    },
+    {
+      "ward": 181,
+      "cells": 1813,
+      "valid": 1657,
+      "valid_pct": 91.4
+    },
+    {
+      "ward": 182,
+      "cells": 3644,
+      "valid": 3475,
+      "valid_pct": 95.36
+    },
+    {
+      "ward": 183,
+      "cells": 1707,
+      "valid": 1643,
+      "valid_pct": 96.25
+    },
+    {
+      "ward": 184,
+      "cells": 3464,
+      "valid": 3163,
+      "valid_pct": 91.31
+    },
+    {
+      "ward": 185,
+      "cells": 1045,
+      "valid": 1033,
+      "valid_pct": 98.85
+    },
+    {
+      "ward": 186,
+      "cells": 2647,
+      "valid": 2604,
+      "valid_pct": 98.38
+    },
+    {
+      "ward": 187,
+      "cells": 1102,
+      "valid": 932,
+      "valid_pct": 84.57
+    },
+    {
+      "ward": 188,
+      "cells": 3805,
+      "valid": 3589,
+      "valid_pct": 94.32
+    },
+    {
+      "ward": 189,
+      "cells": 11320,
+      "valid": 10402,
+      "valid_pct": 91.89
+    },
+    {
+      "ward": 190,
+      "cells": 3410,
+      "valid": 3339,
+      "valid_pct": 97.92
+    },
+    {
+      "ward": 191,
+      "cells": 4617,
+      "valid": 4372,
+      "valid_pct": 94.69
+    },
+    {
+      "ward": 192,
+      "cells": 2842,
+      "valid": 2818,
+      "valid_pct": 99.16
+    },
+    {
+      "ward": 193,
+      "cells": 2319,
+      "valid": 2252,
+      "valid_pct": 97.11
+    },
+    {
+      "ward": 194,
+      "cells": 5018,
+      "valid": 5018,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": 195,
+      "cells": 2772,
+      "valid": 2701,
+      "valid_pct": 97.44
+    },
+    {
+      "ward": 196,
+      "cells": 1722,
+      "valid": 1722,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": 197,
+      "cells": 9411,
+      "valid": 9398,
+      "valid_pct": 99.86
+    },
+    {
+      "ward": 198,
+      "cells": 7008,
+      "valid": 6925,
+      "valid_pct": 98.82
+    },
+    {
+      "ward": 199,
+      "cells": 8959,
+      "valid": 8959,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": 200,
+      "cells": 8352,
+      "valid": 8331,
+      "valid_pct": 99.75
+    }
+  ]
+}

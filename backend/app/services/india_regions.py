@@ -130,7 +130,7 @@ def get_india_regions(force_refresh: bool = False) -> dict[str, Any]:
 
         regions_out.append({
             **base,
-            "satellite_status": "analysis_ready" if base["deep_city"] else "on_demand_earth_engine",
+            "satellite_status": "analysis_ready" if _has_raster(base) else "on_demand_earth_engine",
             "weather_status": "available" if temp_2m is not None else "unavailable",
             "temperature_2m_c": temp_2m,
             "apparent_temperature_c": apparent,
@@ -359,12 +359,12 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
         "deep_city": region["deep_city"],
         "center": {"lat": lat0, "lon": lon0},
         "satellite_monitoring": {
-            "status": "analysis_ready" if region["deep_city"] else "on_demand_earth_engine",
+            "status": "analysis_ready" if _has_raster(region) else "on_demand_earth_engine",
             "source": "USGS Landsat 8/9 Collection 2 Level-2 + Sentinel-2 L2A via Google Earth Engine",
             "earth_engine_configured": bool(os.getenv("EARTH_ENGINE_PROJECT", "").strip()),
             "note": (
-                f"Full 30m QA-masked Landsat 8/9 raster and ward boundaries are cached for {region['city']}."
-                if region["deep_city"]
+                f"A QA-masked Landsat 8/9 study-area composite is cached for {region['city']}."
+                if _has_raster(region)
                 else f"{region['city']} uses live Open-Meteo 2m atmospheric telemetry & OpenAQ v3; 30m Landsat 8/9 raster ingestion can be triggered on-demand via Google Earth Engine."
             ),
         },
@@ -407,6 +407,15 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
     return result
 
 
+def _has_raster(region):
+    from app.services.landsat import _cache_dir
+    import re
+    if region["deep_city"]:
+        return True
+    key = _load_india_products_index().get(region["city"].lower(), "")
+    return bool(re.fullmatch("[a-f0-9]{64}", key) and (_cache_dir()/f"{key}.tif").is_file())
+
+
 def _india_products_index_path():
     from app.services.landsat import _cache_dir
     return _cache_dir() / "india_city_products.json"
@@ -426,8 +435,24 @@ def _load_india_products_index() -> dict[str, str]:
 def _save_india_product(city_name: str, product_id: str) -> None:
     import json
     idx = _load_india_products_index()
+    # A core refresh must never silently shrink a municipal default.
+    from app.services.landsat import _cache_dir
+    import re
+
+    def municipal(key):
+        if not key or not re.fullmatch("[a-f0-9]{64}", key):
+            return False
+        meta = _cache_dir() / f"{key}.json"
+        return meta.exists() and json.loads(meta.read_text(encoding="utf8")).get("municipal_source")
+
+    if municipal(idx.get(city_name.lower())) and not municipal(product_id):
+        return
     idx[city_name.lower()] = product_id
-    _india_products_index_path().write_text(json.dumps(idx, indent=2), encoding="utf-8")
+    from uuid import uuid4
+    path = _india_products_index_path()
+    tmp = path.with_suffix(f".{uuid4().hex}.tmp")
+    tmp.write_text(json.dumps(idx, indent=2), encoding="utf-8")
+    tmp.replace(path)
 
 
 def ingest_india_city_landsat(city_name: str) -> dict[str, Any]:
@@ -461,7 +486,7 @@ def ingest_india_city_landsat(city_name: str) -> dict[str, Any]:
         end=end_dt.isoformat(),
         project=project,
     )
-    pid = asset.get("cache_key") or asset.get("product_id")
+    pid = asset.get("cache", {}).get("key") or asset.get("cache_key") or asset.get("product_id")
     if pid:
         _save_india_product(region["city"], pid)
     return {
@@ -631,7 +656,83 @@ def _classify_thermal_band(temp_c: float | None, mean_c: float | None) -> str:
     return "cool"
 
 
-def get_india_city_thermal_map(city_name: str, season: str = "latest", product: str | None = None) -> dict[str, Any]:
+def cached_map(city_name, product=None):
+    """Local imagery never waits on weather, geocoding or air-quality services."""
+    region = find_india_region(city_name)
+    if not region:
+        raise ValueError("Unknown city")
+    lat0, lon0 = region["lat"], region["lon"]
+    landsat_payload: dict[str, Any] | None = None
+    try:
+        from app.services.observations import analyze as analyze_landsat
+        obs = analyze_landsat(region["city"], product, map_only=True)
+        all_features = obs.get("hotspots", {}).get("features", [])
+        ranked_hotspots = sorted(
+            all_features,
+            key=lambda f: (f["properties"].get("max_c") or 0, f["properties"].get("area_km2") or 0),
+            reverse=True,
+        )
+        threshold_c = obs.get("hotspot_threshold_c") or 40.0
+
+        def _severity(max_c: float) -> str:
+            if max_c >= threshold_c + 6.0:
+                return "Extreme"
+            if max_c >= threshold_c + 2.5:
+                return "High"
+            return "Moderate"
+
+        def _centroid(geom: dict[str, Any]) -> tuple[float, float]:
+            try:
+                from shapely.geometry import shape
+                c = shape(geom).centroid
+                return round(c.y, 5), round(c.x, 5)
+            except Exception:
+                return lat0, lon0
+
+        landsat_payload = {
+            "available": True,
+            "lst_overlay": obs["lst_overlay"],
+            "municipal_source": obs.get("municipal_source"),
+            "product_id": obs.get("product_id"),
+            "period": obs.get("period"),
+            "latest_valid_acquisition": obs.get("latest_valid_acquisition"),
+            "scene_count": obs.get("scene_count"),
+            "coverage_pct": obs.get("coverage_pct"),
+            "statistics": obs.get("statistics"),
+            "hotspot_threshold_c": threshold_c,
+            "hotspot_area_km2": obs.get("hotspot_area_km2"),
+            "total_hotspot_count": len(all_features),
+            "provenance": obs.get("provenance"),
+            "methodology": obs.get("methodology"),
+            "limitations": obs.get("limitations", []),
+            "layers": obs.get("layers", []),
+            "history": obs.get("history", []),
+            "raster_url": f"/api/india/city/raster.png?city={region['city']}&product={obs.get('product_id')}",
+            "ranked_hotspots": [
+                {
+                    "rank": i + 1,
+                    "id": f["properties"]["id"],
+                    "severity": _severity(float(f["properties"].get("max_c") or 0)),
+                    "area_km2": f["properties"]["area_km2"],
+                    "mean_c": f["properties"]["mean_c"],
+                    "max_c": f["properties"]["max_c"],
+                    "centroid": _centroid(f["geometry"]),
+                    "geometry": f["geometry"],
+                }
+                for i, f in enumerate(ranked_hotspots[:25])
+            ],
+            "drivers": obs.get("drivers", []),
+        }
+    except Exception as exc:
+        from fastapi import HTTPException
+        if not isinstance(exc, HTTPException) or exc.status_code != 409:
+            raise
+        logger.info("No usable cached LST for %s", region["city"])
+
+    return {"city":region["city"], "landsat":landsat_payload}
+
+
+def get_india_city_thermal_map(city_name: str, season: str = "latest", product: str | None = None, include_raster=True) -> dict[str, Any]:
     """Return full Thermal Intelligence Map payload (LST/thermal grid, ranked hotspots, environmental layers, seasonal comparison) for any of the 36 cities."""
     region = find_india_region(city_name)
     if not region:
@@ -641,69 +742,7 @@ def get_india_city_thermal_map(city_name: str, season: str = "latest", product: 
     ws = get_india_city_workspace(region["city"])
     seasonal_info = _fetch_seasonal_archive(lat0, lon0, season.lower())
 
-    # If core Landsat city, enrich with real 30m Landsat 8/9 raster & ranked hotspots
-    landsat_payload: dict[str, Any] | None = None
-    if region["deep_city"]:
-        try:
-            from app.services.observations import analyze as analyze_landsat
-            obs = analyze_landsat(region["deep_city"], product)
-            all_features = obs.get("hotspots", {}).get("features", [])
-            ranked_hotspots = sorted(
-                all_features,
-                key=lambda f: (f["properties"].get("max_c") or 0, f["properties"].get("area_km2") or 0),
-                reverse=True,
-            )
-            threshold_c = obs.get("hotspot_threshold_c") or 40.0
-
-            def _severity(max_c: float) -> str:
-                if max_c >= threshold_c + 6.0:
-                    return "Extreme"
-                if max_c >= threshold_c + 2.5:
-                    return "High"
-                return "Moderate"
-
-            def _centroid(geom: dict[str, Any]) -> tuple[float, float]:
-                try:
-                    from shapely.geometry import shape
-                    c = shape(geom).centroid
-                    return round(c.y, 5), round(c.x, 5)
-                except Exception:
-                    return lat0, lon0
-
-            landsat_payload = {
-                "available": True,
-                "product_id": obs.get("product_id"),
-                "period": obs.get("period"),
-                "latest_valid_acquisition": obs.get("latest_valid_acquisition"),
-                "scene_count": obs.get("scene_count"),
-                "coverage_pct": obs.get("coverage_pct"),
-                "statistics": obs.get("statistics"),
-                "hotspot_threshold_c": threshold_c,
-                "hotspot_area_km2": obs.get("hotspot_area_km2"),
-                "total_hotspot_count": len(all_features),
-                "provenance": obs.get("provenance"),
-                "methodology": obs.get("methodology"),
-                "limitations": obs.get("limitations", []),
-                "layers": obs.get("layers", []),
-                "history": obs.get("history", []),
-                "raster_url": f"/api/india/city/raster.png?city={region['city']}&product={obs.get('product_id')}",
-                "ranked_hotspots": [
-                    {
-                        "rank": i + 1,
-                        "id": f["properties"]["id"],
-                        "severity": _severity(float(f["properties"].get("max_c") or 0)),
-                        "area_km2": f["properties"]["area_km2"],
-                        "mean_c": f["properties"]["mean_c"],
-                        "max_c": f["properties"]["max_c"],
-                        "centroid": _centroid(f["geometry"]),
-                        "geometry": f["geometry"],
-                    }
-                    for i, f in enumerate(ranked_hotspots[:25])
-                ],
-                "drivers": obs.get("drivers", []),
-            }
-        except Exception as exc:
-            logger.warning("Landsat enrichment failed for %s: %s", region["city"], exc)
+    landsat_payload = cached_map(region["city"],product)["landsat"] if include_raster else None
 
     # Build 3x3 neighborhood thermal & environmental grid around city center
     offsets = [
@@ -801,44 +840,45 @@ def inspect_india_city_pixel(city_name: str, lat: float, lon: float, product: st
     landsat_pixel = None
     acquisition_date = None
     validity_status = "Unavailable (No Landsat 30m raster cached for this city)"
-    if region["deep_city"]:
-        try:
-            from app.services.observations import inspect as inspect_landsat, analyze as analyze_landsat
-            landsat_pixel = inspect_landsat(region["deep_city"], product, lat, lon)
-            obs_meta = analyze_landsat(region["deep_city"], product)
-            acquisition_date = obs_meta.get("latest_valid_acquisition")
-            vals = (landsat_pixel or {}).get("values") or {}
-            validity_status = (
-                "Valid QA-Masked Satellite Pixel"
-                if vals.get("lst") is not None
-                else "NoData / Cloud-Masked / Outside AOI"
-            )
-            # Sample ESA WorldCover 2021 land-cover GeoTIFF at (lat, lon)
-            from pathlib import Path
-            import rasterio
-            from rasterio.warp import transform as warp_transform
-            cover_path = Path(__file__).resolve().parents[2] / "data" / "context" / f"{region['deep_city']}-cover.tif"
-            if cover_path.exists():
-                with rasterio.open(cover_path) as csrc:
-                    xs, ys = warp_transform("EPSG:4326", csrc.crs, [lon], [lat])
-                    row, col = csrc.index(xs[0], ys[0])
-                    if 0 <= row < csrc.height and 0 <= col < csrc.width:
-                        code = int(csrc.read(1)[row, col])
-                        wc_names = {
-                            10: "Tree cover",
-                            20: "Shrubland",
-                            30: "Grassland",
-                            40: "Cropland",
-                            50: "Built-up",
-                            60: "Bare / sparse vegetation",
-                            80: "Permanent water bodies",
-                        }
-                        if code in wc_names:
-                            vals["land_cover"] = wc_names[code]
-                            vals["ndwi"] = "Permanent water (WC-80)" if code == 80 else ("Vegetated moisture" if code in (10, 40) else "Non-water surface")
-        except Exception:
-            landsat_pixel = None
-            validity_status = "Outside Landsat AOI or raster unavailable"
+    try:
+        from app.services.observations import inspect as inspect_landsat
+        landsat_pixel = inspect_landsat(region["city"], product, lat, lon)
+        from app.services.observations import _select
+        obs_meta = _select(region["city"], product)[2][0]
+        latest = obs_meta.get("latest_valid_acquisition")
+        acquisition_date = latest.get("acquisition_date") if isinstance(latest,dict) else latest
+        vals = (landsat_pixel or {}).get("values") or {}
+        validity_status = (
+            "Valid QA-Masked Satellite Pixel"
+            if vals.get("lst") is not None
+            else "NoData / Cloud-Masked / Outside AOI"
+        )
+        # Sample ESA WorldCover 2021 land-cover GeoTIFF at (lat, lon)
+        from pathlib import Path
+        import rasterio
+        from rasterio.warp import transform as warp_transform
+        cover_path = Path(__file__).resolve().parents[2] / "data" / "context" / f"{region['deep_city']}-cover.tif"
+        if cover_path.exists():
+            with rasterio.open(cover_path) as csrc:
+                xs, ys = warp_transform("EPSG:4326", csrc.crs, [lon], [lat])
+                row, col = csrc.index(xs[0], ys[0])
+                if 0 <= row < csrc.height and 0 <= col < csrc.width:
+                    code = int(csrc.read(1)[row, col])
+                    wc_names = {
+                        10: "Tree cover",
+                        20: "Shrubland",
+                        30: "Grassland",
+                        40: "Cropland",
+                        50: "Built-up",
+                        60: "Bare / sparse vegetation",
+                        80: "Permanent water bodies",
+                    }
+                    if code in wc_names:
+                        vals["land_cover"] = wc_names[code]
+                        vals["ndwi"] = "Permanent water (WC-80)" if code == 80 else ("Vegetated moisture" if code in (10, 40) else "Non-water surface")
+    except Exception:
+        landsat_pixel = None
+        validity_status = "Outside Landsat AOI or raster unavailable"
 
     return {
         "city": region["city"],
@@ -848,63 +888,33 @@ def inspect_india_city_pixel(city_name: str, lat: float, lon: float, product: st
         "validity_status": validity_status,
         "landsat_pixel": landsat_pixel,
         "source": (
-            "USGS Landsat 8/9 Collection 2 Level-2 (30 m native pixel)"
+            "USGS Landsat 8/9 Collection 2 Level-2 (30 m delivered grid)"
             if landsat_pixel
             else "No cached Landsat 30m raster at this coordinate"
         ),
     }
 
 
-def _find_city_geotiff(city_name: str, lat0: float, lon0: float, product: str | None = None):
-    """Locate a cached Landsat GeoTIFF whose EPSG:4326 bounds cover (lon0, lat0)."""
-    import rasterio
-    from rasterio.warp import transform_bounds
-    from app.services.landsat import _cache_dir
-
-    cache_dir = _cache_dir()
-    candidates = []
-    if product:
-        candidates.append(cache_dir / f"{product}.tif")
-    idx_pid = _load_india_products_index().get(city_name.lower())
-    if idx_pid:
-        candidates.append(cache_dir / f"{idx_pid}.tif")
-    for p in sorted(cache_dir.glob("*.tif")):
-        if p.name.startswith("monthly-") or p.name.startswith("persistence-"):
-            continue
-        if p not in candidates:
-            candidates.append(p)
-
-    for tif_path in candidates:
-        if not tif_path.exists():
-            continue
-        try:
-            with rasterio.open(tif_path) as src:
-                w, s, e, n = transform_bounds(src.crs, "EPSG:4326", *src.bounds)
-                if w <= lon0 <= e and s <= lat0 <= n:
-                    return tif_path, [w, s, e, n]
-        except Exception:
-            continue
-    return None, None
-
-
 def render_landsat_geotiff_png(city_name: str, band: str = "lst", product: str | None = None) -> bytes:
-    """Render full-resolution cached Landsat or ESA WorldCover GeoTIFF band as a reprojected EPSG:4326 RGBA PNG with NoData masked transparent."""
+    """LST uses the exact Web Mercator layout returned by cached_map."""
     import io
     from pathlib import Path
     import numpy as np
     import rasterio
-    from PIL import Image
     from rasterio.enums import Resampling
     from rasterio.warp import calculate_default_transform, reproject
     from app.services.landsat import _cache_dir
-    from app.services.observations import analyze as analyze_landsat
 
     region = find_india_region(city_name)
     if not region:
         raise ValueError(f"Unknown Indian regional city: {city_name}")
 
     band_lower = band.lower()
+    if band_lower == "lst":
+        from app.services.lst_overlay import render
+        return render(region["city"], product)
 
+    from PIL import Image
     # ESA WorldCover 2021 land-cover & surface water/moisture proxy
     if band_lower in ("land_cover", "ndwi"):
         cover_city = region["deep_city"] or region["city"]
@@ -954,25 +964,19 @@ def render_landsat_geotiff_png(city_name: str, band: str = "lst", product: str |
         Image.fromarray(rgba, mode="RGBA").save(buf, format="PNG")
         return buf.getvalue()
 
-    tif_path = None
-    if region["deep_city"]:
-        obs = analyze_landsat(region["deep_city"], product)
-        pid = obs.get("product_id")
-        if pid:
-            candidate = _cache_dir() / f"{pid}.tif"
-            if candidate.exists():
-                tif_path = candidate
-    if tif_path is None:
-        tif_path, _ = _find_city_geotiff(region["city"], float(region["lat"]), float(region["lon"]), product=product)
-    if tif_path is None or not tif_path.exists():
-        raise ValueError(f"No cached Landsat GeoTIFF available for {city_name}.")
-
-    band_map = {"lst": 1, "ndvi": 2, "ndbi": 3, "hotspot_fraction": 4, "observation_count": 4}
-    b_idx = band_map.get(band_lower)
-    if not b_idx:
-        raise ValueError(f"Band '{band}' is not present in cached Landsat GeoTIFF.")
-
+    from app.services.observations import _select
+    products, key, _ = _select(region["city"], product)
+    tif_path = _cache_dir()/f"{key}.tif"
+    if band_lower == "hotspot_fraction":
+        from app.services.observations import persistence
+        result = persistence(products)
+        if result["status"] != "available":
+            raise ValueError("No persistence product")
+        tif_path = _cache_dir()/result["filename"]
     with rasterio.open(tif_path) as src:
+        if band_lower not in ("ndvi","ndbi","hotspot_fraction","observation_count") or band_lower not in src.descriptions:
+            raise ValueError("Band unavailable")
+        b_idx = src.descriptions.index(band_lower)+1
         dst_crs = "EPSG:4326"
         transform, width, height = calculate_default_transform(
             src.crs, dst_crs, src.width, src.height, *src.bounds

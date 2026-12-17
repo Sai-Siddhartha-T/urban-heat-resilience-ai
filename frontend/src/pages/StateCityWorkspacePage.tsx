@@ -136,7 +136,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
   });
 
   const thermalSummaryQuery = useQuery({
-    queryKey: ["india-thermal-map", city, "latest", ""],
+    queryKey: ["india-raster", city, ""],
     queryFn: () =>
       request<{
         landsat: null | {
@@ -144,7 +144,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
           total_hotspot_count: number;
           hotspot_threshold_c: number;
         };
-      }>(`/india/city/thermal-map?city=${encodeURIComponent(city)}&season=latest`),
+      }>(`/india/city/observations?city=${encodeURIComponent(city)}`),
     staleTime: 120_000,
   });
 
@@ -153,6 +153,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
   });
 
   const ingest = useMutation({
+    onSuccess: () => { void thermalSummaryQuery.refetch(); void wsQuery.refetch(); },
     mutationFn: () =>
       request<{
         city: string;
@@ -247,6 +248,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
         </p>
       </header>
 
+      {(page === "map" || page === "overview") && <ThermalIntelligenceMap key={city} city={city} />}
       {wsQuery.isLoading && <p role="status">Loading live telemetry &amp; geospatial intelligence for {city}…</p>}
       {wsQuery.isError && <p role="alert">Unable to load city workspace: {wsQuery.error.message}</p>}
 
@@ -382,7 +384,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </div>
           </article>
 
-          {(page === "overview" || page === "map") && <ThermalIntelligenceMap city={ws.city} />}
+
 
           {(page === "overview" || page === "map" || page === "environmental") && (
             <article className="card">

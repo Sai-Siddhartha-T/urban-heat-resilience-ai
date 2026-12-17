@@ -1,6 +1,6 @@
 """Normal-mode workspace endpoints independent of the analytical demo state."""
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
 from app.schemas.evidence import CityName, WorkspaceResponse
 from app.services.evidence import workspace
@@ -98,3 +98,9 @@ def latest_survey(city: CityName, product: str = Query(pattern=r"^[a-f0-9]{64}$"
 @router.post("/reviews/{identifier}")
 def review_survey(identifier: str, decision: survey.Decision):
     return survey.decide(identifier,decision)
+
+
+@router.get("/observations/lst.png", responses={200: {"content": {"image/png": {}}}}, response_class=Response)
+def lst_png(city: CityName, product: str = Query(pattern=r"^[a-f0-9]{64}$")):
+    from app.services.lst_overlay import render
+    return Response(render(city, product), media_type="image/png", headers={"Cache-Control": "private, no-cache"})
