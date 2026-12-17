@@ -58,7 +58,7 @@ export function Sidebar({
           {!isCollapsed && (
             <div className="brand-text">
               <h1>Heatwise</h1>
-              <p>Climate Intelligence</p>
+              <p>Climate Ops · Command</p>
             </div>
           )}
 
@@ -91,7 +91,7 @@ export function Sidebar({
 
         {/* Navigation Item List */}
         <nav className="nav" role="navigation">
-          {!isCollapsed && <div className="nav-group-header">CANONICAL VIEWS</div>}
+          {!isCollapsed && <div className="nav-group-header">OPERATIONAL MODULES</div>}
 
           {PAGES.map(({ slug, title, icon: Icon }) => {
             const isActive =

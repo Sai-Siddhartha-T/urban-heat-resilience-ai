@@ -403,12 +403,109 @@ def get_spatial_shap_contributions(
     return output
 
 
+def compute_partial_dependence_and_permutation(
+    artifact: Dict[str, Any],
+    features: List[Dict[str, Any]],
+    feature_name: str = "ndvi",
+    grid_points: int = 15,
+) -> Dict[str, Any]:
+    """Compute 1D Partial Dependence (PDP), sample ICE curves, and permutation sensitivity.
+
+    All outputs represent model-predicted statistical associations and include the non-causal disclaimer.
+    """
+    model = artifact.get("model")
+    imputer = artifact.get("imputer")
+    feat_cols: List[str] = list(artifact.get("features") or FEATURES)
+
+    if model is None or not features or feature_name not in feat_cols:
+        return {
+            "feature": feature_name,
+            "feature_label": FEATURE_HUMAN_NAMES.get(feature_name, feature_name),
+            "pdp": [],
+            "ice_samples": [],
+            "permutation_importance": [],
+            "note": NON_CAUSAL_DISCLAIMER,
+        }
+
+    rows = []
+    for f in features:
+        p = f.get("properties", f)
+        rows.append([p.get(col, np.nan) for col in feat_cols])
+    df = pd.DataFrame(rows, columns=feat_cols)
+    X_base = imputer.transform(df) if imputer is not None else df.fillna(0.0).to_numpy(dtype=float)
+
+    col_idx = feat_cols.index(feature_name)
+    col_vals = X_base[:, col_idx]
+    f_min = float(np.min(col_vals))
+    f_max = float(np.max(col_vals))
+    if abs(f_max - f_min) < 1e-9:
+        grid = np.array([f_min], dtype=float)
+    else:
+        grid = np.linspace(f_min, f_max, max(2, min(30, grid_points)))
+
+    # Pick up to 5 representative zones for ICE curves (quantiles of target feature)
+    n_rows = X_base.shape[0]
+    ice_count = min(5, n_rows)
+    sorted_idx = np.argsort(col_vals)
+    ice_indices = [int(sorted_idx[i]) for i in np.linspace(0, n_rows - 1, ice_count, dtype=int)]
+
+    pdp_points = []
+    ice_curves: Dict[int, List[float]] = {idx: [] for idx in ice_indices}
+
+    for g in grid:
+        X_mod = X_base.copy()
+        X_mod[:, col_idx] = g
+        preds = model.predict(X_mod)
+        pdp_points.append({
+            "value": round(float(g), 4),
+            "mean_prediction": round(float(np.mean(preds)), 4),
+            "std_prediction": round(float(np.std(preds)), 4),
+        })
+        for idx in ice_indices:
+            ice_curves[idx].append(round(float(preds[idx]), 4))
+
+    ice_samples = []
+    for idx in ice_indices:
+        p = features[idx].get("properties", {})
+        ice_samples.append({
+            "zone_id": p.get("id", f"zone_{idx}"),
+            "name": p.get("name", p.get("id", f"zone_{idx}")),
+            "predictions": ice_curves[idx],
+        })
+
+    # Fast permutation sensitivity (RMSE delta when shuffling each feature across city zones)
+    base_preds = model.predict(X_base)
+    rng = np.random.default_rng(42)
+    perm_items = []
+    for c_idx, col in enumerate(feat_cols):
+        X_perm = X_base.copy()
+        X_perm[:, c_idx] = rng.permutation(X_perm[:, c_idx])
+        perm_preds = model.predict(X_perm)
+        rmse_shift = float(np.sqrt(np.mean((perm_preds - base_preds) ** 2)))
+        perm_items.append({
+            "feature": col,
+            "feature_label": FEATURE_HUMAN_NAMES.get(col, col.replace("_", " ").title()),
+            "permutation_rmse_shift": round(rmse_shift, 4),
+        })
+    perm_items.sort(key=lambda item: item["permutation_rmse_shift"], reverse=True)
+
+    return {
+        "feature": feature_name,
+        "feature_label": FEATURE_HUMAN_NAMES.get(feature_name, feature_name),
+        "pdp": pdp_points,
+        "ice_samples": ice_samples,
+        "permutation_importance": perm_items,
+        "note": NON_CAUSAL_DISCLAIMER,
+    }
+
+
 __all__ = [
     "FEATURE_HUMAN_NAMES",
     "MODEL_DIR",
     "NON_CAUSAL_DISCLAIMER",
     "check_shap_additivity",
     "compare_zones_xai",
+    "compute_partial_dependence_and_permutation",
     "create_tree_explainer",
     "explain_predictions",
     "explain_zone",

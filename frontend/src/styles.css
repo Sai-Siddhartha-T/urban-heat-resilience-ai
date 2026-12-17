@@ -23,31 +23,34 @@
   --font-display: "Manrope", "DM Sans", sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Obsidian & Slate Surfaces */
-  --bg-canvas: #080c11;
-  --bg-surface: #0e141d;
-  --bg-card: #121924;
-  --bg-card-hover: #17202e;
-  --bg-elevated: #1a2332;
-  --bg-glass: rgba(14, 20, 29, 0.85);
+  /* Raktor-Inspired Industrial Command Center Surfaces */
+  --bg-canvas: #05070A;
+  --bg-surface: #10151C;
+  --bg-card: rgba(21, 29, 38, 0.82);
+  --bg-card-hover: rgba(26, 35, 46, 0.88);
+  --bg-elevated: #202A34;
+  --bg-glass: rgba(16, 21, 28, 0.90);
 
-  /* Hairline Borders */
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-focus: #06b6d4;
+  /* Subtle Graphite Borders */
+  --border-hairline: rgba(146, 155, 166, 0.14);
+  --border-subtle: rgba(146, 155, 166, 0.24);
+  --border-focus: #C76B3D;
 
-  /* Crisp Climate Accents */
-  --accent-emerald: #10b981;
-  --accent-cyan: #06b6d4;
-  --accent-amber: #f59e0b;
-  --accent-rose: #f43f5e;
-  --accent-blue: #3b82f6;
-  --accent-purple: #a855f7;
+  /* Industrial Climate & Thermal Accents */
+  --accent-sage: #A1AE8D;
+  --accent-heat: #C76B3D;
+  --accent-critical: #A83232;
+  --accent-emerald: #A1AE8D;
+  --accent-cyan: #7FA3B8;
+  --accent-amber: #C76B3D;
+  --accent-rose: #A83232;
+  --accent-blue: #6D8EA0;
+  --accent-purple: #9A8BB0;
 
-  /* High-Contrast Text Hierarchy */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* High-Contrast Warm-Ivory & Steel Text Hierarchy */
+  --text-primary: #FCF4EA;
+  --text-secondary: #929BA6;
+  --text-muted: #687380;
 
   font-family: var(--font-sans);
   color: var(--text-primary);
@@ -181,7 +184,7 @@ svg {
 .layout {
   min-height: 100vh;
   display: flex;
-  background: var(--bg-canvas);
+  background: transparent;
 }
 
 /* Sidebar: Expanded (240px) vs Collapsed (64px) vs Mobile Drawer */

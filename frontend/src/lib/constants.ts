@@ -45,15 +45,15 @@ export interface PageDefinition {
 
 // 10 Canonical Views
 export const PAGES: PageDefinition[] = [
-  { slug: "overview", title: "Overview", icon: Compass },
-  { slug: "map", title: "Environmental Map", icon: MapIcon },
-  { slug: "prediction", title: "Heat Analysis", icon: Cpu },
-  { slug: "environmental", title: "Environmental Analysis", icon: Activity },
-  { slug: "risk", title: "Heat Risk", icon: AlertTriangle },
-  { slug: "explain", title: "Explainable AI", icon: HelpCircle },
+  { slug: "overview", title: "City Command Center", icon: Compass },
+  { slug: "map", title: "Thermal Intelligence Map", icon: MapIcon },
+  { slug: "prediction", title: "Heat Analytics", icon: Cpu },
+  { slug: "environmental", title: "Environmental Drivers", icon: Activity },
+  { slug: "risk", title: "Heat Risk Intelligence", icon: AlertTriangle },
+  { slug: "explain", title: "AI Explanations", icon: HelpCircle },
   { slug: "simulator", title: "Mitigation Planning", icon: Sliders },
-  { slug: "optimizer", title: "Optimization", icon: Sparkles },
-  { slug: "assistant", title: "AI Assistant", icon: Bot },
+  { slug: "optimizer", title: "Intervention Optimization", icon: Sparkles },
+  { slug: "assistant", title: "AI Operations Center", icon: Bot },
   { slug: "reports", title: "Reports", icon: FileText },
 ];
 
@@ -68,10 +68,12 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
   // Overview
   overview: PAGES[0],
   Overview: PAGES[0],
+  "City Command Center": PAGES[0],
   "Overview Command Center": PAGES[0],
 
   // Live Environmental Map
   map: PAGES[1],
+  "Thermal Intelligence Map": PAGES[1],
   "Environmental Map": PAGES[1],
   "Heat map": PAGES[1],
   "Live Environmental Map": PAGES[1],
@@ -81,6 +83,7 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // Heat Analysis / AI Prediction
   prediction: PAGES[2],
+  "Heat Analytics": PAGES[2],
   "AI prediction": PAGES[2],
   Prediction: PAGES[2],
   predictions: PAGES[2],
@@ -92,12 +95,14 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // Environmental Analysis
   environmental: PAGES[3],
+  "Environmental Drivers": PAGES[3],
   "Environmental Analysis": PAGES[3],
   env: PAGES[3],
   weather: PAGES[3],
 
   // Heat Risk
   risk: PAGES[4],
+  "Heat Risk Intelligence": PAGES[4],
   "Heat Risk": PAGES[4],
   "Heat risk": PAGES[4],
   "Heat Risk & Vulnerability": PAGES[4],
@@ -107,6 +112,7 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // Explainable AI
   explain: PAGES[5],
+  "AI Explanations": PAGES[5],
   "Explainable AI": PAGES[5],
   Explain: PAGES[5],
   explanation: PAGES[5],
@@ -134,6 +140,7 @@ export const PAGE_MAP: Record<string, PageDefinition> = {
 
   // AI Assistant
   assistant: PAGES[8],
+  "AI Operations Center": PAGES[8],
   "AI assistant": PAGES[8],
   "AI Assistant": PAGES[8],
   "AI Climate Assistant": PAGES[8],

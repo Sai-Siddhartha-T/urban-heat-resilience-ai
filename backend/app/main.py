@@ -18,7 +18,7 @@ from app.schemas.evidence import CityName
 from typing import Literal
 from app.routes import (
     heat_router, models_router, simulation_router, optimization_router,
-    risk_router, data_router, ai_router, reports_router, workspace_router,
+    risk_router, data_router, ai_router, reports_router, workspace_router, india_router,
 )
 
 # Structured logging with timestamps, levels, logger name, and message format
@@ -256,7 +256,7 @@ async def map_tile(z: int, x: int, y: int):
     return Response(content, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
-for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router):
+for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router, india_router):
     app.include_router(r)
 
 DIST = ROOT.parent / "frontend" / "dist"

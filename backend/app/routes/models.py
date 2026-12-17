@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter
 from app.schemas import ZoneRequest, ExplanationResponse
 from app.services.state import state, zone, retrain_state
+from app.services.xai import compute_partial_dependence_and_permutation
 
 router = APIRouter(prefix="/api", tags=["models", "xai"])
 
@@ -113,3 +114,19 @@ def shap_explain_get(
         "global_importance": st["importance"],
         "note": "TreeSHAP global and local feature attributions across zones.",
     }
+
+
+@router.get("/xai/drivers")
+def xai_drivers(
+    city: Literal["Ahmedabad", "Delhi", "Hyderabad"] = "Ahmedabad",
+    feature: str = "ndvi",
+    mode: Literal["normal", "demo"] | None = None,
+):
+    """1D Partial Dependence (PDP), sample ICE curves, and permutation sensitivity for a feature."""
+    st = state(city, mode)
+    result = compute_partial_dependence_and_permutation(
+        st.get("artifact") or {},
+        st["data"]["features"],
+        feature_name=feature,
+    )
+    return {"city": city, **result}

@@ -17,7 +17,7 @@ export interface ZoneComparisonChartProps {
   className?: string;
 }
 
-const ZONE_COLORS = ["#10b981", "#f59e0b", "#3b82f6", "#8b5cf6"];
+const ZONE_COLORS = ["#A1AE8D", "#C76B3D", "#7FA3B8", "#9A8BB0"];
 
 export function ZoneComparisonChart({ zones, className = "" }: ZoneComparisonChartProps) {
   if (!zones || zones.length === 0) return null;
@@ -59,15 +59,21 @@ export function ZoneComparisonChart({ zones, className = "" }: ZoneComparisonCha
       <div style={{ width: "100%", height: 320 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e6edda" />
-            <XAxis dataKey="metric" tick={{ fontSize: 12, fill: "#4b5563" }} />
-            <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(146, 155, 166, 0.14)" />
+            <XAxis dataKey="metric" tick={{ fontSize: 12, fill: "#929BA6" }} stroke="rgba(146, 155, 166, 0.24)" />
+            <YAxis tick={{ fontSize: 11, fill: "#929BA6" }} stroke="rgba(146, 155, 166, 0.24)" />
             <Tooltip
               formatter={(value, name) => {
                 const zone = zones.find((z) => z.id === name);
                 return [value, zone ? `${zone.name} (${zone.id})` : name];
               }}
-              contentStyle={{ background: "#ffffff", borderRadius: "8px", border: "1px solid #e5e7eb" }}
+              contentStyle={{
+                backgroundColor: "#151D26",
+                borderRadius: "6px",
+                border: "1px solid rgba(146, 155, 166, 0.24)",
+                color: "#FCF4EA",
+                fontSize: 12,
+              }}
             />
             <Legend
               formatter={(value) => {

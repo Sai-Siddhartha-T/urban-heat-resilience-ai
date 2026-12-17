@@ -4,11 +4,13 @@ import type { City, ZoneFeature, ZoneProperties } from "./types";
 import { heatService, dataService } from "./services";
 import { useHashRouter } from "./hooks/useHashRouter";
 import { Sidebar, Topbar } from "./components/layout";
+import { EarthBackground3D } from "./components/background/EarthBackground3D";
 import { Pending } from "./components/common/Pending";
 import { NoAnalysisState } from "./components/common/NoAnalysisState";
 import { DataDialog } from "./components/modals/DataDialog";
 import { evidenceService } from "./services/evidenceService";
 import { ObservedAnalysisPage } from "./pages/ObservedAnalysisPage";
+import { StateCityWorkspacePage } from "./pages/StateCityWorkspacePage";
 import {
   OverviewPage, MapPage, PredictionsPage, EnvironmentalPage, ExplainPage, RiskPage,
   SimulatorPage, OptimizerPage, AssistantPage, ReportsPage, ZoneComparePage,
@@ -46,10 +48,11 @@ function HeatwiseApp() {
 
   const health = useQuery({ queryKey: ["health"], queryFn: heatService.getHealth });
   const status = useQuery({ queryKey: ["status"], queryFn: dataService.getDataStatus, enabled: isDemoMode });
+  const isCoreLandsatCity = city === "Ahmedabad" || city === "Delhi" || city === "Hyderabad";
   const evidenceWorkspace = useQuery({
     queryKey: ["evidence-workspace", city],
     queryFn: () => evidenceService.getWorkspace(city),
-    enabled: !isDemoMode,
+    enabled: !isDemoMode && isCoreLandsatCity,
   });
   const analysisEnabled = isDemoMode;
   const overview = useQuery({
@@ -99,7 +102,9 @@ function HeatwiseApp() {
   };
 
   return (
-    <div className="layout">
+    <>
+      <EarthBackground3D />
+      <div className="layout" style={{ position: "relative", zIndex: 1 }}>
       <Sidebar
         currentPage={page}
         onNavigate={navigate}
@@ -135,28 +140,36 @@ function HeatwiseApp() {
             aria-live="polite"
             style={{
               alignItems: "center",
-              background: "#fff4d6",
-              border: "1px solid #e8c66a",
-              borderRadius: 8,
-              color: "#674c00",
+              background: "rgba(199, 107, 61, 0.14)",
+              border: "1px solid rgba(199, 107, 61, 0.45)",
+              borderRadius: 6,
+              color: "#FCF4EA",
               display: "flex",
               gap: 12,
               justifyContent: "space-between",
               margin: "12px 24px 0",
               padding: "10px 14px",
+              fontSize: "12.5px",
             }}
           >
-            <span><strong>Demo mode is active.</strong> Analysis uses synthetic demonstration data.</span>
+            <span>
+              <strong style={{ color: "#C76B3D", letterSpacing: "0.04em", textTransform: "uppercase", marginRight: 8 }}>
+                Demo Mode Active
+              </strong>
+              Analysis uses synthetic demonstration data — not live or observed satellite acquisitions.
+            </span>
             <button
               type="button"
               onClick={exitDemoMode}
               style={{
-                background: "#674c00",
-                borderRadius: 5,
-                color: "#fff",
+                background: "#202A34",
+                border: "1px solid rgba(146, 155, 166, 0.3)",
+                borderRadius: 4,
+                color: "#FCF4EA",
                 flexShrink: 0,
-                fontWeight: 700,
-                padding: "7px 10px",
+                fontWeight: 600,
+                padding: "6px 12px",
+                fontSize: "12px",
               }}
             >
               Exit demo mode
@@ -196,8 +209,30 @@ function HeatwiseApp() {
               </>
             )
           ) : (
-            evidenceWorkspace.isError ? <NoAnalysisState onOpenData={() => setShowData(true)} message={evidenceWorkspace.error.message} /> :
-            <ObservedAnalysisPage key={city} city={city} page={page} workspace={evidenceWorkspace.data} onOpenData={() => setShowData(true)} />
+            <>
+              <StateCityWorkspacePage key={city} city={city} page={page} />
+              {isCoreLandsatCity && (
+                <details style={{ marginTop: 18 }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 700, padding: "10px 14px", background: "#151D26", borderRadius: 8, border: "1px solid rgba(146,155,166,0.24)" }}>
+                    {city} · Cached 30m Landsat 8/9 Observed Raster &amp; Ward Reference Study
+                  </summary>
+                  <div style={{ marginTop: 12 }}>
+                    {evidenceWorkspace.isError ? (
+                      <NoAnalysisState onOpenData={() => setShowData(true)} message={evidenceWorkspace.error.message} />
+                    ) : (
+                      <ObservedAnalysisPage
+                        key={`${city}-landsat`}
+                        city={city}
+                        page={page}
+                        workspace={evidenceWorkspace.data}
+                        onOpenData={() => setShowData(true)}
+                        onSelectCity={(c: City) => setCity(c)}
+                      />
+                    )}
+                  </div>
+                </details>
+              )}
+            </>
           )}
         </main>
       </div>
@@ -211,6 +246,7 @@ function HeatwiseApp() {
         />
       )}
     </div>
+    </>
   );
 }
 

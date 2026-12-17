@@ -48,19 +48,28 @@ export function ImportanceBarChart({
           data={chartData}
           margin={{ top: 8, right: 24, left: 24, bottom: 8 }}
         >
-          <CartesianGrid strokeDasharray="2 4" stroke="#e6edda" />
+          <CartesianGrid strokeDasharray="2 4" stroke="rgba(146, 155, 166, 0.14)" />
           <XAxis
             type="number"
-            tick={{ fontSize: 11, fill: "#58716b" }}
+            tick={{ fontSize: 11, fill: "#929BA6" }}
+            stroke="rgba(146, 155, 166, 0.24)"
             unit={local ? "°C" : ""}
           />
           <YAxis
             type="category"
             dataKey="name"
             width={120}
-            tick={{ fontSize: 11, fill: "#21403a" }}
+            tick={{ fontSize: 11, fill: "#FCF4EA" }}
+            stroke="rgba(146, 155, 166, 0.24)"
           />
           <Tooltip
+            contentStyle={{
+              backgroundColor: "#151D26",
+              borderColor: "rgba(146, 155, 166, 0.24)",
+              borderRadius: 6,
+              color: "#FCF4EA",
+              fontSize: 12,
+            }}
             formatter={(v) => [
               `${v}${local ? "°C contribution" : " mean |SHAP|"}`,
               "Impact",
@@ -70,8 +79,8 @@ export function ImportanceBarChart({
             {chartData.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={local ? (entry.positive ? "#dc704e" : "#2c7262") : "#2c7262"}
-                fillOpacity={0.88}
+                fill={local ? (entry.positive ? "#C76B3D" : "#A1AE8D") : "#A1AE8D"}
+                fillOpacity={0.9}
               />
             ))}
           </Bar>

@@ -33,8 +33,8 @@ export function WeatherTimeSeriesChart({
 
   if (isLoading) {
     return (
-      <div className={`card p-8 text-center text-gray-500 ${className}`}>
-        <div className="animate-spin inline-block w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full mb-2"></div>
+      <div className={`card p-8 text-center text-[#929BA6] bg-[#151D26] border border-slate-700/40 rounded-xl ${className}`}>
+        <div className="animate-spin inline-block w-6 h-6 border-2 border-[#A1AE8D] border-t-transparent rounded-full mb-2"></div>
         <p className="text-sm">Loading meteorological time series…</p>
       </div>
     );
@@ -42,12 +42,12 @@ export function WeatherTimeSeriesChart({
 
   if (allSeries.length === 0) {
     return (
-      <div className={`card p-8 text-center bg-gray-50 border border-dashed border-gray-300 rounded-xl ${className}`}>
-        <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+      <div className={`card p-8 text-center bg-[#151D26] border border-dashed border-slate-700/50 rounded-xl ${className}`}>
+        <div className="w-12 h-12 bg-[#202A34] text-[#C76B3D] rounded-full flex items-center justify-center mx-auto mb-3">
           <CloudSun size={24} />
         </div>
-        <h4 className="text-base font-semibold text-gray-900">No Meteorological Time-Series Data</h4>
-        <p className="text-sm text-gray-500 max-w-md mx-auto mt-1 mb-4">
+        <h4 className="text-base font-semibold text-[#FCF4EA]">No Meteorological Time-Series Data</h4>
+        <p className="text-sm text-[#929BA6] max-w-md mx-auto mt-1 mb-4">
           Live atmospheric temperature and humidity records have not been imported for this session yet.
           Ingest Open-Meteo or NASA POWER evidence to populate time-series trends.
         </p>
@@ -71,31 +71,31 @@ export function WeatherTimeSeriesChart({
     extremes.meanHumidity !== null ? extremes.meanHumidity.toFixed(1) : "—";
 
   return (
-    <div className={`card weather-series-card bg-white rounded-xl border border-gray-200 overflow-hidden ${className}`}>
+    <div className={`card weather-series-card bg-[#151D26] rounded-xl border border-slate-700/40 overflow-hidden ${className}`}>
       {/* Header with Series Selector */}
-      <div className="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-5 border-b border-slate-700/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#A1AE8D]">
               Meteorological time series
             </span>
             <Badge tone="mint">{activeSeries.source.split(" ")[0]}</Badge>
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mt-0.5">{activeSeries.variable}</h3>
-          <p className="text-xs text-gray-500">
+          <h3 className="text-lg font-bold text-[#FCF4EA] mt-0.5">{activeSeries.variable}</h3>
+          <p className="text-xs text-[#929BA6]">
             Location: {activeSeries.latitude.toFixed(3)}°N, {activeSeries.longitude.toFixed(3)}°E · UTC Standard
           </p>
         </div>
 
         {allSeries.length > 1 && (
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex gap-1 bg-[#10151C] p-1 rounded-lg border border-slate-700/40">
             {allSeries.map((s, idx) => (
               <button
                 key={s.id || idx}
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                  selectedIndex === idx ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
+                  selectedIndex === idx ? "bg-[#202A34] text-[#FCF4EA] shadow-sm" : "text-[#929BA6] hover:text-[#FCF4EA]"
                 }`}
               >
                 Series {idx + 1}
@@ -106,24 +106,24 @@ export function WeatherTimeSeriesChart({
       </div>
 
       {/* Summary KPI Chips */}
-      <div className="grid grid-cols-3 divide-x divide-gray-200 border-b border-gray-200 bg-gray-50/50">
+      <div className="grid grid-cols-3 divide-x divide-slate-700/40 border-b border-slate-700/40 bg-[#10151C]/60">
         <div className="p-3 text-center">
-          <div className="flex items-center justify-center gap-1 text-xs text-gray-500">
-            <Thermometer size={13} className="text-amber-500" /> Peak Air Temp
+          <div className="flex items-center justify-center gap-1 text-xs text-[#929BA6]">
+            <Thermometer size={13} className="text-[#C76B3D]" /> Peak Air Temp
           </div>
-          <div className="text-lg font-bold text-gray-900 mt-0.5">{maxTemp} °C</div>
+          <div className="text-lg font-bold text-[#FCF4EA] mt-0.5 font-mono">{maxTemp} °C</div>
         </div>
         <div className="p-3 text-center">
-          <div className="flex items-center justify-center gap-1 text-xs text-gray-500">
-            <Thermometer size={13} className="text-blue-500" /> Min Air Temp
+          <div className="flex items-center justify-center gap-1 text-xs text-[#929BA6]">
+            <Thermometer size={13} className="text-[#7FA3B8]" /> Min Air Temp
           </div>
-          <div className="text-lg font-bold text-gray-900 mt-0.5">{minTemp} °C</div>
+          <div className="text-lg font-bold text-[#FCF4EA] mt-0.5 font-mono">{minTemp} °C</div>
         </div>
         <div className="p-3 text-center">
-          <div className="flex items-center justify-center gap-1 text-xs text-gray-500">
-            <Droplets size={13} className="text-teal-500" /> Mean Humidity
+          <div className="flex items-center justify-center gap-1 text-xs text-[#929BA6]">
+            <Droplets size={13} className="text-[#A1AE8D]" /> Mean Humidity
           </div>
-          <div className="text-lg font-bold text-gray-900 mt-0.5">{avgHumidity} %</div>
+          <div className="text-lg font-bold text-[#FCF4EA] mt-0.5 font-mono">{avgHumidity} %</div>
         </div>
       </div>
 
@@ -131,22 +131,22 @@ export function WeatherTimeSeriesChart({
       <div className="p-5" style={{ width: "100%", height: 340 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e6edda" />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(146, 155, 166, 0.14)" />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#929BA6" }} stroke="rgba(146, 155, 166, 0.24)" />
             <YAxis
               yAxisId="temp"
               orientation="left"
-              stroke="#d48244"
+              stroke="#C76B3D"
               unit="°C"
-              tick={{ fontSize: 11, fill: "#d48244" }}
+              tick={{ fontSize: 11, fill: "#C76B3D" }}
               domain={["auto", "auto"]}
             />
             <YAxis
               yAxisId="humidity"
               orientation="right"
-              stroke="#4f9999"
+              stroke="#7FA3B8"
               unit="%"
-              tick={{ fontSize: 11, fill: "#4f9999" }}
+              tick={{ fontSize: 11, fill: "#7FA3B8" }}
               domain={[0, 100]}
             />
             <Tooltip
@@ -155,7 +155,13 @@ export function WeatherTimeSeriesChart({
                 name,
               ]}
               labelFormatter={(lbl) => `Date: ${lbl}`}
-              contentStyle={{ background: "#ffffff", borderRadius: "8px", border: "1px solid #e5e7eb" }}
+              contentStyle={{
+                backgroundColor: "#151D26",
+                borderRadius: "6px",
+                border: "1px solid rgba(146, 155, 166, 0.24)",
+                color: "#FCF4EA",
+                fontSize: 12,
+              }}
             />
             <Legend verticalAlign="top" height={36} />
             <Line
@@ -184,8 +190,8 @@ export function WeatherTimeSeriesChart({
       </div>
 
       {/* Provenance Footer */}
-      <div className="p-3 bg-gray-50 border-t border-gray-200 flex items-start gap-2 text-xs text-gray-500">
-        <Info size={14} className="mt-0.5 text-gray-400 shrink-0" />
+      <div className="p-3 bg-[#10151C] border-t border-slate-700/40 flex items-start gap-2 text-xs text-[#929BA6]">
+        <Info size={14} className="mt-0.5 text-[#929BA6] shrink-0" />
         <span>
           Air temperature at 2 m measures atmospheric heat, which differs from satellite Land Surface Temperature (LST)
           and Surface Urban Heat Island Intensity (SUHII).{" "}

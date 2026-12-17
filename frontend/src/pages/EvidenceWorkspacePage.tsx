@@ -209,7 +209,13 @@ export function EvidenceWorkspaceContent({
         <section
           className="card"
           role="status"
-          style={{ background: "#fff9e9", borderColor: "#ead7a6", marginTop: 14, padding: 18 }}
+          style={{
+            background: "rgba(199, 107, 61, 0.12)",
+            borderColor: "rgba(199, 107, 61, 0.45)",
+            color: "var(--text)",
+            marginTop: 14,
+            padding: 18,
+          }}
         >
           <h2 style={{ fontSize: 18 }}>Heat analysis unavailable</h2>
           <p style={{ marginTop: 6 }}>

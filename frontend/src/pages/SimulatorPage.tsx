@@ -9,6 +9,7 @@ import { Button } from "../components/common/Button";
 import { Notice } from "../components/common/Notice";
 import { Pending } from "../components/common/Pending";
 import { ZonePicker } from "../components/zone/ZonePicker";
+import { MitigationSimulator3D } from "../components/simulation/MitigationSimulator3D";
 import { interventionNames } from "../lib/constants";
 import { fmt } from "../lib/utils";
 
@@ -77,6 +78,8 @@ export function SimulatorPage({
           }}
         />
       </div>
+
+      <MitigationSimulator3D city={String(city)} baselineLstC={selected.lst ?? 43.5} />
 
       <div className="sim-layout">
         <Card

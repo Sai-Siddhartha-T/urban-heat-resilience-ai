@@ -21,6 +21,45 @@ export interface TopbarProps {
 
 const CITIES: City[] = ["Ahmedabad", "Delhi", "Hyderabad"];
 
+const ALL_INDIA_STATE_CITIES: { city: string; state: string }[] = [
+  { city: "Ahmedabad", state: "Gujarat (Landsat Ready)" },
+  { city: "Delhi", state: "NCT of Delhi (Landsat Ready)" },
+  { city: "Hyderabad", state: "Telangana (Landsat Ready)" },
+  { city: "Mumbai", state: "Maharashtra" },
+  { city: "Bengaluru", state: "Karnataka" },
+  { city: "Chennai", state: "Tamil Nadu" },
+  { city: "Kolkata", state: "West Bengal" },
+  { city: "Jaipur", state: "Rajasthan" },
+  { city: "Lucknow", state: "Uttar Pradesh" },
+  { city: "Bhopal", state: "Madhya Pradesh" },
+  { city: "Patna", state: "Bihar" },
+  { city: "Bhubaneswar", state: "Odisha" },
+  { city: "Guwahati", state: "Assam" },
+  { city: "Kochi", state: "Kerala" },
+  { city: "Chandigarh", state: "Chandigarh" },
+  { city: "Gurugram", state: "Haryana" },
+  { city: "Ludhiana", state: "Punjab" },
+  { city: "Dehradun", state: "Uttarakhand" },
+  { city: "Shimla", state: "Himachal Pradesh" },
+  { city: "Srinagar", state: "Jammu & Kashmir" },
+  { city: "Leh", state: "Ladakh" },
+  { city: "Raipur", state: "Chhattisgarh" },
+  { city: "Ranchi", state: "Jharkhand" },
+  { city: "Vijayawada", state: "Andhra Pradesh" },
+  { city: "Panaji", state: "Goa" },
+  { city: "Daman", state: "DNH & Daman & Diu" },
+  { city: "Puducherry", state: "Puducherry" },
+  { city: "Sri Vijaya Puram", state: "Andaman & Nicobar" },
+  { city: "Kavaratti", state: "Lakshadweep" },
+  { city: "Gangtok", state: "Sikkim" },
+  { city: "Shillong", state: "Meghalaya" },
+  { city: "Imphal", state: "Manipur" },
+  { city: "Aizawl", state: "Mizoram" },
+  { city: "Kohima", state: "Nagaland" },
+  { city: "Agartala", state: "Tripura" },
+  { city: "Itanagar", state: "Arunachal Pradesh" },
+];
+
 export function Topbar({
   city,
   onCityChange,
@@ -79,6 +118,26 @@ export function Topbar({
               </button>
             ))}
           </div>
+          <select
+            aria-label="Select any Indian State or UT main city"
+            value={city}
+            onChange={(e) => onCityChange(e.target.value as City)}
+            style={{
+              background: "#151D26",
+              border: "1px solid rgba(146, 155, 166, 0.28)",
+              borderRadius: 6,
+              color: "#FCF4EA",
+              fontSize: 12,
+              padding: "5px 8px",
+              maxWidth: 195,
+            }}
+          >
+            {ALL_INDIA_STATE_CITIES.map((item) => (
+              <option key={item.city} value={item.city}>
+                {item.city} — {item.state}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Center Omni-Search Command Trigger */}

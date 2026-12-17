@@ -6,6 +6,8 @@ import type { Observations, ObservedPoint } from '../types/observations';
 import { request } from '../services/apiClient';
 import { ObservedMap } from '../components/ObservedMap';
 import { EvidenceWorkspacePage } from './EvidenceWorkspacePage';
+import { MitigationSimulator3D } from '../components/simulation/MitigationSimulator3D';
+import { IndiaRegionsPanel } from '../components/india/IndiaRegionsPanel';
 
 const Tour = React.lazy(() => import('../components/Walkthrough').then(m=>({default:m.Walkthrough})));
 const WardPanel = React.lazy(() => import('../components/Walkthrough').then(m=>({default:m.WardPanel})));
@@ -14,8 +16,8 @@ const titles: Record<string, string> = { overview: 'Observed urban heat', map: '
   environmental: 'Environmental drivers', explain: 'Heat explanations', prediction: 'Heat prediction', heat: 'Heat prediction',
   risk: 'Heat risk', simulator: 'Mitigation scenarios', optimizer: 'Intervention optimization', assistant: 'Analysis assistant', reports: 'Observed heat report' };
 
-export function ObservedAnalysisPage({ city, page, workspace, onOpenData }: {
-  city: City; page: string; workspace?: WorkspaceResponse; onOpenData: () => void;
+export function ObservedAnalysisPage({ city, page, workspace, onOpenData, onSelectCity }: {
+  city: City; page: string; workspace?: WorkspaceResponse; onOpenData: () => void; onSelectCity?: (city: City) => void;
 }) {
   const [product, setProduct] = useState('');
   const [layer, setLayer] = useState('lst');
@@ -54,6 +56,8 @@ export function ObservedAnalysisPage({ city, page, workspace, onOpenData }: {
         {page==='map' && <WardPanel key={data.product_id} data={data}/>}
       </React.Suspense>
       {page === 'assistant' && <EvidenceAssistant key={data.product_id} data={data} />}
+      {page === 'overview' && <IndiaRegionsPanel onSelectCity={onSelectCity} />}
+      {(page === 'simulator' || page === 'optimizer') && <MitigationSimulator3D city={city} baselineLstC={data.statistics.mean ?? 43.5} />}
       {data.study && <StudyPanel city={city} key={data.product_id+page} study={data.study} page={page} product={data.product_id} />}
       {blocker && <article className="card" role="status"><h2>This capability is unavailable</h2><p>{blocker}</p></article>}
       <div className="observation-controls">

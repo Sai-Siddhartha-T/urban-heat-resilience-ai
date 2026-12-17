@@ -9,6 +9,7 @@ from app.routes.data import router as data_router
 from app.routes.ai import router as ai_router
 from app.routes.reports import router as reports_router
 from app.routes.workspace import router as workspace_router
+from app.routes.india import router as india_router
 
 __all__ = [
     "heat_router",
@@ -20,4 +21,5 @@ __all__ = [
     "ai_router",
     "reports_router",
     "workspace_router",
+    "india_router",
 ]

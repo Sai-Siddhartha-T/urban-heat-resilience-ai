@@ -74,13 +74,13 @@ export function ZoneComparePage({
   return (
     <div className="zone-compare-page space-y-6">
       {/* Header toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-gray-200">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#151D26] p-5 rounded-xl border border-[#2A3644]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-800">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1AE8D]">
             <Scale size={14} /> Multi-Zone Differential Analysis
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mt-1">Cross-Sector Heat & Vulnerability Comparison</h2>
-          <p className="text-sm text-gray-600">Select up to 4 zones to evaluate spatial disparities and prioritize cooling interventions.</p>
+          <h2 className="text-2xl font-bold text-[#FCF4EA] mt-1">Cross-Sector Heat & Vulnerability Comparison</h2>
+          <p className="text-sm text-[#929BA6]">Select up to 4 zones to evaluate spatial disparities and prioritize cooling interventions.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" onClick={selectTopHotspots}>
@@ -93,8 +93,8 @@ export function ZoneComparePage({
       </div>
 
       {/* Zone Selector Chips */}
-      <div className="flex items-center gap-2 flex-wrap p-3 bg-gray-50 rounded-lg border border-gray-200">
-        <span className="text-xs font-medium text-gray-500 uppercase mr-2">Active Zones ({selectedZones.length}/4):</span>
+      <div className="flex items-center gap-2 flex-wrap p-3 bg-[#10151C] rounded-lg border border-[#2A3644]">
+        <span className="text-xs font-medium text-[#929BA6] uppercase mr-2">Active Zones ({selectedZones.length}/4):</span>
         {allZones.map((zone) => {
           const isSelected = selectedIds.includes(zone.id);
           return (
@@ -104,8 +104,8 @@ export function ZoneComparePage({
               onClick={() => toggleZone(zone.id)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
                 isSelected
-                  ? "bg-emerald-700 text-white shadow-sm"
-                  : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
+                  ? "bg-[#A1AE8D] text-[#05070A] shadow-sm"
+                  : "bg-[#202A34] text-[#FCF4EA] border border-[#2A3644] hover:bg-[#2A3644]"
               }`}
             >
               {isSelected ? <Check size={12} /> : null}
@@ -117,24 +117,24 @@ export function ZoneComparePage({
 
       {/* Summary KPI Disparity Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card p-4 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500 font-medium">Thermal Disparity (ΔSUHII)</div>
-          <div className="text-2xl font-bold text-red-600 mt-1">+{suhiiDisparity} °C</div>
-          <div className="text-xs text-gray-500 mt-1">Difference between hottest and coolest compared zone</div>
+        <div className="card p-4 bg-[#151D26] rounded-lg border border-[#2A3644]">
+          <div className="text-xs text-[#929BA6] font-medium">Thermal Disparity (ΔSUHII)</div>
+          <div className="text-2xl font-bold text-[#C76B3D] mt-1">+{suhiiDisparity} °C</div>
+          <div className="text-xs text-[#929BA6] mt-1">Difference between hottest and coolest compared zone</div>
         </div>
-        <div className="card p-4 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500 font-medium">Combined Exposed Population</div>
-          <div className="text-2xl font-bold text-gray-900 mt-1">
+        <div className="card p-4 bg-[#151D26] rounded-lg border border-[#2A3644]">
+          <div className="text-xs text-[#929BA6] font-medium">Combined Exposed Population</div>
+          <div className="text-2xl font-bold text-[#FCF4EA] mt-1">
             {fmt(selectedZones.reduce((acc, z) => acc + z.population, 0), 0)}
           </div>
-          <div className="text-xs text-gray-500 mt-1">Total residents across {selectedZones.length} selected sectors</div>
+          <div className="text-xs text-[#929BA6] mt-1">Total residents across {selectedZones.length} selected sectors</div>
         </div>
-        <div className="card p-4 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500 font-medium">Max Cooling Potential</div>
-          <div className="text-2xl font-bold text-emerald-600 mt-1">
+        <div className="card p-4 bg-[#151D26] rounded-lg border border-[#2A3644]">
+          <div className="text-xs text-[#929BA6] font-medium">Max Cooling Potential</div>
+          <div className="text-2xl font-bold text-[#A1AE8D] mt-1">
             {selectedZones.length > 0 ? Math.max(...selectedZones.map((z) => calcCoolingPotential(z))).toFixed(2) : "0.00"} °C
           </div>
-          <div className="text-xs text-gray-500 mt-1">Highest feasible surface-cooling accommodation</div>
+          <div className="text-xs text-[#929BA6] mt-1">Highest feasible surface-cooling accommodation</div>
         </div>
       </div>
 
@@ -142,90 +142,90 @@ export function ZoneComparePage({
       <ZoneComparisonChart zones={selectedZones} />
 
       {/* Comparison Metrics Table */}
-      <div className="card bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="font-semibold text-gray-900">Side-by-Side Detailed Metric Comparison</h3>
+      <div className="card bg-[#151D26] rounded-xl border border-[#2A3644] overflow-hidden">
+        <div className="p-4 border-b border-[#2A3644]">
+          <h3 className="font-semibold text-[#FCF4EA]">Side-by-Side Detailed Metric Comparison</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
+              <tr className="bg-[#10151C] border-b border-[#2A3644] text-xs font-semibold text-[#929BA6] uppercase">
                 <th className="p-3 w-1/4">Indicator / Dimension</th>
                 {selectedZones.map((zone) => (
                   <th key={zone.id} className="p-3">
-                    {zone.name} <span className="text-gray-400 font-normal">({zone.id})</span>
+                    {zone.name} <span className="text-[#929BA6] font-normal">({zone.id})</span>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-700/40">
               {/* Thermal Profile */}
-              <tr className="bg-emerald-50/40 text-emerald-900 font-semibold text-xs uppercase">
+              <tr className="bg-[#202A34]/70 text-[#A1AE8D] font-semibold text-xs uppercase tracking-wider">
                 <td colSpan={selectedZones.length + 1} className="p-2.5">Thermal Profile & Land Surface Temperature</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Predicted SUHII</td>
+                <td className="p-3 font-medium text-[#929BA6]">Predicted SUHII</td>
                 {selectedZones.map((z) => (
                   <td key={z.id} className="p-3">
-                    <span className="font-semibold text-gray-900">{z.predicted_suhii.toFixed(1)} °C</span>
+                    <span className="font-semibold text-[#FCF4EA]">{z.predicted_suhii.toFixed(1)} °C</span>
                     {z.hotspot && <Badge tone="red" className="ml-2">Hotspot</Badge>}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Land Surface Temperature (LST)</td>
+                <td className="p-3 font-medium text-[#929BA6]">Land Surface Temperature (LST)</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{z.predicted_lst.toFixed(1)} °C</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{z.predicted_lst.toFixed(1)} °C</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">95% Confidence Interval</td>
+                <td className="p-3 font-medium text-[#929BA6]">95% Confidence Interval</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-xs text-gray-500">[{z.interval_low.toFixed(1)}, {z.interval_high.toFixed(1)}] °C</td>
+                  <td key={z.id} className="p-3 text-xs text-[#929BA6]">[{z.interval_low.toFixed(1)}, {z.interval_high.toFixed(1)}] °C</td>
                 ))}
               </tr>
 
               {/* Surface & Vegetation */}
-              <tr className="bg-emerald-50/40 text-emerald-900 font-semibold text-xs uppercase">
+              <tr className="bg-[#202A34]/70 text-[#A1AE8D] font-semibold text-xs uppercase tracking-wider">
                 <td colSpan={selectedZones.length + 1} className="p-2.5">Vegetation & Built-up Density</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">NDVI (Vegetation Index)</td>
+                <td className="p-3 font-medium text-[#929BA6]">NDVI (Vegetation Index)</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{z.ndvi.toFixed(3)}</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{z.ndvi.toFixed(3)}</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">NDBI (Built-up Index)</td>
+                <td className="p-3 font-medium text-[#929BA6]">NDBI (Built-up Index)</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{z.ndbi.toFixed(3)}</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{z.ndbi.toFixed(3)}</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Building Density</td>
+                <td className="p-3 font-medium text-[#929BA6]">Building Density</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{(z.building_density * 100).toFixed(1)}%</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{(z.building_density * 100).toFixed(1)}%</td>
                 ))}
               </tr>
 
               {/* Demographics & Risk */}
-              <tr className="bg-emerald-50/40 text-emerald-900 font-semibold text-xs uppercase">
+              <tr className="bg-[#202A34]/70 text-[#A1AE8D] font-semibold text-xs uppercase tracking-wider">
                 <td colSpan={selectedZones.length + 1} className="p-2.5">Demographics & Vulnerability</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Exposed Population</td>
+                <td className="p-3 font-medium text-[#929BA6]">Exposed Population</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{fmt(z.population, 0)} residents</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{fmt(z.population, 0)} residents</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Elderly Share (65+)</td>
+                <td className="p-3 font-medium text-[#929BA6]">Elderly Share (65+)</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{(z.elderly_share * 100).toFixed(1)}%</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{(z.elderly_share * 100).toFixed(1)}%</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Heat Risk Score</td>
+                <td className="p-3 font-medium text-[#929BA6]">Heat Risk Score</td>
                 {selectedZones.map((z) => (
                   <td key={z.id} className="p-3">
                     <Badge tone={z.risk_level === "High" ? "red" : z.risk_level === "Moderate" ? "orange" : "green"}>
@@ -236,33 +236,33 @@ export function ZoneComparePage({
               </tr>
 
               {/* Intervention Capacities */}
-              <tr className="bg-emerald-50/40 text-emerald-900 font-semibold text-xs uppercase">
+              <tr className="bg-[#202A34]/70 text-[#A1AE8D] font-semibold text-xs uppercase tracking-wider">
                 <td colSpan={selectedZones.length + 1} className="p-2.5">Intervention Capacity & Physical Constraints</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Available Unbuilt Ground</td>
+                <td className="p-3 font-medium text-[#929BA6]">Available Unbuilt Ground</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{z.available_land_pct.toFixed(1)}%</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{z.available_land_pct.toFixed(1)}%</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Roof Area Capacity</td>
+                <td className="p-3 font-medium text-[#929BA6]">Roof Area Capacity</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 text-gray-800">{z.roof_pct.toFixed(1)}%</td>
+                  <td key={z.id} className="p-3 text-[#FCF4EA]">{z.roof_pct.toFixed(1)}%</td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 font-medium text-gray-700">Estimated Max Cooling Potential</td>
+                <td className="p-3 font-medium text-[#929BA6]">Estimated Max Cooling Potential</td>
                 {selectedZones.map((z) => (
-                  <td key={z.id} className="p-3 font-semibold text-emerald-700">
+                  <td key={z.id} className="p-3 font-semibold text-[#A1AE8D]">
                     {calcCoolingPotential(z).toFixed(2)} °C
                   </td>
                 ))}
               </tr>
 
               {/* Action Rows */}
-              <tr className="bg-gray-50">
-                <td className="p-3 font-medium text-gray-700">Planning Actions</td>
+              <tr className="bg-[#10151C]">
+                <td className="p-3 font-medium text-[#929BA6]">Planning Actions</td>
                 {selectedZones.map((z) => (
                   <td key={z.id} className="p-3 space-y-1.5">
                     <Button
