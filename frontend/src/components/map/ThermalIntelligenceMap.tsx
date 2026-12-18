@@ -248,6 +248,45 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
 
   return (
     <article className="card" data-testid="thermal-intelligence-map">
+      <div
+        data-testid="decision-workflow-bar"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 8,
+          marginBottom: 10,
+          padding: "8px 10px",
+          background: "#10151C",
+          borderRadius: 8,
+          border: "1px solid #202A34",
+          fontSize: 11,
+        }}
+      >
+        {[
+          { label: "1. Identify Hotspots", color: "#E06C75", sel: '[data-testid="priority-attention-panel"]' },
+          { label: "2. Why It Happens", color: "#E5C07B", sel: '[data-testid="thermal-intelligence-brief"]' },
+          { label: "3. People at Risk", color: "#61AFEF", sel: '[data-testid="who-affected-panel"]' },
+          { label: "4. Take Action", color: "#98C379", sel: '[data-testid="cooling-opportunities-panel"]' },
+        ].map((step) => (
+          <button
+            key={step.label}
+            type="button"
+            onClick={() => document.querySelector(step.sel)?.scrollIntoView({ behavior: "smooth", block: "center" })}
+            style={{
+              padding: "4px 10px",
+              borderRadius: 999,
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: "pointer",
+              background: "rgba(255,255,255,0.04)",
+              border: `1px solid ${step.color}`,
+              color: step.color,
+            }}
+          >
+            {step.label}
+          </button>
+        ))}
+      </div>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
         <div>
           <h2>{city} · Thermal Intelligence Map (Satellite LST, Hotspots &amp; Raster Layers)</h2>
