@@ -986,6 +986,90 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             </div>
           </div>
 
+          {/* What Can Be Done? (Targeted Cooling Opportunities) */}
+          <div
+            data-testid="cooling-opportunities-panel"
+            style={{
+              marginTop: 10,
+              padding: 12,
+              background: "#10151C",
+              borderRadius: 8,
+              border: "1px solid #202A34",
+              fontSize: 12,
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <strong style={{ color: "#98C379" }}>WHAT CAN BE DONE? (Cooling Opportunities)</strong>
+              <div style={{ display: "flex", gap: 10 }}>
+                <a href="#/simulator" style={{ color: "#98C379", textDecoration: "underline", fontSize: 11 }}>
+                  Open Simulator
+                </a>
+                <a href="#/optimizer" style={{ color: "#98C379", textDecoration: "underline", fontSize: 11 }}>
+                  Open Optimizer
+                </a>
+              </div>
+            </div>
+            <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8 }}>
+              {[
+                {
+                  title: "Planting Trees",
+                  desc: "Shaded street corridors & low-NDVI zones to boost evaporative cooling.",
+                  hotspot: data.landsat?.ranked_hotspots?.[0],
+                },
+                {
+                  title: "Creating Parks",
+                  desc: "Pocket parks & green buffers near high-intensity residential heat clusters.",
+                  hotspot: data.landsat?.ranked_hotspots?.[1] ?? data.landsat?.ranked_hotspots?.[0],
+                },
+                {
+                  title: "Adding Green Roofs",
+                  desc: "Vegetated rooftops on dense commercial/institutional buildings to cut heat absorption.",
+                  hotspot: data.landsat?.ranked_hotspots?.[2] ?? data.landsat?.ranked_hotspots?.[0],
+                },
+                {
+                  title: "Reflective Surfaces",
+                  desc: "Cool-roof coatings & high-albedo pavements across impervious extreme hotspots.",
+                  hotspot: data.landsat?.ranked_hotspots?.[0],
+                },
+              ].map((action) => (
+                <div
+                  key={action.title}
+                  style={{
+                    padding: 10,
+                    borderRadius: 6,
+                    background: "rgba(152, 195, 121, 0.07)",
+                    border: "1px solid #2A3B2D",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 4,
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: "#98C379" }}>{action.title}</div>
+                  <div className="muted" style={{ fontSize: 11 }}>{action.desc}</div>
+                  {action.hotspot && (
+                    <button
+                      type="button"
+                      onClick={() => handleZoomTo(action.hotspot!.centroid[0], action.hotspot!.centroid[1])}
+                      style={{
+                        marginTop: 4,
+                        alignSelf: "flex-start",
+                        padding: "3px 8px",
+                        borderRadius: 5,
+                        fontSize: 11,
+                        cursor: "pointer",
+                        background: "rgba(152, 195, 121, 0.16)",
+                        border: "1px solid #98C379",
+                        color: "#E6EDF3",
+                      }}
+                    >
+                      Target {action.hotspot.id}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Ranked Satellite Hotspots Table (Consistent with Map Outlines) */}
           {data.landsat?.available && (
             <div className="observation-table" style={{ marginTop: 12 }}>
