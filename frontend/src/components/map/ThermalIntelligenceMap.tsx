@@ -148,6 +148,28 @@ function MapEventsAndFly({
 }
 
 export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => {
+  const getHeatDrivers = (values?: Record<string, number | string | null> | null) => {
+    if (!values) return [] as { label: string; detail: string; tone: string }[];
+    const drivers: { label: string; detail: string; tone: string }[] = [];
+    const ndvi = typeof values.ndvi === "number" ? values.ndvi : null;
+    const ndbi = typeof values.ndbi === "number" ? values.ndbi : null;
+    const water = typeof values.ndwi === "number" ? values.ndwi : null;
+    const lc = typeof values.land_cover === "string" ? values.land_cover : "";
+    if (ndvi !== null && ndvi < 0.25) {
+      drivers.push({ label: "Fewer trees", detail: `Low NDVI (${ndvi.toFixed(2)})`, tone: "#E5C07B" });
+    }
+    if (ndbi !== null && ndbi > 0.0) {
+      drivers.push({ label: "More buildings / concrete", detail: `Elevated NDBI (${ndbi.toFixed(2)})`, tone: "#E06C75" });
+    }
+    if ((water !== null && water <= 0) || (lc && !lc.toLowerCase().includes("water"))) {
+      drivers.push({ label: "Less water", detail: lc ? `Cover: ${lc}` : `Low water index`, tone: "#61AFEF" });
+    }
+    if (drivers.length === 0) {
+      drivers.push({ label: "Moderate surface balance", detail: "Mixed cover", tone: "#98C379" });
+    }
+    return drivers;
+  };
+
   const [season, setSeason] = useState<string>("latest");
   const [product, setProduct] = useState<string>("");
   const [activeLayer, setActiveLayer] = useState<string>("lst");
@@ -578,6 +600,25 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
                             : ""}
                         </div>
                       )}
+                      {pixelQuery.data?.landsat_pixel?.values && (
+                        <div style={{ marginTop: 5, display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          {getHeatDrivers(pixelQuery.data.landsat_pixel.values).map((d) => (
+                            <span
+                              key={d.label}
+                              style={{
+                                fontSize: 10,
+                                padding: "1px 5px",
+                                borderRadius: 4,
+                                background: "rgba(16,21,28,0.08)",
+                                border: `1px solid ${d.tone}`,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {d.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </Popup>
                 </>
@@ -665,14 +706,28 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             <div style={{ padding: 12, background: "#10151C", borderRadius: 8, border: "1px solid #202A34", fontSize: 12 }}>
               <div style={{ color: "#E5C07B", fontWeight: 700, marginBottom: 4 }}>WHY IT IS HAPPENING</div>
               {pixelQuery.data?.landsat_pixel?.values ? (
-                <>
-                  Selected pixel ({pixelQuery.data.latitude.toFixed(3)}, {pixelQuery.data.longitude.toFixed(3)}):{" "}
-                  {typeof pixelQuery.data.landsat_pixel.values.ndbi === "number" && pixelQuery.data.landsat_pixel.values.ndbi > 0.05
-                    ? "High built-up intensity (elevated NDBI) traps heat."
-                    : typeof pixelQuery.data.landsat_pixel.values.ndvi === "number" && pixelQuery.data.landsat_pixel.values.ndvi < 0.2
-                      ? "Low vegetation cover (low NDVI) limits evaporative cooling."
-                      : "Mixed surface cover; click other sectors to compare drivers."}
-                </>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <span>
+                    Selected spot ({pixelQuery.data.latitude.toFixed(3)}, {pixelQuery.data.longitude.toFixed(3)}) likely drivers:
+                  </span>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
+                    {getHeatDrivers(pixelQuery.data.landsat_pixel.values).map((d) => (
+                      <span
+                        key={d.label}
+                        style={{
+                          fontSize: 11,
+                          padding: "2px 7px",
+                          borderRadius: 999,
+                          background: "rgba(255,255,255,0.05)",
+                          border: `1px solid ${d.tone}`,
+                          color: d.tone,
+                        }}
+                      >
+                        <strong>{d.label}</strong> · {d.detail}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 <>
                   {weather.data?.climate ? (
