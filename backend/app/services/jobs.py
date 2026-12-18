@@ -1,0 +1,77 @@
+"""Durable in-process/JSON-backed background job registry for Heatwise."""
+from __future__ import annotations
+
+import json
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+_LOCK = threading.Lock()
+_STORE_PATH = Path(__file__).resolve().parents[2] / "data" / "jobs.json"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _load() -> dict[str, dict[str, Any]]:
+    if not _STORE_PATH.exists():
+        return {}
+    try:
+        return json.loads(_STORE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save(data: dict[str, dict[str, Any]]) -> None:
+    _STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _STORE_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def create_job(kind: str, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
+    job_id = str(uuid.uuid4())
+    now = _now()
+    record = {
+        "id": job_id,
+        "kind": kind,
+        "status": "queued",
+        "progress": 0,
+        "inputs": inputs or {},
+        "outputs": None,
+        "error": None,
+        "retries": 0,
+        "created_at": now,
+        "updated_at": now,
+    }
+    with _LOCK:
+        data = _load()
+        data[job_id] = record
+        _save(data)
+    return record
+
+
+def update_job(job_id: str, **updates: Any) -> dict[str, Any] | None:
+    with _LOCK:
+        data = _load()
+        rec = data.get(job_id)
+        if not rec:
+            return None
+        rec.update(updates)
+        rec["updated_at"] = _now()
+        data[job_id] = rec
+        _save(data)
+        return rec
+
+
+def get_job(job_id: str) -> dict[str, Any] | None:
+    with _LOCK:
+        return _load().get(job_id)
+
+
+def list_jobs(limit: int = 50) -> list[dict[str, Any]]:
+    with _LOCK:
+        items = list(_load().values())
+    items.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+    return items[:limit]
