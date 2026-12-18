@@ -173,3 +173,11 @@ With the same environment as above, use the following commands for each reviewed
 .venv/Scripts/python.exe scripts/cache-municipal.py Gurugram
 .venv/Scripts/python.exe scripts/verify-chennai.py Gurugram
 ```
+
+### Kochi ward coverage
+
+The 76-ward layer comes from the [Kerala Delimitation Commission viewer](https://wardmap.ksmart.live/) and is checked against the [State Election Commission roster](https://sec.kerala.gov.in/public/cnstncy/wd/d0f41644-754b-4b6e-a8dc-97ecbf5fee16). The GIS local body code C070100 and election code C07003 refer to Kochi in their respective systems. The matched ward numbers run from 1 to 76. The sources differ in punctuation or spelling for wards 17, 27, 32, 33, 37, 40, 50, 51, 58, 63, 64, 68, 69, 71 and 73. Both name sets are preserved separately.
+
+The importer clips buffered zoom 14 vector tiles to their integer tile edges, joins fragments per ward, then converts the result to WGS84. This preserves display precision only. It is unsuitable for legal boundary adjudication. The API serves a digest-pinned snapshot with only the ward number, name and geometry. The 74-ward AMRUT layer is excluded.
+
+For reacquisition, install mapbox-vector-tile==2.3.0 in the acquisition environment. Run scripts/cache-municipal.py Kochi and scripts/verify-chennai.py Kochi with the project environment described above. The current acquisition period is 2025-01-01 through 2026-11-10. Native QA coverage is reported per ward in docs/evidence/kochi-coverage.json. Missing cells remain transparent.

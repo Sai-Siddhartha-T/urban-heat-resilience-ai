@@ -461,21 +461,21 @@
   },
   {
     "city": "Kochi",
-    "product": "e72490392167f2c5fa479cba85a101034073bd9cbce3e20ddaad56bbec8427f4",
+    "product": "72182349052370b10cd1c9feb6c4e2ae2b0f2b7b00dbaa29f28eb17f74e2c74e",
     "source": "EPSG:32643",
     "bounds": [
-      76.22180152085843,
-      9.885716984139993,
-      76.31266828692101,
-      9.976574209327538
+      76.23631826391764,
+      9.890017010538665,
+      76.34105978275689,
+      10.050307120050855
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 93.36,
-    "valid_png_pixels": 101794,
-    "transparent_png_pixels": 9422,
+    "coverage_pct": 92.82,
+    "valid_png_pixels": 100444,
+    "transparent_png_pixels": 125108,
     "matched": 101,
     "sampled": 101
   },

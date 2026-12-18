@@ -37,7 +37,9 @@ def test_core_refresh_preserves_municipal_index(tmp_path, monkeypatch):
     assert india_regions._load_india_products_index()["chennai"] == key
 
 
-@pytest.mark.parametrize("city", ["Patna", "Srinagar", "Gurugram", "Chennai"])
+@pytest.mark.parametrize(
+    "city", list(json.loads((ROOT / "municipal-sources.json").read_text()))
+)
 def test_registered_wards(city):
     record = json.loads((ROOT / "municipal-sources.json").read_text())[city]
     response = municipal_wards(record["sha256"])
@@ -49,3 +51,16 @@ def test_registered_wards(city):
     for feature in wards:
         polygon = shape(feature["geometry"])
         assert polygon.is_valid and polygon.area > 0
+
+
+def test_kochi_ward_union():
+    from shapely.ops import unary_union
+
+    roster = json.loads((ROOT / "kochi-roster.json").read_text())
+    features = json.loads((ROOT / "kochi-wards.geojson").read_text())["features"]
+    assert {str(f["properties"]["ward"]) for f in features} == set(roster)
+    assert len(roster) == 76
+    polygons = [shape(f["geometry"]) for f in features]
+    assert sum(p.area for p in polygons) == pytest.approx(
+        unary_union(polygons).area, abs=1e-12
+    )

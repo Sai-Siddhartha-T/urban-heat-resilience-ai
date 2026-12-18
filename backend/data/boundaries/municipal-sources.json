@@ -107,5 +107,14 @@
     "file": "srinagar-wards.geojson",
     "wards": 74,
     "sha256": "48ab8b486ca855d5b326d29422eba1c326913eaf15dc6730bcc9f12db038753d"
+  },
+  "Kochi": {
+    "url": "https://wardmap.ksmart.live/",
+    "authority": "Kerala Delimitation Commission \u00b7 K-SMART map tiles",
+    "field": "ward",
+    "file": "kochi-wards.geojson",
+    "wards": 76,
+    "sha256": "d856522a3857f667caf77c4e00e989bf1db7922c956f0173a0fdfe93025ac0af",
+    "roster": "https://sec.kerala.gov.in/public/cnstncy/wd/d0f41644-754b-4b6e-a8dc-97ecbf5fee16"
   }
 }

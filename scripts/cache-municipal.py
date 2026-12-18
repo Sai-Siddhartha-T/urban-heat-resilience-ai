@@ -116,7 +116,12 @@ if __name__ == "__main__":
             ["curl.exe", "-fsSL", "--retry", "2", "--max-time", "90", url]
         )
 
-    raw = download(record["url"])
+    if city == "Kochi":
+        from kochi_wards import collect
+
+        raw = collect(download(record["roster"]).decode("utf8"))
+    else:
+        raw = download(record["url"])
     if city == "Srinagar":
         files = re.findall(r'/Map/Display\?file=(\d+[^"]+\.kml)', raw.decode())
         urls = {
