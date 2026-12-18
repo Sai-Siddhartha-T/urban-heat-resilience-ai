@@ -36,10 +36,10 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Proxy /api/* to the FastAPI ML/geospatial backend
+// Proxy /api/* to the FastAPI ML/geospatial backend (preserving /api prefix)
 app.use(
-  "/api",
   createProxyMiddleware({
+    pathFilter: "/api",
     target: BACKEND_URL,
     changeOrigin: true,
     on: {

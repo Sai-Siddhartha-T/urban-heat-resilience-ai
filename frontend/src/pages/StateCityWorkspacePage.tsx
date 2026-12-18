@@ -14,6 +14,7 @@ import {
 import { request } from "../services/apiClient";
 import { MitigationSimulator3D } from "../components/simulation/MitigationSimulator3D";
 import { ThermalIntelligenceMap } from "../components/map/ThermalIntelligenceMap";
+import { NightGlobeShowcase } from "../components/background/NightGlobeShowcase";
 
 interface SectorPoint {
   id: string;
@@ -254,6 +255,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
       {ws && (
         <>
+          <NightGlobeShowcase city={ws.city} />
           <div className="observation-metrics">
             <article className="card" style={{ borderTop: "2px solid #7FA3B8" }}>
               <p className="muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 11 }}>
