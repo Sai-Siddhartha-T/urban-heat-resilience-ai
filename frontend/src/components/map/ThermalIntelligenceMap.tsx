@@ -754,6 +754,79 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             </div>
           </div>
 
+          {/* How Is The Heat Changing? (Historical Satellite Observation Comparison) */}
+          {data.landsat?.available && (
+            <div
+              data-testid="heat-change-comparison"
+              style={{
+                marginTop: 10,
+                padding: 12,
+                background: "#10151C",
+                borderRadius: 8,
+                border: "1px solid #202A34",
+                fontSize: 12,
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <strong style={{ color: "#E5C07B" }}>HOW IS THE HEAT CHANGING? (Satellite Observation Comparison)</strong>
+                {(() => {
+                  const history = (data.landsat?.history ?? []).filter(
+                    (h) => typeof h.statistics?.mean === "number"
+                  );
+                  if (history.length < 2) {
+                    return <span className="muted">1 cached satellite period available so far</span>;
+                  }
+                  const first = history[0];
+                  const last = history[history.length - 1];
+                  const delta = (last.statistics!.mean as number) - (first.statistics!.mean as number);
+                  const warming = delta > 0;
+                  return (
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: warming ? "#E06C75" : "#98C379",
+                      }}
+                    >
+                      {warming ? "▲" : "▼"} {delta >= 0 ? `+${delta.toFixed(2)}` : delta.toFixed(2)} °C mean LST ({first.period?.join("–")} → {last.period?.join("–")})
+                    </span>
+                  );
+                })()}
+              </div>
+              {(data.landsat?.history ?? []).length > 0 ? (
+                <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {(data.landsat?.history ?? []).map((h) => {
+                    const isSelected = (product || data.landsat?.product_id) === h.id;
+                    return (
+                      <button
+                        key={h.id}
+                        type="button"
+                        onClick={() => setProduct(h.id)}
+                        style={{
+                          padding: "5px 10px",
+                          borderRadius: 6,
+                          fontSize: 11,
+                          cursor: "pointer",
+                          background: isSelected ? "rgba(97, 175, 239, 0.2)" : "rgba(255,255,255,0.04)",
+                          border: isSelected ? "1px solid #61AFEF" : "1px solid #2A3542",
+                          color: "#E6EDF3",
+                        }}
+                      >
+                        <strong>{h.period?.join(" – ") || h.id.slice(0, 8)}</strong>
+                        {typeof h.statistics?.mean === "number" ? ` · ${h.statistics.mean.toFixed(1)} °C` : ""}
+                        {typeof h.coverage_pct === "number" ? ` · ${h.coverage_pct.toFixed(0)}% valid` : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="muted" style={{ marginTop: 6 }}>
+                  No additional historical composites are cached for {city} yet. Current period:{" "}
+                  <strong>{data.landsat.period?.join(" – ")}</strong>.
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Satellite Data Provenance & Quality */}
           {data.landsat?.available && (
             <div
@@ -777,6 +850,92 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
               QA Masking: <strong>{data.landsat.provenance?.quality || "QA_PIXEL + QA_RADSAT + ST_QA <= 2.0 K"}</strong>
             </div>
           )}
+
+          {/* Which Areas Need Attention First? (Priority Heat Hotspots) */}
+          <div
+            data-testid="priority-attention-panel"
+            style={{
+              marginTop: 10,
+              padding: 12,
+              background: "#10151C",
+              borderRadius: 8,
+              border: "1px solid #202A34",
+              fontSize: 12,
+            }}
+          >
+            <strong style={{ color: "#E06C75" }}>WHICH AREAS NEED ATTENTION FIRST? (Severe &amp; Persistent Heat Priority)</strong>
+            {data.landsat?.available && data.landsat.ranked_hotspots.length > 0 ? (
+              <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 8 }}>
+                {data.landsat.ranked_hotspots.slice(0, 3).map((h) => (
+                  <div
+                    key={h.id}
+                    style={{
+                      padding: 10,
+                      borderRadius: 6,
+                      background: "rgba(224, 108, 117, 0.08)",
+                      border: `1px solid ${h.severity === "Extreme" ? "#E06C75" : "#E5C07B"}`,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 4,
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <strong>Priority #{h.rank} · {h.id}</strong>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: h.severity === "Extreme" ? "#E06C75" : "#E5C07B" }}>
+                        {h.severity.toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      Peak <strong>{h.max_c.toFixed(1)} °C</strong> · Mean <strong>{h.mean_c.toFixed(1)} °C</strong> · {h.area_km2.toFixed(2)} km²
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleZoomTo(h.centroid[0], h.centroid[1])}
+                      style={{
+                        marginTop: 4,
+                        alignSelf: "flex-start",
+                        padding: "3px 8px",
+                        borderRadius: 5,
+                        fontSize: 11,
+                        cursor: "pointer",
+                        background: "rgba(224, 108, 117, 0.18)",
+                        border: "1px solid #E06C75",
+                        color: "#E6EDF3",
+                      }}
+                    >
+                      Focus on map
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (weather.data?.ranked_hotspots ?? []).length > 0 ? (
+              <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {weather.data!.ranked_hotspots.slice(0, 3).map((cell, idx) => (
+                  <button
+                    key={cell.id}
+                    type="button"
+                    onClick={() => handleZoomTo(cell.lat, cell.lon)}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: 6,
+                      fontSize: 11,
+                      cursor: "pointer",
+                      background: "rgba(224, 108, 117, 0.1)",
+                      border: "1px solid #E06C75",
+                      color: "#E6EDF3",
+                    }}
+                  >
+                    <strong>#{idx + 1} {cell.name}</strong>
+                    {cell.temperature_c != null ? ` · ${cell.temperature_c.toFixed(1)} °C` : ""}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="muted" style={{ marginTop: 6 }}>
+                No severe hotspots flagged yet for {city}.
+              </div>
+            )}
+          </div>
 
           {/* Ranked Satellite Hotspots Table (Consistent with Map Outlines) */}
           {data.landsat?.available && (
