@@ -1,0 +1,21 @@
+{
+  "city": "Delhi",
+  "features": 235,
+  "area_km2": 1300.3296470368527,
+  "repaired_geometries": 0,
+  "centre_inside_union": false,
+  "scale": 60,
+  "landsat_key": "9db217994ebad91ac64ac43168922a8b08d22016ab17f4e4832f2d7575932493",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800441%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "feed8e45ea4cecfa7c083bf17f74fbc56a0668c3b4ada0f225998261e4f43bde",
+    "wards": 235,
+    "authority": "SBM GIS Production (ULB 800441, 235 approved MCD wards; 60m Landsat grid)",
+    "field": "wardcode",
+    "file": "delhi-wards.geojson",
+    "area_km2": 1300.3296470368527,
+    "repaired_geometries": 0,
+    "centre_inside_union": false,
+    "scale": 60
+  }
+}

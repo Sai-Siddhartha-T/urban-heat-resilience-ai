@@ -1,12 +1,4 @@
 {
-  "Delhi": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27800441%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
-    "code": "800441",
-    "name": "MUNICIPAL CORPORATION OF DELHI",
-    "updated": null,
-    "sha256": "b97498fe6c515061864368c472e439581d62c3e25a2eea7f2ca62335c2c32092",
-    "scale": 60
-  },
   "Itanagar": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27801428%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
     "code": "801428",

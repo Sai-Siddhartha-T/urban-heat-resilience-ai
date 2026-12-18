@@ -33,7 +33,7 @@ def acquire(region, municipal=None):
     masked=scenes.map(lambda i:_masked_scene(ee,i,2))
     stack=masked.median().select(['lst','ndvi','ndbi']).addBands(masked.select('lst').count().rename('observation_count')).clip(area)
     stack=stack.addBands(stack.select('lst').mask().unmask(0,False).clip(area).rename('valid_mask'))
-    url=stack.float().getDownloadURL(dict(region=area,scale=params.get("outline_source",{}).get("scale",30),crs=crs,format='GEO_TIFF'))
+    url=stack.float().getDownloadURL(dict(region=area,scale=params.get("outline_source",{}).get("scale",params.get("municipal_source",{}).get("scale",30)),crs=crs,format='GEO_TIFF'))
     response=httpx.get(url,timeout=480,follow_redirects=True)
     if response.is_error:
         raise ValueError(f"Earth Engine {response.status_code} {response.text[:160]}")
