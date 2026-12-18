@@ -1,0 +1,321 @@
+{
+  "product": "5c1a4996218d8c2b9c1389c487ac04e25fc62d66770a938f63e418faea79f987",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801523%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "agartala-wards.geojson",
+    "wards": 51,
+    "sha256": "da2baf661d63f6e01bea94217d55778de42eb74c718d5b258f1b24b3678e452a",
+    "roster": "https://sec.tripura.gov.in/sites/default/files/Delimitation_of_Constituencies.pdf",
+    "area_km2": 80.51948834583834
+  },
+  "wards": [
+    {
+      "ward": "1",
+      "cells": 3792,
+      "valid": 3792,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "2",
+      "cells": 7655,
+      "valid": 7426,
+      "valid_pct": 97.01
+    },
+    {
+      "ward": "3",
+      "cells": 3853,
+      "valid": 3853,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "4",
+      "cells": 2504,
+      "valid": 2504,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "5",
+      "cells": 2199,
+      "valid": 2199,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "6",
+      "cells": 3647,
+      "valid": 3647,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "7",
+      "cells": 1462,
+      "valid": 1462,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "8",
+      "cells": 2923,
+      "valid": 2923,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "9",
+      "cells": 3957,
+      "valid": 3957,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "10",
+      "cells": 2527,
+      "valid": 2527,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "11",
+      "cells": 724,
+      "valid": 724,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "12",
+      "cells": 737,
+      "valid": 737,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "13",
+      "cells": 898,
+      "valid": 898,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "14",
+      "cells": 923,
+      "valid": 923,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "15",
+      "cells": 2687,
+      "valid": 2687,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "16",
+      "cells": 639,
+      "valid": 639,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "17",
+      "cells": 506,
+      "valid": 506,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "18",
+      "cells": 440,
+      "valid": 440,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "19",
+      "cells": 425,
+      "valid": 425,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "20",
+      "cells": 1155,
+      "valid": 1155,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "21",
+      "cells": 692,
+      "valid": 692,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "22",
+      "cells": 568,
+      "valid": 568,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "23",
+      "cells": 884,
+      "valid": 884,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "24",
+      "cells": 1273,
+      "valid": 1273,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "25",
+      "cells": 940,
+      "valid": 940,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "26",
+      "cells": 2221,
+      "valid": 2221,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "27",
+      "cells": 2461,
+      "valid": 2461,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "28",
+      "cells": 1093,
+      "valid": 1093,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "29",
+      "cells": 1514,
+      "valid": 1514,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "30",
+      "cells": 1106,
+      "valid": 1106,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "31",
+      "cells": 689,
+      "valid": 689,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "32",
+      "cells": 823,
+      "valid": 823,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "33",
+      "cells": 783,
+      "valid": 783,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "34",
+      "cells": 741,
+      "valid": 741,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "35",
+      "cells": 672,
+      "valid": 672,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "36",
+      "cells": 1886,
+      "valid": 1886,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "37",
+      "cells": 1106,
+      "valid": 1106,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "38",
+      "cells": 1578,
+      "valid": 1578,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "39",
+      "cells": 936,
+      "valid": 936,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "40",
+      "cells": 821,
+      "valid": 821,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "41",
+      "cells": 1815,
+      "valid": 1815,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "42",
+      "cells": 1450,
+      "valid": 1450,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "43",
+      "cells": 826,
+      "valid": 826,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "44",
+      "cells": 1700,
+      "valid": 1700,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "45",
+      "cells": 2293,
+      "valid": 2293,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "46",
+      "cells": 1579,
+      "valid": 1579,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "47",
+      "cells": 3062,
+      "valid": 3062,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "48",
+      "cells": 1704,
+      "valid": 1704,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "49",
+      "cells": 2855,
+      "valid": 2855,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "50",
+      "cells": 3106,
+      "valid": 3106,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "51",
+      "cells": 2613,
+      "valid": 2613,
+      "valid_pct": 100.0
+    }
+  ]
+}

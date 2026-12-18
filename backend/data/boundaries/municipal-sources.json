@@ -116,5 +116,99 @@
     "wards": 76,
     "sha256": "d856522a3857f667caf77c4e00e989bf1db7922c956f0173a0fdfe93025ac0af",
     "roster": "https://sec.kerala.gov.in/public/cnstncy/wd/d0f41644-754b-4b6e-a8dc-97ecbf5fee16"
+  },
+  "Chandigarh": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800286%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "chandigarh-wards.geojson",
+    "wards": 35,
+    "sha256": "291c564ac89d92cce77d34babc4a4823ad39e49f70f01fb0c320ef74e95bac13",
+    "roster": "https://chandigarh.gov.in/cadmin/uploads/1791371914.pdf"
+  },
+  "Shimla": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800137%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "shimla-wards.geojson",
+    "wards": 34,
+    "sha256": "d09b161bf1bcd71d20c54d5a11bb261ebc44bea9d96d67eeacb522a533fc128e",
+    "roster": "https://sechimachal.nic.in/assets/files/MC_shimla/final_delimitation_mc_shimla.pdf"
+  },
+  "Dehradun": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800309%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "dehradun-wards.geojson",
+    "wards": 100,
+    "sha256": "e4ac4d4df9996d08ed7130c81895b4b58ee6541f4ecbf690cd6e572d6ae84512",
+    "roster": "https://nndehradun.uk.gov.in/ward-details-parsiman/"
+  },
+  "Panaji": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27803243%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "panaji-wards.geojson",
+    "wards": 30,
+    "sha256": "a98941554e05beaf671762bdd55bbef1d40548aadf38ef559156ffa53367c5ce",
+    "roster": "https://sec.goa.gov.in/local-bodies-statistics/"
+  },
+  "Bhopal": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27802312%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "bhopal-wards.geojson",
+    "wards": 85,
+    "sha256": "fa9766710bd0f97c26388272f53f2d048f881852dc114a6dd1df99e19bc7e35a",
+    "roster": "https://mptownplan.gov.in/LU-panel/Bhopal/Amrut/ENGLISH/VOL1.pdf"
+  },
+  "Bhubaneswar": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27801859%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "bhubaneswar-wards.geojson",
+    "wards": 67,
+    "sha256": "7ebf4e0a3f49a612292403b2fc8b5006dfcd1a8205d4a4117832aeb0c2a7699b",
+    "roster": "https://www.bmc.gov.in/about/zones-wards"
+  },
+  "Ranchi": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27801794%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "ranchi-wards.geojson",
+    "wards": 53,
+    "sha256": "0fbec7272eb33394f156a5407562a2587727119b1c3e4cd55ab57cf1ff2ef7f0",
+    "roster": "https://ranchi.nic.in/notice/ranchi-nagar-nigam-election-2025/"
+  },
+  "Daman": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802638%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "daman-wards.geojson",
+    "wards": 15,
+    "sha256": "0b5d9e4436e58fc82f95536b9cc025431fe7f5870379943cc857ff5e9f3ce07f",
+    "roster": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2025/09/202509301617056389.pdf#page=20"
+  },
+  "Agartala": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801523%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "agartala-wards.geojson",
+    "wards": 51,
+    "sha256": "da2baf661d63f6e01bea94217d55778de42eb74c718d5b258f1b24b3678e452a",
+    "roster": "https://sec.tripura.gov.in/sites/default/files/Delimitation_of_Constituencies.pdf"
+  },
+  "Puducherry": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27804036%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "puducherry-wards.geojson",
+    "wards": 33,
+    "sha256": "83a3c711b67144eaf2ee6f353b2fd46e78d1f636edbb4165a24f2fe6b94984e7",
+    "roster": "https://pdymun.in/constituencies.php",
+    "interior_point": [
+      79.81891585467784,
+      11.911746686500038
+    ]
   }
 }

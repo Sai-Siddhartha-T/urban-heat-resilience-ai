@@ -44,6 +44,10 @@ def test_registered_wards(city):
     record = json.loads((ROOT / "municipal-sources.json").read_text())[city]
     response = municipal_wards(record["sha256"])
     wards = json.loads(response.body)["features"]
+    if record["url"].startswith("https://prodgis.sbmurban.org/"):
+        from app.services.boundaries import validate_sbm_wards
+
+        validate_sbm_wards(wards, record)
     numbers = {str(f["properties"][record["field"]]) for f in wards}
     expected = record.get("ids", [str(n) for n in range(1, record["wards"] + 1)])
     assert numbers == set(expected)
@@ -64,3 +68,17 @@ def test_kochi_ward_union():
     assert sum(p.area for p in polygons) == pytest.approx(
         unary_union(polygons).area, abs=1e-12
     )
+
+
+def test_sbm_overlap_and_status_checks():
+    from app.services.boundaries import validate_sbm_wards
+
+    record = json.loads((ROOT / "municipal-sources.json").read_text())["Shimla"]
+    wards = json.loads((ROOT / record["file"]).read_text())["features"]
+    wards[0]["properties"]["status"] = "OPEN"
+    with pytest.raises(ValueError, match="Unapproved"):
+        validate_sbm_wards(wards, record)
+    wards[0]["properties"]["status"] = "APPROVED"
+    wards[0]["geometry"] = wards[1]["geometry"]
+    with pytest.raises(ValueError, match="overlap"):
+        validate_sbm_wards(wards, record)

@@ -64,6 +64,26 @@ def smc(read):
 
 
 def normalize(city, raw):
+    if city == "Puducherry":
+        layer = json.loads(raw)
+        unique = {}
+        for feature in layer["features"]:
+            code = feature["properties"]["wardcode"]
+            if code in unique:
+                other = unique[code]
+                if (
+                    code != "2"
+                    or not shape(other["geometry"]).equals(shape(feature["geometry"]))
+                    or any(
+                        other["properties"][k] != feature["properties"][k]
+                        for k in ("wardname", "status", "ulbcode")
+                    )
+                ):
+                    raise ValueError("Conflicting Puducherry ward")
+                continue
+            unique[code] = feature
+        layer["features"] = list(unique.values())
+        return json.dumps(layer, sort_keys=True).encode()
     if city != "Patna":
         return raw
     # PMC embeds all features in the ward 050 entry. Match the inner official ID.
@@ -96,8 +116,14 @@ def prepare(region, record, raw):
     wards = [shape(f["geometry"]) for f in features]
     for ward in wards:
         validate_boundary(mapping(ward))
+    if record["url"].startswith("https://prodgis.sbmurban.org/"):
+        from app.services.boundaries import validate_sbm_wards
+
+        validate_sbm_wards(features, record)
     union = unary_union(wards)
-    if not union.covers(Point(region["lon"], region["lat"])):
+    # The regional weather point is outside Puducherry Municipality.
+    anchor = record.get("interior_point", [region["lon"], region["lat"]])
+    if not union.covers(Point(*anchor)):
         raise ValueError("City centre outside published wards")
     details = validate_boundary(mapping(union))
     return dict(

@@ -43,7 +43,18 @@ def measure(city="Chennai"):
                     valid_pct=round(100 * valid / count, 2) if count else None,
                 )
             )
-    return dict(product=key, source=source, wards=sorted(rows, key=lambda r: r["ward"]))
+    return dict(
+        product=key,
+        source=source,
+        wards=sorted(
+            rows,
+            key=lambda r: (
+                int(r["ward"])
+                if str(r["ward"]).isdigit() and city != "Patna"
+                else str(r["ward"])
+            ),
+        ),
+    )
 
 
 if __name__ == "__main__":

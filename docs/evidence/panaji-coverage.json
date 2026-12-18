@@ -1,0 +1,195 @@
+{
+  "product": "c8f4c9f6e48044590f68fec2cce95d6ef634e6b62d2beba3f8ebd06ca2891f22",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27803243%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "panaji-wards.geojson",
+    "wards": 30,
+    "sha256": "a98941554e05beaf671762bdd55bbef1d40548aadf38ef559156ffa53367c5ce",
+    "roster": "https://sec.goa.gov.in/local-bodies-statistics/",
+    "area_km2": 8.198253447861553
+  },
+  "wards": [
+    {
+      "ward": "1",
+      "cells": 384,
+      "valid": 381,
+      "valid_pct": 99.22
+    },
+    {
+      "ward": "2",
+      "cells": 793,
+      "valid": 793,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "3",
+      "cells": 507,
+      "valid": 498,
+      "valid_pct": 98.22
+    },
+    {
+      "ward": "4",
+      "cells": 468,
+      "valid": 468,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "5",
+      "cells": 135,
+      "valid": 135,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "6",
+      "cells": 189,
+      "valid": 189,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "7",
+      "cells": 198,
+      "valid": 192,
+      "valid_pct": 96.97
+    },
+    {
+      "ward": "8",
+      "cells": 54,
+      "valid": 54,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "9",
+      "cells": 615,
+      "valid": 562,
+      "valid_pct": 91.38
+    },
+    {
+      "ward": "10",
+      "cells": 258,
+      "valid": 191,
+      "valid_pct": 74.03
+    },
+    {
+      "ward": "11",
+      "cells": 752,
+      "valid": 743,
+      "valid_pct": 98.8
+    },
+    {
+      "ward": "12",
+      "cells": 217,
+      "valid": 217,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "13",
+      "cells": 59,
+      "valid": 59,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "14",
+      "cells": 141,
+      "valid": 141,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "15",
+      "cells": 49,
+      "valid": 49,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "16",
+      "cells": 176,
+      "valid": 176,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "17",
+      "cells": 151,
+      "valid": 151,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "18",
+      "cells": 121,
+      "valid": 121,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "19",
+      "cells": 111,
+      "valid": 111,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "20",
+      "cells": 187,
+      "valid": 187,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "21",
+      "cells": 318,
+      "valid": 318,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "22",
+      "cells": 611,
+      "valid": 611,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "23",
+      "cells": 90,
+      "valid": 90,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "24",
+      "cells": 74,
+      "valid": 74,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "25",
+      "cells": 120,
+      "valid": 120,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "26",
+      "cells": 159,
+      "valid": 159,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "27",
+      "cells": 308,
+      "valid": 308,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "28",
+      "cells": 789,
+      "valid": 780,
+      "valid_pct": 98.86
+    },
+    {
+      "ward": "29",
+      "cells": 561,
+      "valid": 561,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "30",
+      "cells": 494,
+      "valid": 494,
+      "valid_pct": 100.0
+    }
+  ]
+}

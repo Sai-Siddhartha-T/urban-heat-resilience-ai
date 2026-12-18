@@ -83,3 +83,35 @@ def import_ahmedabad():
             "geometry": mapping(box(72.5214, 22.9725, 72.6214, 23.0725))}
     (ROOT / "ahmedabad-core.boundary.json").write_text(json.dumps(core, indent=2), encoding="utf-8")
     return record["validation"]
+
+
+def validate_sbm_wards(features, record):
+    """Reject mixed municipalities, unapproved records and materially overlapping wards."""
+    from urllib.parse import parse_qs, urlsplit
+    import re
+    from shapely.strtree import STRtree
+
+    query = parse_qs(urlsplit(record["url"]).query)
+    match = re.fullmatch(r"ulbcode='(\d+)' AND status='APPROVED'", query.get("where", [""])[0])
+    if not match or query.get("outSR") != ["4326"]:
+        raise ValueError("Unscoped municipal query")
+    expected = {str(i) for i in range(1, record["wards"] + 1)}
+    ids = set()
+    polygons = []
+    for feature in features:
+        props = feature["properties"]
+        if props.get("ulbcode") != match[1] or props.get("status") != "APPROVED":
+            raise ValueError("Unapproved or mismatched municipality")
+        ids.add(str(props["wardcode"]))
+        polygons.append(shape(feature["geometry"]))
+    if ids != expected or len(features) != len(expected):
+        raise ValueError("Missing or duplicate ward IDs")
+    tree = STRtree(polygons)
+    for i, polygon in enumerate(polygons):
+        for j in tree.query(polygon):
+            if j <= i:
+                continue
+            other = polygons[j]
+            # Project QA tolerance for small shared-edge slivers, not a legal standard.
+            if polygon.intersection(other).area > 0.01 * min(polygon.area, other.area):
+                raise ValueError("Ward overlap exceeds 1% of the smaller polygon")

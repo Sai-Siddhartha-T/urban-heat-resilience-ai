@@ -1,0 +1,105 @@
+{
+  "product": "078d3e3be22f53feb48e1a098e1abfd20d15e7e523fb1dec786820e161feb5d4",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802638%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "daman-wards.geojson",
+    "wards": 15,
+    "sha256": "0b5d9e4436e58fc82f95536b9cc025431fe7f5870379943cc857ff5e9f3ce07f",
+    "roster": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2025/09/202509301617056389.pdf#page=20",
+    "area_km2": 6.153095503555417
+  },
+  "wards": [
+    {
+      "ward": "1",
+      "cells": 1003,
+      "valid": 988,
+      "valid_pct": 98.5
+    },
+    {
+      "ward": "2",
+      "cells": 777,
+      "valid": 731,
+      "valid_pct": 94.08
+    },
+    {
+      "ward": "3",
+      "cells": 91,
+      "valid": 91,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "4",
+      "cells": 159,
+      "valid": 159,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "5",
+      "cells": 255,
+      "valid": 217,
+      "valid_pct": 85.1
+    },
+    {
+      "ward": "6",
+      "cells": 143,
+      "valid": 143,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "7",
+      "cells": 156,
+      "valid": 137,
+      "valid_pct": 87.82
+    },
+    {
+      "ward": "8",
+      "cells": 115,
+      "valid": 93,
+      "valid_pct": 80.87
+    },
+    {
+      "ward": "9",
+      "cells": 123,
+      "valid": 60,
+      "valid_pct": 48.78
+    },
+    {
+      "ward": "10",
+      "cells": 2608,
+      "valid": 2036,
+      "valid_pct": 78.07
+    },
+    {
+      "ward": "11",
+      "cells": 403,
+      "valid": 369,
+      "valid_pct": 91.56
+    },
+    {
+      "ward": "12",
+      "cells": 382,
+      "valid": 331,
+      "valid_pct": 86.65
+    },
+    {
+      "ward": "13",
+      "cells": 300,
+      "valid": 295,
+      "valid_pct": 98.33
+    },
+    {
+      "ward": "14",
+      "cells": 153,
+      "valid": 128,
+      "valid_pct": 83.66
+    },
+    {
+      "ward": "15",
+      "cells": 186,
+      "valid": 186,
+      "valid_pct": 100.0
+    }
+  ]
+}

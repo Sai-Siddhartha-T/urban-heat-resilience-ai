@@ -1,0 +1,225 @@
+{
+  "product": "5b7f9557c2b950a1fdd51e8a6bdfc14a2a51e4a5d249d70bb7b7518884969b28",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800286%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
+    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "field": "wardcode",
+    "file": "chandigarh-wards.geojson",
+    "wards": 35,
+    "sha256": "291c564ac89d92cce77d34babc4a4823ad39e49f70f01fb0c320ef74e95bac13",
+    "roster": "https://chandigarh.gov.in/cadmin/uploads/1791371914.pdf",
+    "area_km2": 112.49136140311538
+  },
+  "wards": [
+    {
+      "ward": "1",
+      "cells": 7290,
+      "valid": 7290,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "2",
+      "cells": 12161,
+      "valid": 12133,
+      "valid_pct": 99.77
+    },
+    {
+      "ward": "3",
+      "cells": 2272,
+      "valid": 2189,
+      "valid_pct": 96.35
+    },
+    {
+      "ward": "4",
+      "cells": 4314,
+      "valid": 4048,
+      "valid_pct": 93.83
+    },
+    {
+      "ward": "5",
+      "cells": 2225,
+      "valid": 2185,
+      "valid_pct": 98.2
+    },
+    {
+      "ward": "6",
+      "cells": 2655,
+      "valid": 2209,
+      "valid_pct": 83.2
+    },
+    {
+      "ward": "7",
+      "cells": 1402,
+      "valid": 1158,
+      "valid_pct": 82.6
+    },
+    {
+      "ward": "8",
+      "cells": 3894,
+      "valid": 3809,
+      "valid_pct": 97.82
+    },
+    {
+      "ward": "9",
+      "cells": 7093,
+      "valid": 5463,
+      "valid_pct": 77.02
+    },
+    {
+      "ward": "10",
+      "cells": 3573,
+      "valid": 2913,
+      "valid_pct": 81.53
+    },
+    {
+      "ward": "11",
+      "cells": 3512,
+      "valid": 3487,
+      "valid_pct": 99.29
+    },
+    {
+      "ward": "12",
+      "cells": 4745,
+      "valid": 4745,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "13",
+      "cells": 5786,
+      "valid": 5786,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "14",
+      "cells": 2299,
+      "valid": 2299,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "15",
+      "cells": 4317,
+      "valid": 4317,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "16",
+      "cells": 3562,
+      "valid": 3562,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "17",
+      "cells": 2615,
+      "valid": 2615,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "18",
+      "cells": 2403,
+      "valid": 1998,
+      "valid_pct": 83.15
+    },
+    {
+      "ward": "19",
+      "cells": 2110,
+      "valid": 1634,
+      "valid_pct": 77.44
+    },
+    {
+      "ward": "20",
+      "cells": 7817,
+      "valid": 7654,
+      "valid_pct": 97.91
+    },
+    {
+      "ward": "21",
+      "cells": 3088,
+      "valid": 2289,
+      "valid_pct": 74.13
+    },
+    {
+      "ward": "22",
+      "cells": 3566,
+      "valid": 2001,
+      "valid_pct": 56.11
+    },
+    {
+      "ward": "23",
+      "cells": 3808,
+      "valid": 3035,
+      "valid_pct": 79.7
+    },
+    {
+      "ward": "24",
+      "cells": 3897,
+      "valid": 3551,
+      "valid_pct": 91.12
+    },
+    {
+      "ward": "25",
+      "cells": 2423,
+      "valid": 2423,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "26",
+      "cells": 1454,
+      "valid": 1454,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "27",
+      "cells": 2832,
+      "valid": 2832,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "28",
+      "cells": 5642,
+      "valid": 5642,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "29",
+      "cells": 1512,
+      "valid": 1505,
+      "valid_pct": 99.54
+    },
+    {
+      "ward": "30",
+      "cells": 908,
+      "valid": 908,
+      "valid_pct": 100.0
+    },
+    {
+      "ward": "31",
+      "cells": 1571,
+      "valid": 1401,
+      "valid_pct": 89.18
+    },
+    {
+      "ward": "32",
+      "cells": 2335,
+      "valid": 2332,
+      "valid_pct": 99.87
+    },
+    {
+      "ward": "33",
+      "cells": 294,
+      "valid": 242,
+      "valid_pct": 82.31
+    },
+    {
+      "ward": "34",
+      "cells": 2101,
+      "valid": 1337,
+      "valid_pct": 63.64
+    },
+    {
+      "ward": "35",
+      "cells": 3498,
+      "valid": 3206,
+      "valid_pct": 91.65
+    }
+  ]
+}

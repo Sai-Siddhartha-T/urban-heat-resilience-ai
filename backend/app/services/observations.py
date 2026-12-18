@@ -57,7 +57,13 @@ def catalog(city):
                 continue
             if region and payload.get("processing_level") == "L2SP" and (
                     payload.get("city") == city or (not payload.get("city") and key == indexed)) and payload.get("aoi"):
-                if shape(payload["aoi"]).covers(Point(region["lon"],region["lat"])) and verify_landsat_raster_observations(payload):
+                point = Point(region["lon"], region["lat"])
+                if (payload.get("municipal_source") or {}).get("interior_point"):
+                    from app.services.boundaries import ROOT
+                    record = json.loads((ROOT / "municipal-sources.json").read_text()).get(city, {})
+                    if record.get("interior_point") and payload["municipal_source"].get("sha256") == record["sha256"]:
+                        point = Point(*record["interior_point"])
+                if shape(payload["aoi"]).covers(point) and verify_landsat_raster_observations(payload):
                     products[key] = (payload,key,{"source":payload.get("source"),"resolution":"30 m"})
                 continue
             anchor = next((a for a in anchors if payload.get('aoi') and shape(a['payload']['aoi']).equals(shape(payload['aoi']))

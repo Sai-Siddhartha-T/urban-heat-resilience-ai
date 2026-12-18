@@ -181,3 +181,11 @@ The 76-ward layer comes from the [Kerala Delimitation Commission viewer](https:/
 The importer clips buffered zoom 14 vector tiles to their integer tile edges, joins fragments per ward, then converts the result to WGS84. This preserves display precision only. It is unsuitable for legal boundary adjudication. The API serves a digest-pinned snapshot with only the ward number, name and geometry. The 74-ward AMRUT layer is excluded.
 
 For reacquisition, install mapbox-vector-tile==2.3.0 in the acquisition environment. Run scripts/cache-municipal.py Kochi and scripts/verify-chennai.py Kochi with the project environment described above. The current acquisition period is 2025-01-01 through 2026-11-10. Native QA coverage is reported per ward in docs/evidence/kochi-coverage.json. Missing cells remain transparent.
+
+### SBM Urban snapshots
+
+The [municipal status table](evidence/municipal-status.md) links each public ward query and local reference. The registry pins the GeoJSON digest and expected numeric codes. The importer checks municipality ID, approval status, polygon validity and ward overlap. Overlap above one percent of the smaller polygon is rejected as a project quality threshold. Minor overlaps are dissolved for raster totals. The public data contains multiple publication dates. A portal approval label alone does not prove current legal limits.
+
+Puducherry drops an exact duplicate of ward 2 after comparing identity, status and geometry. The registered interior point belongs to the reviewed ward union. The regional weather point remains unchanged outside it.
+
+Use scripts/cache-municipal.py with the registry city name, then scripts/verify-chennai.py with that same name and scripts/verify-overlays.py for the cross-city audit. The original products remain on disk. A separate acquisition is required on machines without the local Landsat cache.

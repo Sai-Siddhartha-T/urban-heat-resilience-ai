@@ -61,43 +61,43 @@
   },
   {
     "city": "Panaji",
-    "product": "c702536f322c99798da7a73486dfe356db7778c7e37de24ec418dd2bbffc118f",
+    "product": "c8f4c9f6e48044590f68fec2cce95d6ef634e6b62d2beba3f8ebd06ca2891f22",
     "source": "EPSG:32643",
     "bounds": [
-      73.7820999573199,
-      15.445348080191105,
-      73.87355431757936,
-      15.536453937971181
+      73.78730876734575,
+      15.449702100294923,
+      73.88086594841616,
+      15.506662029552247
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 99.23,
-    "valid_png_pixels": 105882,
-    "transparent_png_pixels": 3980,
+    "coverage_pct": 98.28,
+    "valid_png_pixels": 8828,
+    "transparent_png_pixels": 61646,
     "matched": 101,
     "sampled": 101
   },
   {
     "city": "Daman",
-    "product": "39f0c708e4bd93c7c861e2fc66dcdea49b986f635e4c35bbaca5fea92448b0ad",
+    "product": "078d3e3be22f53feb48e1a098e1abfd20d15e7e523fb1dec786820e161feb5d4",
     "source": "EPSG:32643",
     "bounds": [
-      72.78624731221893,
-      20.351176694854892,
-      72.87905263130726,
-      20.443565792238235
+      72.82710666745724,
+      20.391005471403044,
+      72.85193926405037,
+      20.4397160315576
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 96.38,
-    "valid_png_pixels": 100146,
-    "transparent_png_pixels": 9978,
-    "matched": 101,
-    "sampled": 101
+    "coverage_pct": 87.02,
+    "valid_png_pixels": 5867,
+    "transparent_png_pixels": 9613,
+    "matched": 102,
+    "sampled": 102
   },
   {
     "city": "Delhi",
@@ -181,41 +181,41 @@
   },
   {
     "city": "Dehradun",
-    "product": "7359409a82778fe4b7d9a500181ec417a8199c2a8d11ccc1c050d29caede6dfc",
+    "product": "4e80fcded99b3a5250fefc6ba418fde5d39a411ccd4b9d52ec4252766b375240",
     "source": "EPSG:32644",
     "bounds": [
-      77.98443808961771,
-      30.26942918511774,
-      78.08008721070989,
-      30.363601128541593
+      77.92422707408807,
+      30.223516058889764,
+      78.14519719490364,
+      30.42612262411933
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 100.0,
-    "valid_png_pixels": 95829,
-    "transparent_png_pixels": 10965,
+    "coverage_pct": 99.96,
+    "valid_png_pixels": 212921,
+    "transparent_png_pixels": 318036,
     "matched": 101,
     "sampled": 101
   },
   {
     "city": "Shimla",
-    "product": "302e97c2a12139877fe384f634b6fac54de75dc9a2dac762239130f59544982b",
+    "product": "7b02055ec1ec9c109f782e951b1c87cb754076b90df2d7d4754c816390e48ce7",
     "source": "EPSG:32643",
     "bounds": [
-      77.12614217582575,
-      31.058152391228386,
-      77.22074585622451,
-      31.151574529394864
+      77.11369872432658,
+      31.06355818808593,
+      77.23472309338652,
+      31.157192019425707
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 99.83,
-    "valid_png_pixels": 94849,
-    "transparent_png_pixels": 8951,
+    "coverage_pct": 99.93,
+    "valid_png_pixels": 30569,
+    "transparent_png_pixels": 102679,
     "matched": 101,
     "sampled": 101
   },
@@ -261,41 +261,41 @@
   },
   {
     "city": "Chandigarh",
-    "product": "dd20cb5125abd9f72e7384aab5101a9519a7ac75d9576e9f6621f1cf62d7dff7",
+    "product": "5b7f9557c2b950a1fdd51e8a6bdfc14a2a51e4a5d249d70bb7b7518884969b28",
     "source": "EPSG:32643",
     "bounds": [
-      76.73278359315032,
-      30.68704013024071,
-      76.82609592129762,
-      30.77966982678487
+      76.7026456713686,
+      30.664009314135882,
+      76.8518387776723,
+      30.797382196732162
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 91.37,
-    "valid_png_pixels": 87150,
-    "transparent_png_pixels": 14721,
+    "coverage_pct": 92.54,
+    "valid_png_pixels": 115404,
+    "transparent_png_pixels": 119246,
     "matched": 101,
     "sampled": 101
   },
   {
     "city": "Bhopal",
-    "product": "4dbf60aa38f21efe348884284c664e70f0f09e47949a3d9196427104cc13c4d5",
+    "product": "7678c543d495a9898b7c85522bf5bb7fb80eb08e0b515588ad07aab19d3e075c",
     "source": "EPSG:32643",
     "bounds": [
-      77.36576711042686,
-      23.21331552189135,
-      77.45955492637788,
-      23.30650337838713
+      77.25648308071824,
+      23.106796386965662,
+      77.53998310163551,
+      23.343564145719792
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 99.8,
-    "valid_png_pixels": 101623,
-    "transparent_png_pixels": 8432,
+    "coverage_pct": 99.64,
+    "valid_png_pixels": 453706,
+    "transparent_png_pixels": 392599,
     "matched": 101,
     "sampled": 101
   },
@@ -361,41 +361,41 @@
   },
   {
     "city": "Ranchi",
-    "product": "64e93bbfb56951d3fdf69302f20418fd60719a4da086a47c01581126f327ac65",
+    "product": "68317a5af11436136cbffe40e20b54f23011b1bd187a8dc85a0b0d81b1365dbc",
     "source": "EPSG:32645",
     "bounds": [
-      85.26314316100085,
-      23.297852617193104,
-      85.3558337555097,
-      23.390250284844857
+      85.2509032896538,
+      23.241895788621083,
+      85.40575762236244,
+      23.428956038899123
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 81.22,
-    "valid_png_pixels": 82689,
-    "transparent_png_pixels": 25041,
+    "coverage_pct": 78.47,
+    "valid_png_pixels": 152095,
+    "transparent_png_pixels": 211897,
     "matched": 101,
     "sampled": 101
   },
   {
     "city": "Bhubaneswar",
-    "product": "a3c4eee804b63b1b7b7f0b93f8c1133529b0b0d2b2a8b3c94f6c8712445f9d87",
+    "product": "1fd107615627c886a47bf11bb33722209adc20ecde756d37e1299b3e26ff62ba",
     "source": "EPSG:32645",
     "bounds": [
-      85.77864540977689,
-      20.250354621945192,
-      85.87028273392922,
-      20.341707968056284
+      85.73073524850571,
+      20.210146780211954,
+      85.9044428229608,
+      20.367672808372106
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 87.23,
-    "valid_png_pixels": 90558,
-    "transparent_png_pixels": 16926,
+    "coverage_pct": 89.54,
+    "valid_png_pixels": 160987,
+    "transparent_png_pixels": 190562,
     "matched": 101,
     "sampled": 101
   },
@@ -501,21 +501,21 @@
   },
   {
     "city": "Puducherry",
-    "product": "5d056fc6259ef347404e057f495b9307d417ef01a31aeb2393b29e260413293b",
+    "product": "25f061aef3ca2bd5109a146d964e118178c55957142450a1cb7e3a9a705d3a59",
     "source": "EPSG:32644",
     "bounds": [
-      79.7628608622219,
-      11.896101132940291,
-      79.85378573827573,
-      11.987221366032617
+      79.78283711981805,
+      11.895667915706605,
+      79.84032617303501,
+      11.955972480984746
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 93.63,
-    "valid_png_pixels": 101288,
-    "transparent_png_pixels": 9585,
+    "coverage_pct": 89.94,
+    "valid_png_pixels": 17223,
+    "transparent_png_pixels": 29161,
     "matched": 101,
     "sampled": 101
   },
@@ -681,21 +681,21 @@
   },
   {
     "city": "Agartala",
-    "product": "51bb6a8fd9957412fd1e57a790c1f1e13f8f7a091f5eab09dcabcd069c88e99d",
+    "product": "5c1a4996218d8c2b9c1389c487ac04e25fc62d66770a938f63e418faea79f987",
     "source": "EPSG:32646",
     "bounds": [
-      91.24049910011057,
-      23.78523860296562,
-      91.33294071896972,
-      23.87763308262312
+      91.22767102353674,
+      23.769962839175932,
+      91.34381220991153,
+      23.91133411273926
     ],
     "period": [
       "2025-01-01",
       "2026-11-10"
     ],
-    "coverage_pct": 99.82,
-    "valid_png_pixels": 101194,
-    "transparent_png_pixels": 5852,
+    "coverage_pct": 99.74,
+    "valid_png_pixels": 88802,
+    "transparent_png_pixels": 116737,
     "matched": 101,
     "sampled": 101
   },

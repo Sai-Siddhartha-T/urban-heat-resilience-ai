@@ -75,7 +75,7 @@ interface ThermalMapResponse {
   season_delta_c: number;
   landsat: null | {
     available: boolean;
-    municipal_source?: { field?: string; authority: string; area_km2: number; wards: number; sha256: string; url: string } | null;
+    municipal_source?: { roster?: string; field?: string; authority: string; area_km2: number; wards: number; sha256: string; url: string } | null;
     lst_overlay: Observations['lst_overlay'];
     product_id: string;
     period: string[];
@@ -435,7 +435,7 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
           {image?.error && <p role="alert">{image.error}</p>}
           {rasterUrl && showRasterOverlay && !image && <p role="status">Loading cached observation pixels…</p>}
           {rasterBounds && image?.url && showRasterOverlay && <>
-          {source ? <p><a href={source.url} target="_blank" rel="noreferrer">{source.authority}</a> · {source.wards} wards · {source.area_km2.toFixed(1)} km² combined footprint {wards.isError && "· Ward outlines unavailable"}</p>
+          {source ? <p><a href={source.url} target="_blank" rel="noreferrer">{source.authority}</a> · {source.wards} wards · {source.area_km2.toFixed(1)} km² combined footprint {source.roster && <> · <a href={source.roster} target="_blank" rel="noreferrer">Local ward records</a></>} {wards.isError && "· Ward outlines unavailable"}</p>
             : <p>Study area only · Municipal extent unverified</p>}
           <p className="muted">{data.landsat?.period.join(' – ')} · {data.landsat?.coverage_pct.toFixed(1)}% valid study area · 30 m grid · Click to inspect</p>
           {activeLayer==='lst' && data.landsat && data.landsat.coverage_pct<50 && <p role="status">Limited clear-sky coverage. Only colored pixels have valid observations.</p>}
