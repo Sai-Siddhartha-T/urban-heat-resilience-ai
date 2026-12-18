@@ -937,6 +937,55 @@ export const ThermalIntelligenceMap: React.FC<{ city: string }> = ({ city }) => 
             )}
           </div>
 
+          {/* Who and What Is Affected? (Exposure & Critical Infrastructure) */}
+          <div
+            data-testid="who-affected-panel"
+            style={{
+              marginTop: 10,
+              padding: 12,
+              background: "#10151C",
+              borderRadius: 8,
+              border: "1px solid #202A34",
+              fontSize: 12,
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <strong style={{ color: "#61AFEF" }}>WHO AND WHAT IS AFFECTED? (Exposure &amp; Key Locations)</strong>
+              <div style={{ display: "flex", gap: 10 }}>
+                <a href="#/risk" style={{ color: "#61AFEF", textDecoration: "underline", fontSize: 11 }}>
+                  Open Risk &amp; Vulnerability
+                </a>
+                <a href="#/environmental" style={{ color: "#61AFEF", textDecoration: "underline", fontSize: 11 }}>
+                  Manage Data Layers
+                </a>
+              </div>
+            </div>
+            <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8 }}>
+              {[
+                { title: "Nearby Populations", note: "WorldPop density layer (verify per ward in Risk view)" },
+                { title: "Vulnerable Communities", note: "Requires verified census / heat-vulnerability overlay" },
+                { title: "Schools & Childcare", note: "OpenStreetMap Overpass facility layer when loaded" },
+                { title: "Hospitals & Clinics", note: "OpenStreetMap Overpass health facility layer when loaded" },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  style={{
+                    padding: 8,
+                    borderRadius: 6,
+                    background: "rgba(97, 175, 239, 0.06)",
+                    border: "1px solid #243040",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: "#E6EDF3" }}>{item.title}</div>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>{item.note}</div>
+                </div>
+              ))}
+            </div>
+            <div className="muted" style={{ marginTop: 6, fontSize: 11 }}>
+              Only verified population and facility datasets are shown for {city}. No synthetic counts or unverified locations are substituted.
+            </div>
+          </div>
+
           {/* Ranked Satellite Hotspots Table (Consistent with Map Outlines) */}
           {data.landsat?.available && (
             <div className="observation-table" style={{ marginTop: 12 }}>
