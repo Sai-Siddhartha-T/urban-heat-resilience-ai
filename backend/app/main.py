@@ -259,8 +259,12 @@ async def map_tile(z: int, x: int, y: int):
 from app.routes.jobs import router as jobs_router
 from app.routes.approvals import router as approvals_router
 from app.routes.agents import router as agents_router
+from app.routes.ml_suite import router as ml_suite_router
+from app.routes.dl_suite import router as dl_suite_router
+from app.routes.xai_suite import router as xai_suite_router
+from app.routes.model_registry import router as model_registry_router
 
-for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router, india_router, jobs_router, approvals_router, agents_router):
+for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router, india_router, jobs_router, approvals_router, agents_router, ml_suite_router, dl_suite_router, xai_suite_router, model_registry_router):
     app.include_router(r)
 
 DIST = ROOT.parent / "frontend" / "dist"
