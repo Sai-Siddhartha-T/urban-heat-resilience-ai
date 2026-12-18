@@ -18,7 +18,9 @@ def acquire(region, municipal=None):
     crs=f'EPSG:{32601+int((x+180)//6)}'
     start='2022-01-01' if city in {'Shillong','Leh','Vijayawada','Sri Vijaya Puram','Kavaratti'} else '2025-01-01'
     params=dict(city=city,aoi=geometry,requested_period=[start,'2026-11-10'],crs=crs,st_qa_max_k=2,collections=COLLECTIONS,version=1)
-    if municipal:
+    if municipal and "outline" in municipal:
+        params["outline_source"]=municipal["outline"]
+    elif municipal:
         params["municipal_source"]=municipal["source"]
     key=hashlib.sha256(json.dumps(params,sort_keys=True).encode()).hexdigest()
     path=_cache_dir()/f'{key}.tif'
@@ -31,9 +33,10 @@ def acquire(region, municipal=None):
     masked=scenes.map(lambda i:_masked_scene(ee,i,2))
     stack=masked.median().select(['lst','ndvi','ndbi']).addBands(masked.select('lst').count().rename('observation_count')).clip(area)
     stack=stack.addBands(stack.select('lst').mask().unmask(0,False).clip(area).rename('valid_mask'))
-    url=stack.float().getDownloadURL(dict(region=area,scale=30,crs=crs,format='GEO_TIFF'))
+    url=stack.float().getDownloadURL(dict(region=area,scale=params.get("outline_source",{}).get("scale",30),crs=crs,format='GEO_TIFF'))
     response=httpx.get(url,timeout=480,follow_redirects=True)
-    response.raise_for_status()
+    if response.is_error:
+        raise ValueError(f"Earth Engine {response.status_code} {response.text[:160]}")
     _write_geotiff(response.content,path,geometry)
     with rasterio.open(path) as src:
         count=int(src.read(1,masked=True).count())

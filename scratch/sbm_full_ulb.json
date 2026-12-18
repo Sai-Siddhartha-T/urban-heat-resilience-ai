@@ -1,0 +1,333 @@
+{
+  "Ahmedabad": {
+    "ulb": "802484",
+    "prod": {
+      "total": 48,
+      "unique_codes": 48,
+      "approved_unique": 48,
+      "statuses": {
+        "APPROVED": 48
+      }
+    },
+    "alt": {
+      "total": 48,
+      "unique_codes": 48,
+      "approved_unique": 48,
+      "statuses": {
+        "APPROVED": 48
+      }
+    }
+  },
+  "Aizawl": {
+    "ulb": "801506",
+    "prod": {
+      "total": 25,
+      "unique_codes": 18,
+      "approved_unique": 18,
+      "statuses": {
+        "APPROVED": 25
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Bengaluru": {
+    "ulb": "803162",
+    "prod": {
+      "total": 198,
+      "unique_codes": 198,
+      "approved_unique": 198,
+      "statuses": {
+        "APPROVED": 198
+      }
+    },
+    "alt": {
+      "total": 197,
+      "unique_codes": 197,
+      "approved_unique": 197,
+      "statuses": {
+        "APPROVED": 197
+      }
+    }
+  },
+  "Delhi": {
+    "ulb": "800441",
+    "prod": {
+      "total": 235,
+      "unique_codes": 235,
+      "approved_unique": 235,
+      "statuses": {
+        "APPROVED": 235
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Gangtok": {
+    "ulb": "801421",
+    "prod": {
+      "total": 19,
+      "unique_codes": 19,
+      "approved_unique": 19,
+      "statuses": {
+        "APPROVED": 19
+      }
+    },
+    "alt": {
+      "total": 18,
+      "unique_codes": 18,
+      "approved_unique": 0,
+      "statuses": {
+        "REJECTED": 18
+      }
+    }
+  },
+  "Guwahati": {
+    "ulb": "801627",
+    "prod": {
+      "total": 60,
+      "unique_codes": 60,
+      "approved_unique": 60,
+      "statuses": {
+        "APPROVED": 60
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Hyderabad": {
+    "ulb": "802918",
+    "prod": {
+      "total": 145,
+      "unique_codes": 145,
+      "approved_unique": 145,
+      "statuses": {
+        "APPROVED": 145
+      }
+    },
+    "alt": {
+      "total": 145,
+      "unique_codes": 145,
+      "approved_unique": 145,
+      "statuses": {
+        "APPROVED": 145
+      }
+    }
+  },
+  "Imphal": {
+    "ulb": "801487",
+    "prod": {
+      "total": 28,
+      "unique_codes": 28,
+      "approved_unique": 0,
+      "statuses": {
+        "None": 28
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Jaipur_Greater": {
+    "ulb": "900600",
+    "prod": {
+      "total": 150,
+      "unique_codes": 150,
+      "approved_unique": 150,
+      "statuses": {
+        "APPROVED": 150
+      }
+    },
+    "alt": {
+      "total": 150,
+      "unique_codes": 150,
+      "approved_unique": 150,
+      "statuses": {
+        "APPROVED": 150
+      }
+    }
+  },
+  "Jaipur_Heritage": {
+    "ulb": "800522",
+    "prod": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    },
+    "alt": {
+      "total": 100,
+      "unique_codes": 100,
+      "approved_unique": 100,
+      "statuses": {
+        "APPROVED": 100
+      }
+    }
+  },
+  "Kolkata": {
+    "ulb": "801712",
+    "prod": {
+      "total": 34,
+      "unique_codes": 34,
+      "approved_unique": 34,
+      "statuses": {
+        "APPROVED": 34
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Leh": {
+    "ulb": "800047",
+    "prod": {
+      "total": 2,
+      "unique_codes": 2,
+      "approved_unique": 2,
+      "statuses": {
+        "APPROVED": 2
+      }
+    },
+    "alt": {
+      "total": 0,
+      "unique_codes": 0,
+      "approved_unique": 0,
+      "statuses": {}
+    }
+  },
+  "Lucknow": {
+    "ulb": "800951",
+    "prod": {
+      "total": 110,
+      "unique_codes": 110,
+      "approved_unique": 110,
+      "statuses": {
+        "APPROVED": 110
+      }
+    },
+    "alt": {
+      "total": 110,
+      "unique_codes": 110,
+      "approved_unique": 110,
+      "statuses": {
+        "APPROVED": 110
+      }
+    }
+  },
+  "Ludhiana": {
+    "ulb": "800196",
+    "prod": {
+      "total": 95,
+      "unique_codes": 95,
+      "approved_unique": 0,
+      "statuses": {
+        "OPEN": 95
+      }
+    },
+    "alt": {
+      "total": 96,
+      "unique_codes": 95,
+      "approved_unique": 94,
+      "statuses": {
+        "APPROVED": 95,
+        "REJECTED": 1
+      }
+    }
+  },
+  "Mumbai": {
+    "ulb": "802794",
+    "prod": {
+      "total": 24,
+      "unique_codes": 24,
+      "approved_unique": 24,
+      "statuses": {
+        "APPROVED": 24
+      }
+    },
+    "alt": {
+      "total": 24,
+      "unique_codes": 24,
+      "approved_unique": 24,
+      "statuses": {
+        "APPROVED": 24
+      }
+    }
+  },
+  "Raipur": {
+    "ulb": "802034",
+    "prod": {
+      "total": 70,
+      "unique_codes": 70,
+      "approved_unique": 70,
+      "statuses": {
+        "APPROVED": 70
+      }
+    },
+    "alt": {
+      "total": 77,
+      "unique_codes": 70,
+      "approved_unique": 70,
+      "statuses": {
+        "APPROVED": 70,
+        "REJECTED": 7
+      }
+    }
+  },
+  "Sri Vijaya Puram": {
+    "ulb": "804041",
+    "prod": {
+      "total": 1,
+      "unique_codes": 1,
+      "approved_unique": 0,
+      "statuses": {
+        "None": 1
+      }
+    },
+    "alt": {
+      "total": 25,
+      "unique_codes": 24,
+      "approved_unique": 0,
+      "statuses": {
+        "None": 1,
+        "OPEN": 24
+      }
+    }
+  },
+  "Vijayawada": {
+    "ulb": "802969",
+    "prod": {
+      "total": 61,
+      "unique_codes": 61,
+      "approved_unique": 61,
+      "statuses": {
+        "APPROVED": 61
+      }
+    },
+    "alt": {
+      "total": 64,
+      "unique_codes": 64,
+      "approved_unique": 0,
+      "statuses": {
+        "OPEN": 64
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "city": "Jaipur",
+  "features": 250,
+  "area_km2": 446.39224354559394,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "f19c008e05858c29b2f37169a20474c143255b7e5afdbd36fd6b1389c852e49f",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27900600%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "urls": [
+      "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27900600%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+      "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27800522%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson"
+    ],
+    "sha256": "0d6971d1e5e608b5ab1d4f888822805a951e3cf8752bc7bcdd971ebea147aa56",
+    "wards": 250,
+    "authority": "SBM GIS Alternate (Jaipur Greater 900600: 150 + Jaipur Heritage 800522: 100 approved wards)",
+    "field": "wardcode",
+    "file": "jaipur-wards.geojson",
+    "area_km2": 446.39224354559394,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

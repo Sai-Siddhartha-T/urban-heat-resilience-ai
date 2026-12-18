@@ -1,0 +1,19 @@
+{
+  "city": "Aizawl",
+  "features": 25,
+  "area_km2": 110.82523672690112,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "ea66b39d847ed16644f58091358f3aa054037a2a204680eb4b59f1deea40daed",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801506%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "a4ae3ac5ab3e17fa2ce1b91f34f8028dc10e2fb0eb0b5edaeb7c1910f43e4990",
+    "wards": 25,
+    "authority": "SBM GIS Production (ULB 801506, 25 approved features / 18 unique ward codes)",
+    "field": "wardcode",
+    "file": "aizawl-wards.geojson",
+    "area_km2": 110.82523672690112,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

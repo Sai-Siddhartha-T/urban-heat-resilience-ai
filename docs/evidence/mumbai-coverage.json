@@ -1,0 +1,19 @@
+{
+  "city": "Mumbai",
+  "features": 24,
+  "area_km2": 440.3952182054706,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "b62040f6ed47c48cacef24925c13795f0ef7560b923d9001f51327ff3d4ae8b9",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802794%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "adebe84fdcd71a176efd65183e8d58473313ab7f23b1c3640e7146428b8a342b",
+    "wards": 24,
+    "authority": "SBM GIS Production (ULB 802794, 24 approved BMC administrative ward records)",
+    "field": "wardcode",
+    "file": "mumbai-wards.geojson",
+    "area_km2": 440.3952182054706,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

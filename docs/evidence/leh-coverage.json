@@ -1,0 +1,19 @@
+{
+  "city": "Leh",
+  "features": 2,
+  "area_km2": 1.4847057459006026,
+  "repaired_geometries": 0,
+  "centre_inside_union": false,
+  "landsat_key": "5197e47bbddf6d150241a60edc196e2c764a2940356fefa9865f0f8d5e93ef27",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800047%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "f58980dc8a73d0c5a58f0e3d73749da02b151a5c140f283eb6da00e21701a41b",
+    "wards": 2,
+    "authority": "SBM GIS Production (ULB 800047, 2 approved MC Leh wards available in SBM)",
+    "field": "wardcode",
+    "file": "leh-wards.geojson",
+    "area_km2": 1.4847057459006026,
+    "repaired_geometries": 0,
+    "centre_inside_union": false
+  }
+}

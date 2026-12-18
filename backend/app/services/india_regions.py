@@ -692,6 +692,8 @@ def cached_map(city_name, product=None):
         landsat_payload = {
             "available": True,
             "lst_overlay": obs["lst_overlay"],
+            "outline_source": obs.get("outline_source"),
+            "footprints": obs.get("footprints", {}),
             "municipal_source": obs.get("municipal_source"),
             "product_id": obs.get("product_id"),
             "period": obs.get("period"),

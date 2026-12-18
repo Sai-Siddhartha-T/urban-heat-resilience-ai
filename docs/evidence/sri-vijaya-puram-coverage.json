@@ -1,0 +1,19 @@
+{
+  "city": "Sri Vijaya Puram",
+  "features": 25,
+  "area_km2": 41.236330547937214,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "6871b67b79bfaef9366d60b73a7a8fcc2d17cb0af9104d0947b20122579c60c9",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27804041%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "660da31efb2cd516017f26d1fd9692197b43110060110bb222c8ce29636cb547",
+    "wards": 25,
+    "authority": "SBM GIS Alternate (ULB 804041, 24 unique ward codes / 25 features; OPEN status in alt)",
+    "field": "wardcode",
+    "file": "sri-vijaya-puram-wards.geojson",
+    "area_km2": 41.236330547937214,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

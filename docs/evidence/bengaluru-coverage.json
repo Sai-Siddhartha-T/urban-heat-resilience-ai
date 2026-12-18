@@ -1,0 +1,19 @@
+{
+  "city": "Bengaluru",
+  "features": 198,
+  "area_km2": 704.2097084019931,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "2baef28b38a94d828409c29dd07bebd12b2a21242ef02a34f0e78c8259e751db",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27803162%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "e29c52925a97ef874ef512aae35f91b40dcffafc20342f7e64102b8fea282201",
+    "wards": 198,
+    "authority": "SBM GIS Production (ULB 803162, 198 approved legacy BBMP wards)",
+    "field": "wardcode",
+    "file": "bengaluru-wards.geojson",
+    "area_km2": 704.2097084019931,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "city": "Vijayawada",
+  "features": 64,
+  "area_km2": 58.39693818713635,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "23f441d7adf9888eec2e6ed5f44ecbdcaf5531fc9e22452b6a78ab54b4e2a623",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27802969%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "940edf760389f6e24061a0e78280088ab16a6214d01bb62dde31abdcbb2aebe5",
+    "wards": 64,
+    "authority": "SBM GIS Alternate (ULB 802969, all 64 VMC ward codes; OPEN status in alt, 61 approved in prod)",
+    "field": "wardcode",
+    "file": "vijayawada-wards.geojson",
+    "area_km2": 58.39693818713635,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

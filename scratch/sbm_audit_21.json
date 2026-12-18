@@ -1,0 +1,439 @@
+{
+  "Ahmedabad": {
+    "prod": {
+      "802484": {
+        "total": 47,
+        "approved": 47,
+        "unique_codes": 47,
+        "unique_approved_codes": 47
+      },
+      "802483": {
+        "total": 7,
+        "approved": 7,
+        "unique_codes": 7,
+        "unique_approved_codes": 7
+      },
+      "802479": {
+        "total": 1,
+        "approved": 1,
+        "unique_codes": 1,
+        "unique_approved_codes": 1
+      }
+    },
+    "alt": {
+      "802484": {
+        "total": 47,
+        "approved": 47,
+        "unique_codes": 47,
+        "unique_approved_codes": 47
+      },
+      "802483": {
+        "total": 7,
+        "approved": 7,
+        "unique_codes": 7,
+        "unique_approved_codes": 7
+      },
+      "802479": {
+        "total": 1,
+        "approved": 1,
+        "unique_codes": 1,
+        "unique_approved_codes": 1
+      }
+    }
+  },
+  "Aizawl": {
+    "prod": {
+      "801506": {
+        "total": 25,
+        "approved": 25,
+        "unique_codes": 18,
+        "unique_approved_codes": 18
+      },
+      "801505": {
+        "total": 2,
+        "approved": 0,
+        "unique_codes": 2,
+        "unique_approved_codes": 0
+      }
+    },
+    "alt": {}
+  },
+  "Bengaluru": {
+    "prod": {
+      "803162": {
+        "total": 175,
+        "approved": 175,
+        "unique_codes": 175,
+        "unique_approved_codes": 175
+      }
+    },
+    "alt": {
+      "803162": {
+        "total": 175,
+        "approved": 175,
+        "unique_codes": 175,
+        "unique_approved_codes": 175
+      }
+    }
+  },
+  "Delhi": {
+    "prod": {
+      "800441": {
+        "total": 90,
+        "approved": 90,
+        "unique_codes": 90,
+        "unique_approved_codes": 90
+      },
+      "800442": {
+        "total": 14,
+        "approved": 14,
+        "unique_codes": 14,
+        "unique_approved_codes": 14
+      },
+      "800443": {
+        "total": 5,
+        "approved": 5,
+        "unique_codes": 5,
+        "unique_approved_codes": 5
+      }
+    },
+    "alt": {
+      "900119": {
+        "total": 43,
+        "approved": 43,
+        "unique_codes": 43,
+        "unique_approved_codes": 43
+      },
+      "900120": {
+        "total": 32,
+        "approved": 0,
+        "unique_codes": 32,
+        "unique_approved_codes": 0
+      },
+      "900118": {
+        "total": 30,
+        "approved": 30,
+        "unique_codes": 30,
+        "unique_approved_codes": 30
+      },
+      "800442": {
+        "total": 14,
+        "approved": 14,
+        "unique_codes": 14,
+        "unique_approved_codes": 14
+      },
+      "800443": {
+        "total": 5,
+        "approved": 5,
+        "unique_codes": 5,
+        "unique_approved_codes": 5
+      }
+    }
+  },
+  "Gangtok": {
+    "prod": {
+      "801421": {
+        "total": 19,
+        "approved": 19,
+        "unique_codes": 19,
+        "unique_approved_codes": 19
+      }
+    },
+    "alt": {
+      "801421": {
+        "total": 18,
+        "approved": 0,
+        "unique_codes": 18,
+        "unique_approved_codes": 0
+      }
+    }
+  },
+  "Guwahati": {
+    "prod": {
+      "801627": {
+        "total": 59,
+        "approved": 59,
+        "unique_codes": 59,
+        "unique_approved_codes": 59
+      }
+    },
+    "alt": {}
+  },
+  "Hyderabad": {
+    "prod": {
+      "802918": {
+        "total": 118,
+        "approved": 118,
+        "unique_codes": 118,
+        "unique_approved_codes": 118
+      },
+      "802919": {
+        "total": 6,
+        "approved": 6,
+        "unique_codes": 6,
+        "unique_approved_codes": 6
+      }
+    },
+    "alt": {
+      "802918": {
+        "total": 118,
+        "approved": 118,
+        "unique_codes": 118,
+        "unique_approved_codes": 118
+      },
+      "900479": {
+        "total": 46,
+        "approved": 46,
+        "unique_codes": 46,
+        "unique_approved_codes": 46
+      },
+      "900070": {
+        "total": 20,
+        "approved": 20,
+        "unique_codes": 20,
+        "unique_approved_codes": 20
+      },
+      "802919": {
+        "total": 6,
+        "approved": 6,
+        "unique_codes": 6,
+        "unique_approved_codes": 6
+      },
+      "900477": {
+        "total": 6,
+        "approved": 1,
+        "unique_codes": 6,
+        "unique_approved_codes": 1
+      }
+    }
+  },
+  "Imphal": {
+    "prod": {
+      "801487": {
+        "total": 28,
+        "approved": 0,
+        "unique_codes": 28,
+        "unique_approved_codes": 0
+      },
+      "801492": {
+        "total": 2,
+        "approved": 0,
+        "unique_codes": 2,
+        "unique_approved_codes": 0
+      },
+      "801469": {
+        "total": 1,
+        "approved": 0,
+        "unique_codes": 1,
+        "unique_approved_codes": 0
+      }
+    },
+    "alt": {}
+  },
+  "Itanagar": {
+    "prod": {},
+    "alt": {}
+  },
+  "Jaipur": {
+    "prod": {
+      "900600": {
+        "total": 123,
+        "approved": 123,
+        "unique_codes": 123,
+        "unique_approved_codes": 123
+      }
+    },
+    "alt": {
+      "900600": {
+        "total": 123,
+        "approved": 123,
+        "unique_codes": 123,
+        "unique_approved_codes": 123
+      },
+      "800522": {
+        "total": 98,
+        "approved": 98,
+        "unique_codes": 98,
+        "unique_approved_codes": 98
+      }
+    }
+  },
+  "Kavaratti": {
+    "prod": {},
+    "alt": {}
+  },
+  "Kohima": {
+    "prod": {},
+    "alt": {}
+  },
+  "Kolkata": {
+    "prod": {
+      "801712": {
+        "total": 34,
+        "approved": 34,
+        "unique_codes": 34,
+        "unique_approved_codes": 34
+      }
+    },
+    "alt": {}
+  },
+  "Leh": {
+    "prod": {
+      "800047": {
+        "total": 2,
+        "approved": 2,
+        "unique_codes": 2,
+        "unique_approved_codes": 2
+      }
+    },
+    "alt": {}
+  },
+  "Lucknow": {
+    "prod": {
+      "800951": {
+        "total": 110,
+        "approved": 110,
+        "unique_codes": 110,
+        "unique_approved_codes": 110
+      },
+      "800952": {
+        "total": 8,
+        "approved": 8,
+        "unique_codes": 8,
+        "unique_approved_codes": 8
+      }
+    },
+    "alt": {
+      "800951": {
+        "total": 110,
+        "approved": 110,
+        "unique_codes": 110,
+        "unique_approved_codes": 110
+      }
+    }
+  },
+  "Ludhiana": {
+    "prod": {
+      "800196": {
+        "total": 95,
+        "approved": 0,
+        "unique_codes": 95,
+        "unique_approved_codes": 0
+      }
+    },
+    "alt": {
+      "800196": {
+        "total": 96,
+        "approved": 95,
+        "unique_codes": 95,
+        "unique_approved_codes": 94
+      }
+    }
+  },
+  "Mumbai": {
+    "prod": {
+      "802794": {
+        "total": 16,
+        "approved": 16,
+        "unique_codes": 16,
+        "unique_approved_codes": 16
+      }
+    },
+    "alt": {
+      "802794": {
+        "total": 16,
+        "approved": 16,
+        "unique_codes": 16,
+        "unique_approved_codes": 16
+      }
+    }
+  },
+  "Raipur": {
+    "prod": {
+      "802034": {
+        "total": 70,
+        "approved": 70,
+        "unique_codes": 70,
+        "unique_approved_codes": 70
+      },
+      "802033": {
+        "total": 39,
+        "approved": 39,
+        "unique_codes": 39,
+        "unique_approved_codes": 39
+      },
+      "802035": {
+        "total": 2,
+        "approved": 2,
+        "unique_codes": 2,
+        "unique_approved_codes": 2
+      }
+    },
+    "alt": {
+      "802034": {
+        "total": 77,
+        "approved": 70,
+        "unique_codes": 70,
+        "unique_approved_codes": 70
+      },
+      "802033": {
+        "total": 40,
+        "approved": 0,
+        "unique_codes": 40,
+        "unique_approved_codes": 0
+      },
+      "802035": {
+        "total": 2,
+        "approved": 2,
+        "unique_codes": 2,
+        "unique_approved_codes": 2
+      }
+    }
+  },
+  "Shillong": {
+    "prod": {},
+    "alt": {}
+  },
+  "Sri Vijaya Puram": {
+    "prod": {
+      "804041": {
+        "total": 1,
+        "approved": 0,
+        "unique_codes": 1,
+        "unique_approved_codes": 0
+      }
+    },
+    "alt": {
+      "804041": {
+        "total": 25,
+        "approved": 0,
+        "unique_codes": 24,
+        "unique_approved_codes": 0
+      }
+    }
+  },
+  "Vijayawada": {
+    "prod": {
+      "802969": {
+        "total": 61,
+        "approved": 61,
+        "unique_codes": 61,
+        "unique_approved_codes": 61
+      },
+      "802976": {
+        "total": 35,
+        "approved": 35,
+        "unique_codes": 35,
+        "unique_approved_codes": 35
+      }
+    },
+    "alt": {
+      "802969": {
+        "total": 64,
+        "approved": 0,
+        "unique_codes": 64,
+        "unique_approved_codes": 0
+      }
+    }
+  }
+}

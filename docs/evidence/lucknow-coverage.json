@@ -1,0 +1,19 @@
+{
+  "city": "Lucknow",
+  "features": 110,
+  "area_km2": 277.559220738329,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "8aa1af2c7ceac342f9bb84a38a7e8a2193c9e912f175ca72e8b97071786f3058",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800951%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "ce450c72d2e5c1f1b9ada67a7d921f89c49609c01188145a6d145de3399e9cc7",
+    "wards": 110,
+    "authority": "SBM GIS Production (ULB 800951, 110 approved wards, early 2022 snapshot)",
+    "field": "wardcode",
+    "file": "lucknow-wards.geojson",
+    "area_km2": 277.559220738329,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

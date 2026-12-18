@@ -1,0 +1,19 @@
+{
+  "city": "Hyderabad",
+  "features": 145,
+  "area_km2": 579.9418747136392,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "458df40590c8c8a973e0c27c86db0802b3b80b7031ed83da343709fbb4af5f07",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802918%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "0f3072e0a899b0be747de6501c07cbdb5fb30bd6e0a54518e1213cc7a986097f",
+    "wards": 145,
+    "authority": "SBM GIS Production (ULB 802918, 145 approved GHMC wards)",
+    "field": "wardcode",
+    "file": "hyderabad-wards.geojson",
+    "area_km2": 579.9418747136392,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

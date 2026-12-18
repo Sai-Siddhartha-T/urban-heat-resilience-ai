@@ -1,0 +1,19 @@
+{
+  "city": "Guwahati",
+  "features": 60,
+  "area_km2": 173.8282782516943,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "48a2cf7f15a8c4c90654a6d764b90a0fa6e226925152c2717030905c80021f4f",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801627%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "5d1c55fba6415984284124e268b69b5c1f53ae5c34f7ed4de6e15cb5fc6072f9",
+    "wards": 60,
+    "authority": "SBM GIS Production (ULB 801627, 60 approved GMC wards)",
+    "field": "wardcode",
+    "file": "guwahati-wards.geojson",
+    "area_km2": 173.8282782516943,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

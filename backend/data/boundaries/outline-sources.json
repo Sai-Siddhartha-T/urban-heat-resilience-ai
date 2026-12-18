@@ -1,0 +1,34 @@
+{
+  "Delhi": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27800441%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
+    "code": "800441",
+    "name": "MUNICIPAL CORPORATION OF DELHI",
+    "updated": null,
+    "sha256": "b97498fe6c515061864368c472e439581d62c3e25a2eea7f2ca62335c2c32092",
+    "scale": 60
+  },
+  "Itanagar": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27801428%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
+    "code": "801428",
+    "name": "Itanagar",
+    "updated": 1776773362000,
+    "sha256": "b823249df13e09e45eac2bc3c44836d2fcc707477d54b84180f907fd6c5b779d",
+    "scale": 30
+  },
+  "Kohima": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27801466%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
+    "code": "801466",
+    "name": "KOHIMA",
+    "updated": 1776846404000,
+    "sha256": "59731bbaf45ae1c3b01fc2d6aee1fc52e6ff40d2938e8306215664a38a7ed729",
+    "scale": 30
+  },
+  "Shillong": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/2/query?where=ulbcode%3D%27801544%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,ulbnm,status,updateddate&outSR=4326&f=geojson",
+    "code": "801544",
+    "name": "SHILLONG",
+    "updated": 1797502556000,
+    "sha256": "80c9e9c4f0821d3647716872117fff197e35743e65d14ea9350a44232a403d3f",
+    "scale": 30
+  }
+}

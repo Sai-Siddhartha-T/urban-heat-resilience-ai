@@ -1,0 +1,19 @@
+{
+  "city": "Gangtok",
+  "features": 19,
+  "area_km2": 19.3163309173797,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "a8391fe260c4a3c61b2159f60fcea0d6b1be14672b4697990a43704201720592",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801421%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "8bf0ffe4ffe03acd527f82aeb1c0d4b4bd980ae0e27891e63008624cfd5b6360",
+    "wards": 19,
+    "authority": "SBM GIS Production (ULB 801421, 19 approved GMC wards)",
+    "field": "wardcode",
+    "file": "gangtok-wards.geojson",
+    "area_km2": 19.3163309173797,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

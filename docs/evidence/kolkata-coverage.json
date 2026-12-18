@@ -1,0 +1,19 @@
+{
+  "city": "Kolkata",
+  "features": 34,
+  "area_km2": 8.419836047412371,
+  "repaired_geometries": 0,
+  "centre_inside_union": false,
+  "landsat_key": "2fc974c2a0b04f9d75960892069fbfce9f52a2189d6645bd62612126a18e2bae",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801712%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "120a207971e718689b0151e47ff862329d39e1d96face037868f4d93ad08a3cf",
+    "wards": 34,
+    "authority": "SBM GIS Production (ULB 801712, 34 approved KMC wards available in SBM)",
+    "field": "wardcode",
+    "file": "kolkata-wards.geojson",
+    "area_km2": 8.419836047412371,
+    "repaired_geometries": 0,
+    "centre_inside_union": false
+  }
+}

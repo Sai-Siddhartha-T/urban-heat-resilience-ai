@@ -3,6 +3,7 @@ import json
 import hashlib
 import os
 from uuid import uuid4
+from functools import lru_cache
 
 import numpy as np
 import rasterio
@@ -34,6 +35,26 @@ BLOCKERS = {
 }
 
 
+def verified_outline(city, payload):
+    """Accept only the registered footprint, including cities whose centre lies outside it."""
+    from shapely import normalize
+    from app.services.boundaries import ROOT
+
+    source = payload.get("outline_source")
+    if not source or payload.get("city") != city:
+        return False
+    records = json.loads((ROOT / "outline-sources.json").read_text(encoding="utf8"))
+    return source == records.get(city) and hashlib.sha256(
+        normalize(shape(payload["aoi"])).wkb
+    ).hexdigest() == source["sha256"]
+
+
+@lru_cache(maxsize=128)
+def _sidecar(path, modified_ns, size):
+    """Cache parsed sidecars only until an atomic file replacement or update."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def catalog(city):
     """Anchor cached temporal products to a validated city's exact observed AOI."""
     import re
@@ -41,6 +62,7 @@ def catalog(city):
     from shapely.geometry import Point
     region = find_india_region(city)
     products = {}
+    outlines = {}
     indexed = _load_india_products_index().get(city.lower())
     anchors = [a for a in live_assets(city) if a['analysis_ready'] and a['payload'].get('cache') and a['payload'].get('aoi')]
     for asset in anchors:
@@ -51,12 +73,20 @@ def catalog(city):
         if not re.fullmatch(r'[0-9a-f]{64}', file.stem):
             continue
         try:
-            payload = json.loads(file.read_text(encoding='utf-8'))
+            stat = file.stat()
+            payload = _sidecar(file, stat.st_mtime_ns, stat.st_size)
+            if payload.get("city") and payload["city"] != city:
+                continue
             key = payload.get('cache', {}).get('key')
             if key != file.stem or key in products:
                 continue
             if region and payload.get("processing_level") == "L2SP" and (
                     payload.get("city") == city or (not payload.get("city") and key == indexed)) and payload.get("aoi"):
+                if payload.get("outline_source"):
+                    if verified_outline(city, payload) and verify_landsat_raster_observations(payload):
+                        scale = payload["outline_source"]["scale"]
+                        outlines[key] = (payload, key, {"source": payload.get("source"), "resolution": f"{scale} m"})
+                    continue
                 point = Point(region["lon"], region["lat"])
                 if (payload.get("municipal_source") or {}).get("interior_point"):
                     from app.services.boundaries import ROOT
@@ -72,20 +102,25 @@ def catalog(city):
                 products[key] = (payload, anchor['id'], payload.get('provenance', {}))
         except (ValueError, TypeError, AttributeError, OSError):
             continue
+    products.update(outlines)
     if indexed in products and not anchors:
         return {indexed:products[indexed], **products}
     return products
 
 
-def _select(city, product):
-    products = catalog(city)
+def _select(city, product, products=None):
+    if products is None:
+        products = catalog(city)
     if not products:
         raise HTTPException(409, 'No validated cached Landsat observations exist for this city.')
     key = product or next(iter(products))
     if key not in products:
         raise HTTPException(404, 'Composite not found in this city and AOI.')
     chosen = products[key]
-    products = {k:v for k,v in products.items() if shape(v[0]['aoi']).equals(shape(chosen[0]['aoi']))}
+    chosen_geometry = shape(chosen[0]['aoi'])
+    products = {k:v for k,v in products.items() if k == key or
+                (bool(v[0].get("outline_source")) == bool(chosen[0].get("outline_source"))
+                 and shape(v[0]['aoi']).equals(chosen_geometry))}
     return products, key, chosen
 
 
@@ -155,7 +190,13 @@ def persistence(products):
 
 
 def analyze(city, product=None, *, map_only=False):
-    products, key, (payload, asset_id, provenance) = _select(city, product)
+    available = catalog(city)
+    products, key, (payload, asset_id, provenance) = _select(city, product, available)
+    outline = payload.get("outline_source")
+    footprints = {}
+    if map_only:
+        for identifier, (item, _, _) in available.items():
+            footprints.setdefault("outline" if item.get("outline_source") else "study", identifier)
     path = _cache_dir() / f'{key}.tif'
     with rasterio.open(path) as src:
         from app.services.lst_overlay import layout
@@ -210,7 +251,7 @@ def analyze(city, product=None, *, map_only=False):
         latest = latest.get('acquisition_date')
     repeat = persistence(products)
     from app.services.study import context
-    study = context(city,key,payload,threshold) if not map_only and city in {"Delhi","Ahmedabad","Hyderabad"} else None
+    study = context(city,key,payload,threshold) if not map_only and not outline and city in {"Delhi","Ahmedabad","Hyderabad"} else None
     blockers = BLOCKERS.copy()
     if study:
         blockers.pop('risk')
@@ -218,8 +259,9 @@ def analyze(city, product=None, *, map_only=False):
             blockers.pop('prediction')
             blockers.pop('explain')
     return {'city': city, 'kind': 'observed', 'product_id': key, 'asset_id': asset_id,
+            'outline_source': outline, 'footprints': footprints,
             'municipal_source': payload.get("municipal_source"),
-            'scope': 'Municipal ward union' if payload.get("municipal_source") else 'Recorded core experiment AOI', 'aoi': payload['aoi'],
+            'scope': 'Published local body outline' if outline else 'Municipal ward union' if payload.get("municipal_source") else 'Recorded core experiment AOI', 'aoi': payload['aoi'],
             'period': payload.get('requested_period'), 'latest_valid_acquisition': latest,
             'scene_count': payload.get('scene_count'), 'provenance': provenance,
             'methodology': {'hotspot': 'LST >= selected AOI valid-pixel median + 2°C; four-neighbour connected native-grid pixels.',
@@ -232,7 +274,10 @@ def analyze(city, product=None, *, map_only=False):
             'hotspot_threshold_c': threshold, 'hotspot_area_km2': sum(f['properties']['area_km2'] for f in features),
             'drivers': drivers, 'history': sorted(history, key=lambda h: h['period'] or []), 'persistence': repeat,
             'layers': [l for l in _map_layers(path) if l['id'] != 'suhii'] + ([repeat.pop('layer')] if 'layer' in repeat else []),
-            'study': study, 'blockers': blockers, 'limitations': LIMITATIONS}
+            'study': study, 'blockers': blockers, 'limitations': LIMITATIONS if not outline else [
+                "Published local body outline. Current ward boundaries unverified.",
+                LIMITATIONS[1], f"{outline['scale']} m delivered grid; thermal sampling approximately 100 m.",
+                *LIMITATIONS[3:]]}
 
 
 def inspect(city, product, latitude, longitude):

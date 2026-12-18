@@ -1,0 +1,19 @@
+{
+  "city": "Raipur",
+  "features": 70,
+  "area_km2": 172.52754713159743,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "d186b5054f18c19844fdc9fe1c31b6974444ceeca641d6828864fbe0d603582d",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802034%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "e4693321c64652fb3f94189f38bda742e2895751e7ea5f5e27f664c710bf5c94",
+    "wards": 70,
+    "authority": "SBM GIS Production (ULB 802034, 70 approved RMC wards)",
+    "field": "wardcode",
+    "file": "raipur-wards.geojson",
+    "area_km2": 172.52754713159743,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

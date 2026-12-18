@@ -1,0 +1,19 @@
+{
+  "city": "Ludhiana",
+  "features": 95,
+  "area_km2": 139.6644768015463,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "e264c08bf10e792c7f80d421cc01e59e98863ccc5c0eba26a960565abc95c553",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800196%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "a1bc99fdfd6d581b6cd16713ed162a36da924537aa8452b6084d1d7a408fc35a",
+    "wards": 95,
+    "authority": "SBM GIS Production (ULB 800196, all 95 LMC ward codes; OPEN status in prod, 94 approved in alt)",
+    "field": "wardcode",
+    "file": "ludhiana-wards.geojson",
+    "area_km2": 139.6644768015463,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

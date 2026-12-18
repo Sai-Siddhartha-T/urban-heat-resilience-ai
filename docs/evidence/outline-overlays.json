@@ -1,0 +1,420 @@
+[
+  {
+    "city": "Ahmedabad",
+    "product": "c078cf5e59d5a8c7d2e14e2b2dd7c07d851475cd4b52e855bea2964b6763d3a1",
+    "source": "EPSG:32643",
+    "bounds": [
+      72.43262397440893,
+      22.90990129458874,
+      72.70550942159004,
+      23.168580870094477
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 99.16,
+    "valid_png_pixels": 516483,
+    "transparent_png_pixels": 374457,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "8a3199d2c3fc6dba87ab6b366cab84fa9c226da53af8c8de6c09b27de9510c87"
+  },
+  {
+    "city": "Aizawl",
+    "product": "98505095fcfad7168c75bc9bfac22f3bd14484b6aeb33d0198f68bfee305cf4e",
+    "source": "EPSG:32646",
+    "bounds": [
+      92.65460156676993,
+      23.655969644292842,
+      92.78341486303079,
+      23.81905008159315
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 90.74,
+    "valid_png_pixels": 120760,
+    "transparent_png_pixels": 142148,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "dbfd75009cf082ba734c79b9def567189c3b6123732027da6993c860f2cb7997"
+  },
+  {
+    "city": "Bengaluru",
+    "product": "2a8cf1581f3ba1c9597a0da8dc77e25a8610e907f040092fabd5dbe8e94786e7",
+    "source": "EPSG:32643",
+    "bounds": [
+      77.4569027001741,
+      12.830691377693846,
+      77.78267545866277,
+      13.147047748879093
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 89.39,
+    "valid_png_pixels": 706030,
+    "transparent_png_pixels": 669895,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "2bf8565ea9b9ccf5012959cd2d3bbd23928a55116180bb02e929d7bf7474193a"
+  },
+  {
+    "city": "Delhi",
+    "product": "a614299c932c10f25cfc17d11f6ce73aebc1bb7d6b7b7e90df1eccef55534df0",
+    "source": "EPSG:32643",
+    "bounds": [
+      76.82988590492242,
+      28.396146561938966,
+      77.35847778217241,
+      28.891368178818823
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 99.16,
+    "valid_png_pixels": 383021,
+    "transparent_png_pixels": 404682,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 60,
+    "outline": "b97498fe6c515061864368c472e439581d62c3e25a2eea7f2ca62335c2c32092"
+  },
+  {
+    "city": "Gangtok",
+    "product": "e555b35298f0ac8fd69c9f754c52cb181d2db6a0920e175ef4c67143fc78eb02",
+    "source": "EPSG:32645",
+    "bounds": [
+      88.58212606524677,
+      27.287775847909632,
+      88.63661283431658,
+      27.371064961711085
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 97.47,
+    "valid_png_pixels": 20751,
+    "transparent_png_pixels": 34381,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "c6df53e8cce320338c268611b3f40ad03e468c7c67cfe64d5c1570c5e2416742"
+  },
+  {
+    "city": "Guwahati",
+    "product": "45c45404a6db992330b43667dc8734fb2ac80219d8eb11bbc06e914bf578efa9",
+    "source": "EPSG:32646",
+    "bounds": [
+      91.63320730432973,
+      26.082056363196934,
+      91.85350795956099,
+      26.21128637340621
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 99.97,
+    "valid_png_pixels": 193920,
+    "transparent_png_pixels": 157187,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "60d413703694889d154d19dab507c9e9934dfbb4f5157f814475109315a54846"
+  },
+  {
+    "city": "Hyderabad",
+    "product": "e14f26e0b55db41b93094e391816617eadf8dfb959db53a590e31f1802e51aa9",
+    "source": "EPSG:32644",
+    "bounds": [
+      78.23480835941173,
+      17.285705246484827,
+      78.62538255678025,
+      17.566068522602983
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 57.62,
+    "valid_png_pixels": 390614,
+    "transparent_png_pixels": 1044245,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "c9c0993aac7d0e7ae1c8b7b27458d6cae9fc4c0d54884d4278f506f09282cf7c"
+  },
+  {
+    "city": "Imphal",
+    "product": "1001d1d0aee11be867d479d99436388030754cc09097ebd788abcc30b8a35389",
+    "source": "EPSG:32646",
+    "bounds": [
+      93.88408710189871,
+      24.770558340478484,
+      93.96299397598574,
+      24.85299244067111
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 96.62,
+    "valid_png_pixels": 36679,
+    "transparent_png_pixels": 44146,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "0d6f24312b4484f7345f9a099d31f7d29b3731709b6d1bfc36fdb106e61539f1"
+  },
+  {
+    "city": "Itanagar",
+    "product": "8ada98d14b0f58490ca3ad0a66ff1c8bf639ed822331e141dad559f4319400b3",
+    "source": "EPSG:32646",
+    "bounds": [
+      93.58127243010539,
+      27.061410675592356,
+      93.71912406869882,
+      27.126953201556436
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 99.97,
+    "valid_png_pixels": 41300,
+    "transparent_png_pixels": 69265,
+    "matched": 100,
+    "sampled": 100,
+    "grid_m": 30,
+    "outline": "b823249df13e09e45eac2bc3c44836d2fcc707477d54b84180f907fd6c5b779d"
+  },
+  {
+    "city": "Jaipur",
+    "product": "f6cc0db8d77789681ddd8279037405073f75eee4f2b795ec30d90cf33a77ea82",
+    "source": "EPSG:32643",
+    "bounds": [
+      75.65699988892608,
+      26.76374966675435,
+      75.9179092375153,
+      27.036693102729068
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 84.14,
+    "valid_png_pixels": 319459,
+    "transparent_png_pixels": 550151,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "05aa4830d9e2e7d0ad09bafc9c1378de1d57563c255f2fa1209562dc3e0f06b4"
+  },
+  {
+    "city": "Kohima",
+    "product": "7320f92d33595fcb52ab10de13bc1da36cc96101cdc5af3d437dfe08dfef6c32",
+    "source": "EPSG:32646",
+    "bounds": [
+      94.08275587694686,
+      25.630599648952728,
+      94.13138305290256,
+      25.71067975554549
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 87.95,
+    "valid_png_pixels": 12636,
+    "transparent_png_pixels": 35316,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "59731bbaf45ae1c3b01fc2d6aee1fc52e6ff40d2938e8306215664a38a7ed729"
+  },
+  {
+    "city": "Kolkata",
+    "product": "59b4c2dd5bfd9d0854bc90e934e1ef9c1d88156bc9d44ec96f5e409c6dbb5212",
+    "source": "EPSG:32645",
+    "bounds": [
+      88.240178902018,
+      22.42804623454324,
+      88.46133006622672,
+      22.63447850703529
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 99.37,
+    "valid_png_pixels": 220571,
+    "transparent_png_pixels": 357013,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "e3f2d1914cd8d1627c62681e22ab6ab13b594c9a275024c640c476f5f7acfd51"
+  },
+  {
+    "city": "Leh",
+    "product": "0dda0819ed7844f791303dadad8187d994d47172f688e2b6db00559b4197ccd2",
+    "source": "EPSG:32643",
+    "bounds": [
+      77.54891597174436,
+      34.127252442792816,
+      77.62169255073034,
+      34.21527623156996
+    ],
+    "period": [
+      "2022-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 13.61,
+    "valid_png_pixels": 2639,
+    "transparent_png_pixels": 70059,
+    "matched": 102,
+    "sampled": 102,
+    "grid_m": 30,
+    "outline": "194e28af16ca0cad3013986b7fef90572c40f4908ea70b4fdefe3e8311844a25"
+  },
+  {
+    "city": "Lucknow",
+    "product": "2ce64a44e331f9519e18270dd291e6297a72557732506fa205eea414db5adb9a",
+    "source": "EPSG:32644",
+    "bounds": [
+      80.81997937701605,
+      26.720245796219697,
+      81.04859113362058,
+      26.941808245030533
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 96.61,
+    "valid_png_pixels": 297183,
+    "transparent_png_pixels": 321917,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "fadd01c29e8d56e5a6485af6a7dd4f6482b0b6af979e83f7fe19a3ae75bf7c8c"
+  },
+  {
+    "city": "Ludhiana",
+    "product": "fd72f0702cdddc26e6f7a71053b0339b103b716ed5d08d3ed40e7082f0a7bcb1",
+    "source": "EPSG:32643",
+    "bounds": [
+      75.76396892238932,
+      30.832994202204993,
+      75.95735105026645,
+      30.95711411998492
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 97.29,
+    "valid_png_pixels": 150843,
+    "transparent_png_pixels": 132057,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "58d05b9e6a0034df033a29dd3335b076902fa136f78b7d9922f777a386065d0d"
+  },
+  {
+    "city": "Mumbai",
+    "product": "159d96e11bfa84311985acdc16f49d7ebd653a36ab59b2d8f4b486148df80405",
+    "source": "EPSG:32643",
+    "bounds": [
+      72.77110704042805,
+      18.89153444512447,
+      72.98356108001369,
+      19.269825693093008
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 80.0,
+    "valid_png_pixels": 412124,
+    "transparent_png_pixels": 625192,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "9fb8053a0cfa2c9e243cdf7ee880c0e0219e9fa42429bc1daa08ba78653f9896"
+  },
+  {
+    "city": "Raipur",
+    "product": "c02554d0ddc81be6707c94f4ddaec9424a07aa82b58ef66e69414044ac2ebb1d",
+    "source": "EPSG:32644",
+    "bounds": [
+      81.54138851834018,
+      21.17585182076683,
+      81.73577345417229,
+      21.307078144695414
+    ],
+    "period": [
+      "2025-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 97.81,
+    "valid_png_pixels": 188748,
+    "transparent_png_pixels": 137358,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "31866552c5af84e1b633b7cf3fe1c24e9b524035dc1df641486a984a3c685056"
+  },
+  {
+    "city": "Shillong",
+    "product": "66e0e90bb45070bb7f637abe3975d0773caac091dcea003adbc6535f0ed33d8a",
+    "source": "EPSG:32646",
+    "bounds": [
+      91.86132247110409,
+      25.54249970406267,
+      91.90656663753164,
+      25.5941246824167
+    ],
+    "period": [
+      "2022-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 33.64,
+    "valid_png_pixels": 4014,
+    "transparent_png_pixels": 24827,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "80c9e9c4f0821d3647716872117fff197e35743e65d14ea9350a44232a403d3f"
+  },
+  {
+    "city": "Sri Vijaya Puram",
+    "product": "d1c7fa4487d8d9c1b4478ad5566b929578a2956d5a64302316209d5f92ba3cf4",
+    "source": "EPSG:32646",
+    "bounds": [
+      92.69343799274735,
+      11.588117097751041,
+      92.75758529258954,
+      11.688859219030071
+    ],
+    "period": [
+      "2022-01-01",
+      "2026-11-10"
+    ],
+    "coverage_pct": 72.41,
+    "valid_png_pixels": 33111,
+    "transparent_png_pixels": 53193,
+    "matched": 101,
+    "sampled": 101,
+    "grid_m": 30,
+    "outline": "a2feeafd629eab62a360622dd4f2b074c6de1ba3c06191d4e8ed5527b0e1b407"
+  }
+]

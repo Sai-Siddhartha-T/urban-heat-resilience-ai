@@ -1,0 +1,19 @@
+{
+  "city": "Ahmedabad",
+  "features": 48,
+  "area_km2": 468.5833890441666,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "57ede117264b2eaf903ee7dcb936fdb6a5bf34947a6778449e20821140962521",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802484%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "a6e8097287c552a3699ebf53fa29f32507d3370391357e2f5bd1c3f173e1439e",
+    "wards": 48,
+    "authority": "SBM GIS Production (ULB 802484, 48 approved wards)",
+    "field": "wardcode",
+    "file": "ahmedabad-wards.geojson",
+    "area_km2": 468.5833890441666,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}

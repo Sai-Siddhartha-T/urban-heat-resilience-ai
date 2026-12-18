@@ -1,0 +1,19 @@
+{
+  "city": "Imphal",
+  "features": 28,
+  "area_km2": 34.36055005968954,
+  "repaired_geometries": 0,
+  "centre_inside_union": true,
+  "landsat_key": "272f50c054be4bff393cfcd9e2f4268224820b0174e1a5e79dbf245df5fba846",
+  "source": {
+    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801487%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
+    "sha256": "bf8e780dc4c99cd3ad6ae10b28c61c11c9953fd0619670db5e2d06186ec4ddf2",
+    "wards": 28,
+    "authority": "SBM GIS Production (ULB 801487, 28 IMC ward features; status unset in SBM)",
+    "field": "wardcode",
+    "file": "imphal-wards.geojson",
+    "area_km2": 34.36055005968954,
+    "repaired_geometries": 0,
+    "centre_inside_union": true
+  }
+}
