@@ -30,3 +30,6 @@ work/
 *.joblib
 *.db
 *.sqlite
+
+!backend/data/risk/
+!backend/data/risk/*.json

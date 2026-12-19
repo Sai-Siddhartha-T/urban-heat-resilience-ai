@@ -110,7 +110,7 @@
   },
   "Kochi": {
     "url": "https://wardmap.ksmart.live/",
-    "authority": "Kerala Delimitation Commission \u00b7 K-SMART map tiles",
+    "authority": "Kerala Delimitation Commission · K-SMART map tiles",
     "field": "ward",
     "file": "kochi-wards.geojson",
     "wards": 76,
@@ -119,7 +119,7 @@
   },
   "Chandigarh": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800286%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "chandigarh-wards.geojson",
     "wards": 35,
@@ -128,7 +128,7 @@
   },
   "Shimla": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800137%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "shimla-wards.geojson",
     "wards": 34,
@@ -137,7 +137,7 @@
   },
   "Dehradun": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800309%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "dehradun-wards.geojson",
     "wards": 100,
@@ -146,7 +146,7 @@
   },
   "Panaji": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27803243%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "panaji-wards.geojson",
     "wards": 30,
@@ -155,7 +155,7 @@
   },
   "Bhopal": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27802312%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "bhopal-wards.geojson",
     "wards": 85,
@@ -164,7 +164,7 @@
   },
   "Bhubaneswar": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27801859%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "bhubaneswar-wards.geojson",
     "wards": 67,
@@ -173,7 +173,7 @@
   },
   "Ranchi": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27801794%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "ranchi-wards.geojson",
     "wards": 53,
@@ -182,7 +182,7 @@
   },
   "Daman": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802638%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "daman-wards.geojson",
     "wards": 15,
@@ -191,7 +191,7 @@
   },
   "Agartala": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801523%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "agartala-wards.geojson",
     "wards": 51,
@@ -200,7 +200,7 @@
   },
   "Puducherry": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27804036%27%20AND%20status%3D%27APPROVED%27&outFields=ulbcode,wardname,wardcode,status,updateddate&outSR=4326&f=geojson",
-    "authority": "Swachh Bharat Mission Urban \u00b7 approved GIS snapshot",
+    "authority": "Swachh Bharat Mission Urban · approved GIS snapshot",
     "field": "wardcode",
     "file": "puducherry-wards.geojson",
     "wards": 33,
@@ -244,21 +244,6 @@
     "repaired_geometries": 0,
     "centre_inside_union": true
   },
-  "Jaipur": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27900600%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "urls": [
-      "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27900600%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-      "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27800522%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson"
-    ],
-    "sha256": "0d6971d1e5e608b5ab1d4f888822805a951e3cf8752bc7bcdd971ebea147aa56",
-    "wards": 250,
-    "authority": "SBM GIS Alternate (Jaipur Greater 900600: 150 + Jaipur Heritage 800522: 100 approved wards)",
-    "field": "wardcode",
-    "file": "jaipur-wards.geojson",
-    "area_km2": 446.39224354559394,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
   "Ahmedabad": {
     "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802484%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
     "sha256": "a6e8097287c552a3699ebf53fa29f32507d3370391357e2f5bd1c3f173e1439e",
@@ -267,105 +252,6 @@
     "field": "wardcode",
     "file": "ahmedabad-wards.geojson",
     "area_km2": 468.5833890441666,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Bengaluru": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27803162%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "e29c52925a97ef874ef512aae35f91b40dcffafc20342f7e64102b8fea282201",
-    "wards": 198,
-    "authority": "SBM GIS Production (ULB 803162, 198 approved legacy BBMP wards)",
-    "field": "wardcode",
-    "file": "bengaluru-wards.geojson",
-    "area_km2": 704.2097084019931,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Hyderabad": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802918%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "0f3072e0a899b0be747de6501c07cbdb5fb30bd6e0a54518e1213cc7a986097f",
-    "wards": 145,
-    "authority": "SBM GIS Production (ULB 802918, 145 approved GHMC wards)",
-    "field": "wardcode",
-    "file": "hyderabad-wards.geojson",
-    "area_km2": 579.9418747136392,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Guwahati": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801627%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "5d1c55fba6415984284124e268b69b5c1f53ae5c34f7ed4de6e15cb5fc6072f9",
-    "wards": 60,
-    "authority": "SBM GIS Production (ULB 801627, 60 approved GMC wards)",
-    "field": "wardcode",
-    "file": "guwahati-wards.geojson",
-    "area_km2": 173.8282782516943,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Raipur": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27802034%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "e4693321c64652fb3f94189f38bda742e2895751e7ea5f5e27f664c710bf5c94",
-    "wards": 70,
-    "authority": "SBM GIS Production (ULB 802034, 70 approved RMC wards)",
-    "field": "wardcode",
-    "file": "raipur-wards.geojson",
-    "area_km2": 172.52754713159743,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Vijayawada": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27802969%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "940edf760389f6e24061a0e78280088ab16a6214d01bb62dde31abdcbb2aebe5",
-    "wards": 64,
-    "authority": "SBM GIS Alternate (ULB 802969, all 64 VMC ward codes; OPEN status in alt, 61 approved in prod)",
-    "field": "wardcode",
-    "file": "vijayawada-wards.geojson",
-    "area_km2": 58.39693818713635,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Ludhiana": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800196%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "a1bc99fdfd6d581b6cd16713ed162a36da924537aa8452b6084d1d7a408fc35a",
-    "wards": 95,
-    "authority": "SBM GIS Production (ULB 800196, all 95 LMC ward codes; OPEN status in prod, 94 approved in alt)",
-    "field": "wardcode",
-    "file": "ludhiana-wards.geojson",
-    "area_km2": 139.6644768015463,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Aizawl": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801506%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "a4ae3ac5ab3e17fa2ce1b91f34f8028dc10e2fb0eb0b5edaeb7c1910f43e4990",
-    "wards": 25,
-    "authority": "SBM GIS Production (ULB 801506, 25 approved features / 18 unique ward codes)",
-    "field": "wardcode",
-    "file": "aizawl-wards.geojson",
-    "area_km2": 110.82523672690112,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Imphal": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27801487%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "bf8e780dc4c99cd3ad6ae10b28c61c11c9953fd0619670db5e2d06186ec4ddf2",
-    "wards": 28,
-    "authority": "SBM GIS Production (ULB 801487, 28 IMC ward features; status unset in SBM)",
-    "field": "wardcode",
-    "file": "imphal-wards.geojson",
-    "area_km2": 34.36055005968954,
-    "repaired_geometries": 0,
-    "centre_inside_union": true
-  },
-  "Sri Vijaya Puram": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/Map/MapServer/4/query?where=ulbcode%3D%27804041%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "660da31efb2cd516017f26d1fd9692197b43110060110bb222c8ce29636cb547",
-    "wards": 25,
-    "authority": "SBM GIS Alternate (ULB 804041, 24 unique ward codes / 25 features; OPEN status in alt)",
-    "field": "wardcode",
-    "file": "sri-vijaya-puram-wards.geojson",
-    "area_km2": 41.236330547937214,
     "repaired_geometries": 0,
     "centre_inside_union": true
   },
@@ -379,28 +265,5 @@
     "area_km2": 8.419836047412371,
     "repaired_geometries": 0,
     "centre_inside_union": false
-  },
-  "Leh": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800047%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "f58980dc8a73d0c5a58f0e3d73749da02b151a5c140f283eb6da00e21701a41b",
-    "wards": 2,
-    "authority": "SBM GIS Production (ULB 800047, 2 approved MC Leh wards available in SBM)",
-    "field": "wardcode",
-    "file": "leh-wards.geojson",
-    "area_km2": 1.4847057459006026,
-    "repaired_geometries": 0,
-    "centre_inside_union": false
-  },
-  "Delhi": {
-    "url": "https://prodgis.sbmurban.org/server/rest/services/SBMGISProduction/GISProductionData/MapServer/3/query?where=ulbcode%3D%27800441%27+AND+status%3D%27APPROVED%27&outFields=ulbcode%2Cwardname%2Cwardcode%2Cstatus%2Cupdateddate&outSR=4326&f=geojson",
-    "sha256": "feed8e45ea4cecfa7c083bf17f74fbc56a0668c3b4ada0f225998261e4f43bde",
-    "wards": 235,
-    "authority": "SBM GIS Production (ULB 800441, 235 approved MCD wards; 60m Landsat grid)",
-    "field": "wardcode",
-    "file": "delhi-wards.geojson",
-    "area_km2": 1300.3296470368527,
-    "repaired_geometries": 0,
-    "centre_inside_union": false,
-    "scale": 60
   }
 }

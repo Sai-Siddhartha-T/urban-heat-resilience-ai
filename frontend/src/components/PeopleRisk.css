@@ -1,0 +1,112 @@
+.people {
+  min-width: 0;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.people p {
+  margin: 10px 0 16px;
+}
+.people a,
+.people b {
+  color: #86d9ec;
+}
+.people h2,
+.people h3,
+.people h4 {
+  margin: 6px 0;
+}
+.pr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pr-stats,
+.pr-body {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pr-body {
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
+}
+.pr-stats > div,
+.pr-body aside {
+  padding: 16px;
+  border: 1px solid #83bad639;
+  background: #11314880;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.pr-stats > div {
+  font-size: 12px;
+  color: #bad4e3;
+}
+.pr-stats strong {
+  display: block;
+  color: #f3fcff;
+  font-size: clamp(17px, 1.65vw, 25px);
+  margin: 4px 0;
+}
+.people button {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid #89bcc950;
+  background: #112e47;
+  color: #ddf5ff;
+  cursor: pointer;
+  margin: 2px;
+}
+.people button:hover,
+.people button[aria-pressed="true"],
+.pr-picked button {
+  background: #99e4ec;
+  color: #102536;
+}
+.people table {
+  width: 100%;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.people th,
+.people td {
+  padding: 7px;
+  border-bottom: 1px solid #90b7c82e;
+}
+.pr-picked {
+  background: #379dad24;
+}
+.people i {
+  display: inline-block;
+  border-radius: 50%;
+  height: 9px;
+  width: 9px;
+  margin-right: 6px;
+}
+.people summary {
+  cursor: pointer;
+  padding: 4px;
+}
+.people aside details {
+  max-height: 210px;
+  overflow: auto;
+}
+.people .pr-tip {
+  font-size: 11px;
+  color: #15233b;
+  font-weight: 700;
+  padding: 2px 4px;
+}
+@media (max-width: 900px) {
+  .pr-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pr-stats > div {
+    padding: 9px;
+  }
+}

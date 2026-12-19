@@ -1,3 +1,4 @@
+import {PeopleRisk,type Screening} from "../components/PeopleRisk";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -40,6 +41,7 @@ interface AirQualityStation {
 }
 
 interface IndiaCityWorkspace {
+  people_risk?: Screening;
   city: string;
   state: string;
   zone: string;
@@ -134,6 +136,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
     queryKey: ["india-city-workspace", city],
     queryFn: () => request<IndiaCityWorkspace>(`/india/city?city=${encodeURIComponent(city)}`),
     staleTime: 180_000,
+    refetchInterval: page === "risk" ? 300_000 : false,
   });
 
   const thermalSummaryQuery = useQuery({
@@ -265,7 +268,9 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
       {ws && (
         <>
-          <NightGlobeShowcase city={ws.city} />
+          {page !== "risk" && <NightGlobeShowcase city={ws.city} />}
+          {(page === "overview" || page === "map") && (
+            <>
           <div className="observation-metrics">
             <article className="card" style={{ borderTop: "2px solid #7FA3B8" }}>
               <p className="muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 11 }}>
@@ -395,6 +400,8 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
               </div>
             </div>
           </article>
+            </>
+          )}
 
 
 
@@ -546,6 +553,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
+          {page === "risk" && (ws.people_risk ? <PeopleRisk data={ws.people_risk}/> : <p>Risk assessment incomplete. Forecast grid unavailable.</p>)}
           {page === "environmental" && (
             <article className="card" data-testid="environmental-drivers-hero" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
@@ -597,7 +605,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="vegetation-analysis-panel" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -627,7 +635,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="builtup-analysis-panel" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -657,7 +665,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="water-availability-panel" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -687,7 +695,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="land-use-analysis-panel" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -717,7 +725,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="env-factor-comparison" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -759,7 +767,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="driver-relationships-panel" style={{ marginBottom: 14 }}>
               <h3 style={{ margin: 0, color: "#86EFAC" }}>{ws.city} · Driver Relationships (Statistical Analysis &amp; ML Explanations)</h3>
               <p className="muted" style={{ margin: "3px 0 0", fontSize: 12 }}>
@@ -785,7 +793,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <article className="card" data-testid="env-recommendations-panel" style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div>
@@ -816,7 +824,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "environmental" && (
+{page === "environmental" && (
             <div className="observation-columns">
               <article className="card">
                 <h2>{ws.city} · Environmental Driver Analysis</h2>
@@ -847,7 +855,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </div>
           )}
 
-          {(page === "overview" || page === "risk") && (
+          {page === "overview" && (
             <article className="card">
               <h2>{ws.city} · Heat Risk &amp; Vulnerability Intelligence</h2>
               <p>{ws.heat_risk.methodology}</p>

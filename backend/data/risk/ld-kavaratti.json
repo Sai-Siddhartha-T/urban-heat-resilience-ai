@@ -1,0 +1,61 @@
+{
+  "city": "Kavaratti",
+  "asset": "WorldPop/GP/100m/pop_age_sex_cons_unadj/IND_2020",
+  "center": [
+    72.642,
+    10.5669
+  ],
+  "step": 0.045,
+  "fields": [
+    "population",
+    "age65plus",
+    "under15"
+  ],
+  "cells": {
+    "-1,-1": [
+      null,
+      null,
+      null
+    ],
+    "0,-1": [
+      null,
+      null,
+      null
+    ],
+    "1,-1": [
+      null,
+      null,
+      null
+    ],
+    "-1,0": [
+      null,
+      null,
+      null
+    ],
+    "0,0": [
+      11589.503,
+      692.767,
+      2493.113
+    ],
+    "1,0": [
+      null,
+      null,
+      null
+    ],
+    "-1,1": [
+      null,
+      null,
+      null
+    ],
+    "0,1": [
+      null,
+      null,
+      null
+    ],
+    "1,1": [
+      null,
+      null,
+      null
+    ]
+  }
+}

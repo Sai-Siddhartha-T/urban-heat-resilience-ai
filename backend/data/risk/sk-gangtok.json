@@ -1,0 +1,61 @@
+{
+  "city": "Gangtok",
+  "asset": "WorldPop/GP/100m/pop_age_sex_cons_unadj/IND_2020",
+  "center": [
+    88.6138,
+    27.3314
+  ],
+  "step": 0.045,
+  "fields": [
+    "population",
+    "age65plus",
+    "under15"
+  ],
+  "cells": {
+    "-1,-1": [
+      null,
+      null,
+      null
+    ],
+    "0,-1": [
+      null,
+      null,
+      null
+    ],
+    "1,-1": [
+      null,
+      null,
+      null
+    ],
+    "-1,0": [
+      null,
+      null,
+      null
+    ],
+    "0,0": [
+      25895.922,
+      1317.057,
+      5491.178
+    ],
+    "1,0": [
+      null,
+      null,
+      null
+    ],
+    "-1,1": [
+      3694.145,
+      181.287,
+      801.502
+    ],
+    "0,1": [
+      708.077,
+      29.087,
+      169.22
+    ],
+    "1,1": [
+      1481.999,
+      73.113,
+      320.481
+    ]
+  }
+}

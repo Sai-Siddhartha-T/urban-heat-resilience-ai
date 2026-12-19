@@ -244,8 +244,9 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
         {"id": "west", "name": f"{region['city']} West", "lat": lat0, "lon": round(lon0 - 0.045, 4)},
     ]
 
-    lats = ",".join(str(s["lat"]) for s in sectors_meta)
-    lons = ",".join(str(s["lon"]) for s in sectors_meta)
+    from .people_risk import points, screen
+    lats = ",".join(str(y) for y, x in points(region))
+    lons = ",".join(str(x) for y, x in points(region))
     url = (
         "https://api.open-meteo.com/v1/forecast"
         f"?latitude={lats}&longitude={lons}"
@@ -274,7 +275,7 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
         )
         fb_data, fb_err = _fetch_open_meteo_with_retry(fallback_url, timeout=12.0)
         if isinstance(fb_data, dict) and fb_data.get("current"):
-            rows = [fb_data] * len(sectors_meta)
+            rows = [fb_data]
             weather_error = None
         elif fb_err:
             weather_error = fb_err
@@ -352,6 +353,7 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
     ]
 
     result = {
+        "people_risk": screen(region, rows),
         "city": region["city"],
         "state": region["state"],
         "zone": region["zone"],

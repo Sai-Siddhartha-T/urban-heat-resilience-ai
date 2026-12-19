@@ -213,10 +213,10 @@ function HeatwiseApp() {
             <>
               <StateCityWorkspacePage key={city} city={city} page={page} />
               {isCoreLandsatCity && page !== "prediction" && page !== "heat" && (
-                <details style={{ marginTop: 18 }}>
-                  <summary style={{ cursor: "pointer", fontWeight: 700, padding: "10px 14px", background: "#151D26", borderRadius: 8, border: "1px solid rgba(146,155,166,0.24)" }}>
+                <section style={{ marginTop: 18 }}>
+                  <h3 style={{ margin: "0 0 10px", fontWeight: 700, padding: "10px 14px", background: "rgba(16, 48, 96, 0.34)", borderRadius: 10, border: "1px solid rgba(96, 165, 250, 0.28)" }}>
                     {city} · Cached 30m Landsat 8/9 Observed Raster &amp; Ward Reference Study
-                  </summary>
+                  </h3>
                   <div style={{ marginTop: 12 }}>
                     {evidenceWorkspace.isError ? (
                       <NoAnalysisState onOpenData={() => setShowData(true)} message={evidenceWorkspace.error.message} />
@@ -231,7 +231,7 @@ function HeatwiseApp() {
                       />
                     )}
                   </div>
-                </details>
+                </section>
               )}
             </>
           )}
