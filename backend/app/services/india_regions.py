@@ -252,7 +252,7 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
         "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,shortwave_radiation"
         "&hourly=temperature_2m,apparent_temperature"
         "&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max"
-        "&forecast_days=5&timezone=Asia%2FKolkata"
+        "&forecast_days=7&timezone=Asia%2FKolkata"
     )
 
     data, weather_error = _fetch_open_meteo_with_retry(url, timeout=12.0)
@@ -270,7 +270,7 @@ def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dic
             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,shortwave_radiation"
             "&hourly=temperature_2m,apparent_temperature"
             "&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max"
-            "&forecast_days=5&timezone=Asia%2FKolkata"
+            "&forecast_days=7&timezone=Asia%2FKolkata"
         )
         fb_data, fb_err = _fetch_open_meteo_with_retry(fallback_url, timeout=12.0)
         if isinstance(fb_data, dict) and fb_data.get("current"):

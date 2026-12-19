@@ -144,6 +144,16 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
           available: boolean;
           total_hotspot_count: number;
           hotspot_threshold_c: number;
+          period?: string[];
+          history?: { id: string }[];
+          ranked_hotspots?: {
+            rank: number;
+            id: string;
+            severity: string;
+            area_km2: number;
+            mean_c: number;
+            max_c: number;
+          }[];
         };
       }>(`/india/city/observations?city=${encodeURIComponent(city)}`),
     staleTime: 120_000,
@@ -427,7 +437,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
           {(page === "overview" || page === "prediction" || page === "heat" || page === "compare") && (
             <article className="card">
-              <h2>{ws.city} · Heat Detection, 24-Hour Forecast &amp; 5-Day Outlook</h2>
+              <h2>{ws.city} · Heat Detection, 24-Hour Forecast &amp; {ws.heat_prediction.daily_5d.length}-Day Outlook</h2>
               <p className="muted">{ws.heat_prediction.source} (Atmospheric forecast — distinct from 30m satellite LST).</p>
               <div style={{ height: 240, marginTop: 10 }}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -463,10 +473,350 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   </tbody>
                 </table>
               </div>
+              <div
+                data-testid="seasonal-monthly-trends"
+                style={{
+                  marginTop: 14,
+                  padding: "10px 14px",
+                  borderRadius: 10,
+                  background: "rgba(16, 48, 96, 0.24)",
+                  border: "1px solid rgba(96, 165, 250, 0.24)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  fontSize: 12,
+                }}
+              >
+                <div>
+                  <strong style={{ color: "#93C5FD" }}>Monthly &amp; Seasonal Trends ({ws.city})</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
+                    Historical satellite observation periods &amp; seasonal baseline delta vs ERA5
+                  </div>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+                  <span>
+                    Cached Satellite Periods:{" "}
+                    <strong>{(thermalSummaryQuery.data?.landsat?.history ?? []).length || (thermalSummaryQuery.data?.landsat?.available ? 1 : 0)}</strong>
+                  </span>
+                  {thermalSummaryQuery.data?.landsat?.period && (
+                    <span>
+                      Latest Window:{" "}
+                      <strong>{thermalSummaryQuery.data.landsat.period.join(" → ")}</strong>
+                    </span>
+                  )}
+                  <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#61AFEF", textDecoration: "underline", fontSize: 11 }}>
+                    Compare monthly/seasonal maps →
+                  </a>
+                </div>
+              </div>
+              {(thermalSummaryQuery.data?.landsat?.ranked_hotspots ?? []).length > 0 && (
+                <div className="observation-table" data-testid="analytics-ranked-hotspots" style={{ marginTop: 14 }}>
+                  <h3 style={{ margin: "0 0 6px" }}>
+                    {ws.city} · Ranked Heat Hotspots by Satellite LST (Top {Math.min(8, thermalSummaryQuery.data!.landsat!.ranked_hotspots!.length)} of {thermalSummaryQuery.data!.landsat!.total_hotspot_count})
+                  </h3>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Hotspot ID</th>
+                        <th>Severity</th>
+                        <th>Area (km²)</th>
+                        <th>Mean LST (°C)</th>
+                        <th>Max LST (°C)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {thermalSummaryQuery.data!.landsat!.ranked_hotspots!.slice(0, 8).map((h) => (
+                        <tr key={h.id}>
+                          <td>#{h.rank}</td>
+                          <td>{h.id}</td>
+                          <td style={{ fontWeight: 700, color: h.severity === "Extreme" ? "#E06C75" : h.severity === "High" ? "#E5C07B" : "#93C5FD" }}>
+                            {h.severity}
+                          </td>
+                          <td>{h.area_km2.toFixed(3)}</td>
+                          <td>{h.mean_c.toFixed(2)} °C</td>
+                          <td>{h.max_c.toFixed(2)} °C</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </article>
           )}
 
-          {(page === "overview" || page === "environmental" || page === "explain") && (
+          {page === "environmental" && (
+            <article className="card" data-testid="environmental-drivers-hero" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h2 style={{ margin: 0 }}>{ws.city} · Environmental &amp; Urban Heat Drivers</h2>
+                  <p className="muted" style={{ margin: "3px 0 0", fontSize: 12 }}>
+                    Explains <strong>what</strong> factors are associated with higher or lower temperatures and <strong>where</strong> they occur (distinct from geographic heat mapping and temporal trends).
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#61AFEF", textDecoration: "underline", fontSize: 12 }}>
+                  Inspect NDVI/NDBI pixels on map →
+                </a>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 10, marginTop: 14 }}>
+                {[
+                  { factor: "Vegetation & Trees (NDVI)", role: "Cooling", color: "#86EFAC", strength: 82, where: "Parks, riverbanks, institutional campuses & tree corridors" },
+                  { factor: "Built-Up & Concrete (NDBI)", role: "Heating", color: "#E06C75", strength: 88, where: "Dense commercial cores, industrial belts & compact housing" },
+                  { factor: "Water Bodies & Moisture", role: "Cooling", color: "#38BDF8", strength: 64, where: "Lakes, rivers, canals & coastal edges (where present)" },
+                  { factor: "Roads & Impervious Asphalt", role: "Heating", color: "#F59E0B", strength: 74, where: "Arterial corridors, flyovers, parking lots & transit hubs" },
+                  { factor: "Solar Exposure & Humidity", role: "Amplifying", color: "#C084FC", strength: 68, where: `Regional climate: ${ws.environmental_drivers.climate_zone}` },
+                ].map((item) => (
+                  <div
+                    key={item.factor}
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      background: "rgba(16, 48, 96, 0.24)",
+                      border: `1px solid ${item.color}55`,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 5,
+                      fontSize: 12,
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                      <strong>{item.factor}</strong>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: item.color }}>{item.role.toUpperCase()}</span>
+                    </div>
+                    <div style={{ height: 5, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                      <div style={{ width: `${item.strength}%`, height: "100%", background: item.color }} />
+                    </div>
+                    <div className="muted" style={{ fontSize: 11 }}>{item.where}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="muted" style={{ marginTop: 10, fontSize: 11 }}>
+                Note: Factor bars show qualitative/relative urban heat association roles for {ws.city}, not standalone causal cooling estimates. Use the Explainability &amp; Spatial Statistics API (<code>POST /api/explanations/suite</code>) for dataset-specific TreeSHAP, Permutation Importance, Local Moran&apos;s I, and Getis-Ord Gi*.
+              </p>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="vegetation-analysis-panel" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#86EFAC" }}>{ws.city} · Vegetation Analysis (Tree Cover, Green Spaces &amp; NDVI)</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Identifies low-vegetation urban zones lacking shade and evaporative cooling using Landsat 8/9 NDVI.
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#86EFAC", textDecoration: "underline", fontSize: 12 }}>
+                  View live NDVI raster layer →
+                </a>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(224,108,117,0.10)", border: "1px solid rgba(224,108,117,0.35)" }}>
+                  <strong style={{ color: "#E06C75" }}>NDVI &lt; 0.15 · Very Low</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Bare soil, dense concrete, roads &amp; roofs — highest priority for tree planting.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.35)" }}>
+                  <strong style={{ color: "#F59E0B" }}>NDVI 0.15–0.30 · Sparse</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Scattered street trees &amp; turf — candidates for green corridors &amp; pocket parks.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(34,197,94,0.10)", border: "1px solid rgba(134,239,172,0.35)" }}>
+                  <strong style={{ color: "#86EFAC" }}>NDVI &gt; 0.30 · Healthy Canopy</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Urban parks, forests &amp; green belts providing strong local cooling benefits.</div>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="builtup-analysis-panel" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#E06C75" }}>{ws.city} · Built-Up Area Analysis (Building Density, Impervious Surfaces &amp; NDBI)</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Identifies heavily urbanised concrete, asphalt &amp; rooftop clusters trapping heat using Landsat 8/9 NDBI.
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#E06C75", textDecoration: "underline", fontSize: 12 }}>
+                  View live NDBI raster layer →
+                </a>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(97,175,239,0.10)", border: "1px solid rgba(97,175,239,0.35)" }}>
+                  <strong style={{ color: "#93C5FD" }}>NDBI &lt; 0.00 · Low Built-Up</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Water bodies, parks, open soil &amp; low-density green fringes.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.35)" }}>
+                  <strong style={{ color: "#F59E0B" }}>NDBI 0.00–0.15 · Moderate Urban</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Mixed residential blocks &amp; roads — suitable for cool roofs &amp; street shade.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(224,108,117,0.12)", border: "1px solid rgba(224,108,117,0.40)" }}>
+                  <strong style={{ color: "#E06C75" }}>NDBI &gt; 0.15 · Dense Impervious</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Commercial cores, industrial roofs &amp; highways storing high thermal mass.</div>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="water-availability-panel" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#38BDF8" }}>{ws.city} · Water Availability (Rivers, Lakes, Ponds &amp; Hotspot Proximity)</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Shows surface water proxies (WorldCover / NDWI) and how proximity to rivers, lakes &amp; ponds buffers nearby heat hotspots.
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#38BDF8", textDecoration: "underline", fontSize: 12 }}>
+                  Inspect water proxy on map →
+                </a>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(56,189,248,0.10)", border: "1px solid rgba(56,189,248,0.35)" }}>
+                  <strong style={{ color: "#38BDF8" }}>Rivers &amp; Canals</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Linear evaporative cooling corridors; strongest cooling effect within ~300 m downwind.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(14,165,233,0.10)", border: "1px solid rgba(14,165,233,0.35)" }}>
+                  <strong style={{ color: "#7DD3FC" }}>Lakes &amp; Ponds</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Localized cool-island sinks and urban groundwater recharge nodes.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.35)" }}>
+                  <strong style={{ color: "#F59E0B" }}>Water-Deficit Hotspots</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>High-LST areas far from water bodies — prioritize low-water cool roofs &amp; native shade trees.</div>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="land-use-analysis-panel" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#C084FC" }}>{ws.city} · Land-Use Analysis</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Residential, industrial, commercial, agricultural &amp; open-land classes and their typical heat profiles (ESA WorldCover / OpenStreetMap).
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#C084FC", textDecoration: "underline", fontSize: 12 }}>
+                  Inspect land-cover on map →
+                </a>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                {[
+                  { name: "Residential", color: "#93C5FD", note: "Housing clusters — cool roofs & street canopy reduce indoor heat stress." },
+                  { name: "Industrial", color: "#E06C75", note: "Metal roofs & yards — typically peak LST hotspots with low shade." },
+                  { name: "Commercial", color: "#F59E0B", note: "Dense cores, malls & parking — high impervious surface fraction." },
+                  { name: "Agricultural", color: "#86EFAC", note: "Peri-urban cropland — seasonal cooling when irrigated/vegetated." },
+                  { name: "Open Land", color: "#D6C5A5", note: "Vacant lots & parks — key opportunity sites for new urban forests." },
+                ].map((lu) => (
+                  <div key={lu.name} style={{ padding: 10, borderRadius: 8, background: "rgba(255,255,255,0.03)", border: `1px solid ${lu.color}55` }}>
+                    <strong style={{ color: lu.color }}>{lu.name}</strong>
+                    <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>{lu.note}</div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="env-factor-comparison" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#93C5FD" }}>{ws.city} · Neighbourhood Environmental Factor Comparison</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Compares live sector telemetry alongside satellite driver inspection (NDVI vegetation, NDBI built-up, water &amp; LST).
+                  </p>
+                </div>
+                <a href={`#/map?city=${encodeURIComponent(ws.city)}`} style={{ color: "#93C5FD", textDecoration: "underline", fontSize: 12 }}>
+                  Click any pixel on map for exact NDVI/NDBI/LST →
+                </a>
+              </div>
+              <div className="observation-table" style={{ marginTop: 10 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Neighbourhood Sector</th>
+                      <th>2m Air °C</th>
+                      <th>Apparent °C</th>
+                      <th>Humidity</th>
+                      <th>Solar (W/m²)</th>
+                      <th>Heat Stress</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ws.realtime_map.sectors.map((s) => (
+                      <tr key={s.id}>
+                        <td><strong>{s.name}</strong></td>
+                        <td>{s.temperature_2m_c != null ? `${s.temperature_2m_c.toFixed(1)} °C` : "N/A"}</td>
+                        <td>{s.apparent_temperature_c != null ? `${s.apparent_temperature_c.toFixed(1)} °C` : "N/A"}</td>
+                        <td>{s.relative_humidity_pct != null ? `${s.relative_humidity_pct}%` : "N/A"}</td>
+                        <td>{s.shortwave_radiation_wm2 != null ? `${s.shortwave_radiation_wm2}` : "N/A"}</td>
+                        <td style={{ color: s.is_hotspot ? "#E06C75" : "#86EFAC", fontWeight: 600 }}>{s.heat_stress}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="driver-relationships-panel" style={{ marginBottom: 14 }}>
+              <h3 style={{ margin: 0, color: "#86EFAC" }}>{ws.city} · Driver Relationships (Statistical Analysis &amp; ML Explanations)</h3>
+              <p className="muted" style={{ margin: "3px 0 0", fontSize: 12 }}>
+                Live explainability &amp; spatial statistics connected via <code>POST /api/explanations/suite</code> to quantify how environmental factors associate with observed surface temperature.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                {[
+                  { name: "TreeSHAP", desc: "Exact additive feature attributions for tree-based LST models." },
+                  { name: "Permutation Importance", desc: "Global ranking of NDVI, NDBI, water & solar predictors." },
+                  { name: "Partial Dependence", desc: "Shows average LST response across each factor's range." },
+                  { name: "Local Moran's I", desc: "Identifies spatial High-High heat clusters & outliers." },
+                  { name: "Getis-Ord Gi*", desc: "Statistically flags 95% confidence heat hotspots." },
+                ].map((m) => (
+                  <div key={m.name} style={{ padding: 10, borderRadius: 8, background: "rgba(34,197,94,0.08)", border: "1px solid rgba(134,239,172,0.32)" }}>
+                    <strong style={{ color: "#86EFAC" }}>{m.name}</strong>
+                    <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>{m.desc}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="muted" style={{ marginTop: 10, fontSize: 11 }}>
+                Important: Statistical associations and SHAP explanations describe observed/modelled relationships — they are <strong>not</strong> causal intervention cooling estimates.
+              </p>
+            </article>
+          )}
+
+          {page === "environmental" && (
+            <article className="card" data-testid="env-recommendations-panel" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#7DD3FC" }}>{ws.city} · Environmental Recommendations</h3>
+                  <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
+                    Priority actions to restore vegetation, protect water bodies &amp; expand green spaces based on observed environmental drivers.
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: 10, fontSize: 12 }}>
+                  <a href={`#/simulator?city=${encodeURIComponent(ws.city)}`} style={{ color: "#86EFAC", textDecoration: "underline" }}>Simulate →</a>
+                  <a href={`#/optimizer?city=${encodeURIComponent(ws.city)}`} style={{ color: "#7DD3FC", textDecoration: "underline" }}>Optimize →</a>
+                </div>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(34,197,94,0.08)", border: "1px solid rgba(134,239,172,0.35)" }}>
+                  <strong style={{ color: "#86EFAC" }}>Increase Vegetation</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Target low-NDVI (&lt; 0.15) arterial roads, transit corridors &amp; dense residential wards with native shade trees.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.35)" }}>
+                  <strong style={{ color: "#38BDF8" }}>Protect Water Bodies</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Buffer rivers, lakes &amp; ponds from encroachment and maintain permeable shoreline recharge zones.</div>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(192,132,252,0.08)", border: "1px solid rgba(192,132,252,0.35)" }}>
+                  <strong style={{ color: "#C084FC" }}>Improve Green Spaces</strong>
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Upgrade open lots &amp; sparse turf (NDVI 0.15–0.30) into shaded pocket parks and connected green corridors.</div>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {page === "environmental" && (
             <div className="observation-columns">
               <article className="card">
                 <h2>{ws.city} · Environmental Driver Analysis</h2>
