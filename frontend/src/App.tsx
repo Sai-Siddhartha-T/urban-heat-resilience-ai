@@ -5,6 +5,7 @@ import { heatService, dataService } from "./services";
 import { useHashRouter } from "./hooks/useHashRouter";
 import { Sidebar, Topbar } from "./components/layout";
 import { EarthBackground3D } from "./components/background/EarthBackground3D";
+import { SystemStatusDrawer } from "./components/layout/SystemStatusDrawer";
 import { Pending } from "./components/common/Pending";
 import { NoAnalysisState } from "./components/common/NoAnalysisState";
 import { DataDialog } from "./components/modals/DataDialog";
@@ -245,6 +246,7 @@ function HeatwiseApp() {
           onDemoMode={() => setIsDemoMode(true)}
         />
       )}
+      <SystemStatusDrawer />
     </div>
     </>
   );
