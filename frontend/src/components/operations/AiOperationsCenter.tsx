@@ -880,6 +880,43 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         </section>
       </div>
       <details>
+        <summary>Data Quality &amp; Scientific Limitations</summary>
+        <p>
+          <strong>36-city data coverage:</strong> All 36 cities have cached
+          Landsat composites (single seasonal composite per city) and WorldPop
+          2020 risk grids. 25/36 cities have OpenStreetMap facility files. ESA
+          WorldCover 2021 land-cover GeoTIFFs are available for 3/36 cities
+          (Ahmedabad, Delhi, Hyderabad).
+        </p>
+        <p>
+          <strong>Administrative boundaries:</strong> 20/36 cities have
+          checksum-verified municipal ward snapshots (current legal status
+          unconfirmed); 16/36 cities lack registered ward layers. Weather
+          assessments use sampled points only and never allocate results to
+          entire wards.
+        </p>
+        <p>
+          <strong>Temperature types:</strong> Operations Center rankings use
+          Open-Meteo apparent (feels-like 2m air) temperature, separate from
+          30m satellite land-surface temperature (LST) and historical archives.
+        </p>
+        <p>
+          <strong>ML, DL &amp; cooling estimates:</strong> NDVI/NDBI-only ML
+          models are for within-scene analysis (negative cross-city R² on
+          Ahmedabad and Hyderabad). All 8 PyTorch DL architectures are
+          architecture-verified awaiting training data (0 trained weights).
+          Regional-rule cooling suggestions claim no measured cooling benefits;
+          OR-Tools CP-SAT outputs use hypothetical literature-derived ranges.
+          Land ownership, permissions, water availability, costs, and
+          maintenance are unverified.
+        </p>
+        <p>
+          <strong>Local demonstration:</strong> Synthetic demonstration exports
+          are excluded from report counts. No GCP cloud deployment has been
+          performed.
+        </p>
+      </details>
+      <details>
         <summary>Advanced System Details</summary>
         <pre>
           {JSON.stringify(
