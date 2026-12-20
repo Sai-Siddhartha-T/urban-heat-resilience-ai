@@ -695,6 +695,61 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   </a>
                 </div>
               </div>
+              <div style={{ marginTop: 14 }}>
+                <h3 style={{ margin: "0 0 8px" }}>5. Real-World Constraints &amp; 6. Compare Alternative Plans</h3>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10, fontSize: 11 }}>
+                  {[
+                    "Available Space Checked",
+                    "Land-Use Compatible",
+                    "Water Availability Limit (50% Sensitivity)",
+                    "Protected-Area Exclusion",
+                    "Infrastructure & Roof-Load Screening",
+                  ].map((c) => (
+                    <span key={c} style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.38)", color: "#FCD34D", fontWeight: 600 }}>
+                      {c}
+                    </span>
+                  ))}
+                </div>
+                <div className="observation-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Alternative Plan</th>
+                        <th>Intervention Mix</th>
+                        <th>Water Demand</th>
+                        <th>Est. Cooling Range</th>
+                        <th>Best Fit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Plan A · Low-Water Passive</strong></td>
+                        <td>Cool roofs + reflective pavements</td>
+                        <td style={{ color: "#86EFAC", fontWeight: 600 }}>Very Low</td>
+                        <td>0.6 – 1.3 °C (illustrative)</td>
+                        <td>Arid / water-scarce dense wards</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Plan B · Balanced Hybrid</strong></td>
+                        <td>Cool roofs + street trees + pocket parks</td>
+                        <td style={{ color: "#FCD34D", fontWeight: 600 }}>Moderate</td>
+                        <td>1.0 – 2.2 °C (illustrative)</td>
+                        <td>Mixed residential &amp; commercial cores</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Plan C · Max Green Canopy</strong></td>
+                        <td>Urban parks + green corridors + green roofs</td>
+                        <td style={{ color: "#FCA5A5", fontWeight: 600 }}>High</td>
+                        <td>1.4 – 3.0 °C (illustrative)</td>
+                        <td>High-water availability &amp; open parcels</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p className="muted" style={{ marginTop: 6, fontSize: 11 }}>
+                  Ranges above are illustrative planning sensitivities — run <code>POST /api/optimization/run</code> with verified site limits for solver-certified allocations.
+                </p>
+              </div>
             </article>
           )}
 
