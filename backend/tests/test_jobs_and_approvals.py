@@ -3,6 +3,14 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
+import pytest
+from app.services import approvals, jobs
+
+@pytest.fixture(autouse=True)
+def isolated_records(tmp_path, monkeypatch):
+    monkeypatch.setattr(approvals, "_STORE_PATH", tmp_path / "approvals.json")
+    monkeypatch.setattr(jobs, "_STORE_PATH", tmp_path / "jobs.json")
+
 client = TestClient(app)
 
 
@@ -51,3 +59,13 @@ def test_approvals_create_list_decide():
     assert decided.json()["status"] == "approved"
     assert decided.json()["reviewer"] == "city-analyst"
     assert decided.json()["decided_at"] is not None
+
+
+def test_city_filters_before_limit():
+    first = jobs.create_job("city_report", {"city": "Agartala"})
+    review = approvals.create_approval("Agartala", "one", "Review plan")
+    jobs.create_job("city_report", {"city": "Delhi"})
+    approvals.create_approval("Delhi", "two", "Review plan")
+    assert client.get("/api/jobs?city=agartala&limit=1").json()["jobs"] == [first]
+    assert client.get("/api/approvals?city=Agartala&limit=1").json()["approvals"] == [review]
+    assert client.get("/api/approvals?city=Agartala&status=approved").json()["approvals"] == []

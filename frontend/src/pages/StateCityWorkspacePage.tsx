@@ -259,7 +259,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
   return (
     <section className="observed-analysis" data-testid="state-city-workspace">
-      <header>
+      {page !== "assistant" && <header>
         <p className="muted">
           {ws ? `${ws.state} · ${ws.zone} India · ${ws.climate} · Module: ${activeTitle}` : "Pan-India City Intelligence"}
         </p>
@@ -267,12 +267,13 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
         <p>
           Dedicated {city} thermal intelligence using live Open-Meteo telemetry, OpenAQ v3 air quality, and Google Earth Engine Landsat 8/9 support.
         </p>
-      </header>
+      </header>}
 
       {(page === "map" || page === "overview") && <ThermalIntelligenceMap key={city} city={city} />}
-      {wsQuery.isLoading && <p role="status">Loading live telemetry &amp; geospatial intelligence for {city}…</p>}
-      {wsQuery.isError && <p role="alert">Unable to load city workspace: {wsQuery.error.message}</p>}
+      {page !== "assistant" && wsQuery.isLoading && <p role="status">Loading live telemetry &amp; geospatial intelligence for {city}…</p>}
+      {page !== "assistant" && wsQuery.isError && <p role="alert">Unable to load city workspace: {wsQuery.error.message}</p>}
 
+      {page === "assistant" && <AiOperationsCenter key={city} city={city} />}
       {ws && (
         <>
           {page !== "risk" && page !== "assistant" && <NightGlobeShowcase city={ws.city} />}
@@ -1168,7 +1169,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {page === "assistant" && <AiOperationsCenter city={ws.city} />}
+
 
           {page === "overview" && (
             <article className="card">

@@ -1,0 +1,37 @@
+City,Analysis,Hot area,Risk,Cooling,Plan runs,Report,Decision 1,Decision 2,Decision 3,Downloaded bytes,SHA256
+Agartala,1,1,1,1,3,1,approved,changes_requested,rejected,905,4f64626da02412da53d1ea7bb4e6b7891fe0c93b6709b2636507022a889f2168
+Ahmedabad,1,1,1,1,3,1,approved,changes_requested,rejected,1011,c77e5c1c6b62d9feeac192900cd1945d883a8841f2525dbadcc817fcb598620e
+Aizawl,1,1,1,1,3,1,approved,changes_requested,rejected,907,408ff20a4f727eef3f982d54f2a583c5a75ca58fbc387d0d351f4dfbbd21141d
+Bengaluru,1,1,1,1,3,1,approved,changes_requested,rejected,972,851b0987af53e44a6bbf5827e97c26e01b57aa284e4c808aaa05b0b7b51bffef
+Bhopal,1,1,1,1,3,1,approved,changes_requested,rejected,903,6d766dbd77e55b839ee5fb6353b1a47f892ca5548a492340c2905126a1764735
+Bhubaneswar,1,1,1,1,3,1,approved,changes_requested,rejected,945,dcaf71d4869fbe8d3342ea348656693c6fcef8bcf2a1a0f83b07a27c0378f008
+Chandigarh,1,1,1,1,3,1,approved,changes_requested,rejected,949,4a515ca6159900a101e95f4b5953583dcb57cff7d23448ef59b6304aa72c67f1
+Chennai,1,1,1,1,3,1,approved,changes_requested,rejected,941,96fade0576fddd7c3ab01b15313d2ea413eaf8b3cd8a7424ae945c95abc1e63a
+Daman,1,1,1,1,3,1,approved,changes_requested,rejected,957,b2bbb9c8b79e6fa859104a6bdb0dd30339df8c2ef9f4d3a7a7b3dce1f306ca64
+Dehradun,1,1,1,1,3,1,approved,changes_requested,rejected,919,c671cf0876cc9508ed634ee47a6aa3279b984575f4b9fa83a95be0145fb1d521
+Delhi,1,1,1,1,3,1,approved,changes_requested,rejected,926,357287d96cdc0c3c8a43414c98cd8c49abb3b8c8201db481ec59a57369fd751c
+Gangtok,1,1,1,1,3,1,approved,changes_requested,rejected,957,aa838fa5d063c96d51a08fee926d9f8b3d6fca4888d1b08bb53faf39a74c57c8
+Gurugram,1,1,1,1,3,1,approved,changes_requested,rejected,932,c43ac742b2b319ad06bdbecc71712eafa0739b03ac7b92feb26ff1c43b5177f3
+Guwahati,1,1,1,1,3,1,approved,changes_requested,rejected,929,6167d7a96f335c172e00de4c4bfa10d306e530a1c854c4fd721df19c91a7b81a
+Hyderabad,1,1,1,1,3,1,approved,changes_requested,rejected,1003,e9026500266172efdf9a6fa5f5d4b32bd189d9f8a50e9dda939d91c647e1de26
+Imphal,1,1,1,1,3,1,approved,changes_requested,rejected,884,a0319ccb3118586da235c4f7074c718f405086c3ac7cafa2df91d636dc4b0372
+Itanagar,1,1,1,1,3,1,approved,changes_requested,rejected,956,4c5e2ce5920fdf2035b678e1f4ec0f265561bd7d7637dd5fbf788109ce043b3b
+Jaipur,1,1,1,1,3,1,approved,changes_requested,rejected,914,6a6fb68e73076dcaeff99ed317ab7674147d850ec9a89053887a387e634207a7
+Kavaratti,1,1,1,1,3,1,approved,changes_requested,rejected,1048,598bbcf280a19f37c01b2b5a60f8e523ab75a77e342311f895212078065916fe
+Kochi,1,1,1,1,3,1,approved,changes_requested,rejected,923,7678a71294c1d25b0ff0393edf2ed0c2c29de09e9776d71ae6bb72e4e08840cd
+Kohima,1,1,1,1,3,1,approved,changes_requested,rejected,903,26d1071d36170209baf01c014cdb96ef81c74a9ddc4ff2abdc81409b21992b1d
+Kolkata,1,1,1,1,3,1,approved,changes_requested,rejected,904,1609557a353acc162e720c1e3f7626da8dd218ac1137fb0afb14d04e1e5548d8
+Leh,1,1,1,1,3,1,approved,changes_requested,rejected,882,2d5efb2e350dca0c4e362ca73d44c7a2193bba42922e8e79ba36f1572856fce3
+Lucknow,1,1,1,1,3,1,approved,changes_requested,rejected,919,13411a28e933a968a7f0db20639abb592f47711ac5c3e1b662980aea3cdab091
+Ludhiana,1,1,1,1,3,1,approved,changes_requested,rejected,916,82f42fa6e8a714031d19cf0b3561287b0f26cdf4ecdfcce01a8b3d3b1f5a70d7
+Mumbai,1,1,1,1,3,1,approved,changes_requested,rejected,944,66c05292248b734e827a02d87b04ba91ef1bd1130fbd86e345dfbf11f1d5e8d1
+Panaji,1,1,1,1,3,1,approved,changes_requested,rejected,912,4fd3d0d445c9d339f89dd8e97ee34e9893e934a866f42962cf379ed2fb215a0c
+Patna,1,1,1,1,3,1,approved,changes_requested,rejected,907,aec0fb48428037b8581a9ad7fa9a331d3ebbcd1dd5a55b56fc4c1d259d703a50
+Puducherry,1,1,1,1,3,1,approved,changes_requested,rejected,960,18bf97aa7a9e70e2446677147568342a223e2ae1a4f325787d37e8024fcc12e1
+Raipur,1,1,1,1,3,1,approved,changes_requested,rejected,902,99989c01f86c36405d4daa85146fe9c96eb8623fb793f673c582e50587849554
+Ranchi,1,1,1,1,3,1,approved,changes_requested,rejected,885,456bf317471b9ebb0162a948a0b192a225a2422f3d1f624e0075c9c9af7f0180
+Shillong,1,1,1,1,3,1,approved,changes_requested,rejected,900,1a947441252d8f29f29b42768d3b03b446cf17429a47692d39b8e38d62d7b5e6
+Shimla,1,1,1,1,3,1,approved,changes_requested,rejected,886,940357d24d37feeee3e1953d9a4390de8d61c96d85feeac504bcc0ee48a0d851
+Sri Vijaya Puram,1,1,1,1,3,1,approved,changes_requested,rejected,1007,e5aa6a04758e2b863ab3bce68da82e53d58b30f173ba4aba5137f1d11f7fccb4
+Srinagar,1,1,1,1,3,1,approved,changes_requested,rejected,929,6c28bf7cdd93b1321be037dbfcad342640de9fa6f96fa8f0cf4ac4600de6dc81
+Vijayawada,1,1,1,1,3,1,approved,changes_requested,rejected,951,d2c63b41e3cdc3c1afd2c0af2b336f630e9fc88ba57696303fab48fc7ba465fc

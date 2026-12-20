@@ -70,8 +70,10 @@ def get_job(job_id: str) -> dict[str, Any] | None:
         return _load().get(job_id)
 
 
-def list_jobs(limit: int = 50) -> list[dict[str, Any]]:
+def list_jobs(limit: int = 50, city: str | None = None) -> list[dict[str, Any]]:
     with _LOCK:
         items = list(_load().values())
+    if city:
+        items = [i for i in items if str((i.get("inputs") or {}).get("city")).strip().casefold() == city.strip().casefold()]
     items.sort(key=lambda r: r.get("created_at", ""), reverse=True)
     return items[:limit]

@@ -18,8 +18,8 @@ class JobCreateRequest(BaseModel):
 
 
 @router.get("")
-def get_jobs(limit: int = 50):
-    return {"jobs": job_service.list_jobs(limit=min(max(limit, 1), 200))}
+def get_jobs(limit: int = 50, city: str | None = None):
+    return {"jobs": job_service.list_jobs(limit=min(max(limit, 1), 200), city=city)}
 
 
 @router.get("/{job_id}")

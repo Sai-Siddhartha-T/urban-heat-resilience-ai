@@ -79,10 +79,12 @@ def decide_approval(
         return rec
 
 
-def list_approvals(status: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+def list_approvals(status: str | None = None, limit: int = 50, city: str | None = None) -> list[dict[str, Any]]:
     with _LOCK:
         items = list(_load().values())
     if status:
         items = [i for i in items if i.get("status") == status]
+    if city:
+        items = [i for i in items if str(i.get("city")).strip().casefold() == city.strip().casefold()]
     items.sort(key=lambda r: r.get("created_at", ""), reverse=True)
     return items[:limit]

@@ -222,7 +222,21 @@ def _fetch_openaq_nearby(lat: float, lon: float) -> dict[str, Any]:
         return {"status": "unavailable", "reason": str(exc), "stations": []}
 
 
+# A dashboard and several tasks may all need the same uncached weather.
+# Only one caller per supported city fetches it. Others recheck the cache.
+from threading import Lock
+_CITY_FETCH_LOCKS = {r["city"]: Lock() for r in INDIA_REGIONS}
+
+
 def get_india_city_workspace(city_name: str, force_refresh: bool = False) -> dict[str, Any]:
+    region = find_india_region(city_name)
+    if not region:
+        raise ValueError(f"Unknown Indian regional city: {city_name}")
+    with _CITY_FETCH_LOCKS[region["city"]]:
+        return _load_city_workspace(region["city"], force_refresh)
+
+
+def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[str, Any]:
     """Return full real-time atmospheric map, 5-sector hotspot screening, OpenAQ, GEE Landsat status, drivers, risk, optimization & RAG context for any Indian State/UT main city."""
     region = find_india_region(city_name)
     if not region:

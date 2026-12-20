@@ -27,8 +27,8 @@ class ApprovalDecisionRequest(BaseModel):
 
 
 @router.get("")
-def get_approvals(status: str | None = None, limit: int = 50):
-    return {"approvals": approval_service.list_approvals(status=status, limit=min(max(limit, 1), 200))}
+def get_approvals(status: str | None = None, limit: int = 50, city: str | None = None):
+    return {"approvals": approval_service.list_approvals(status=status, limit=min(max(limit, 1), 200), city=city)}
 
 
 @router.post("", status_code=201)

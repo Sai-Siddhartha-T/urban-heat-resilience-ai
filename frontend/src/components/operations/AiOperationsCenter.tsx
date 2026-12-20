@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "../../services/apiClient";
 
 interface JobRecord {
   id: string;
   kind: string;
+  outputs?: { lines?: string[]; asof?: string; approval?: string };
   status: string;
   progress: number;
   inputs?: { city?: string };
@@ -36,17 +37,68 @@ interface AskResponse {
   sources: { id: string; title: string; snippet: string }[];
 }
 
-type TabKey = "review" | "activity" | "decisions";
-
+import {
+  MapPin,
+  Sun,
+  ShieldCheck,
+  Trees,
+  FileText,
+  ClipboardList,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  ArrowUpRight,
+} from "lucide-react";
+import "./center.css";
+const actions = [
+  ["analyse", "Analyse a city", "Study local temperatures", Sun],
+  [
+    "hot",
+    "Investigate a hot neighbourhood",
+    "Find the warmest sampled area",
+    MapPin,
+  ],
+  [
+    "risk",
+    "Identify areas at risk",
+    "Check heat and vulnerability",
+    ShieldCheck,
+  ],
+  ["cool", "Find cooling solutions", "Explore options for local sites", Trees],
+  [
+    "plan",
+    "Create a city cooling action plan",
+    "Prepare suggestions for review",
+    ClipboardList,
+  ],
+  ["report", "Generate a report", "Save a city heat assessment", FileText],
+] as const;
+const label = (j: JobRecord) =>
+  actions.find((a) => "city_" + a[0] === j.kind)?.[1] ??
+  friendlyJobTitle(j.kind);
+const title = (j: JobRecord) =>
+  (
+    ({
+      city_analyse: "City temperature assessment",
+      city_hot: "Hot neighbourhood check",
+      city_risk: "Area risk assessment",
+      city_cool: "Cooling options",
+      city_plan: "Cooling action plan",
+      city_report: "City heat report",
+    }) as Record<string, string>
+  )[j.kind] ?? friendlyJobTitle(j.kind);
 function friendlyJobTitle(kind: string): string {
   const k = kind.toLowerCase();
-  if (k.includes("landsat") || k.includes("satellite")) return "Updating satellite heat data";
-  if (k.includes("heat") || k.includes("thermal")) return "Checking temperature patterns";
+  if (k.includes("landsat") || k.includes("satellite"))
+    return "Updating satellite heat data";
+  if (k.includes("heat") || k.includes("thermal"))
+    return "Checking temperature patterns";
   if (k.includes("risk")) return "Checking high-risk areas";
-  if (k.includes("sim") || k.includes("mitigation")) return "Testing cooling options";
+  if (k.includes("sim") || k.includes("mitigation"))
+    return "Testing cooling options";
   if (k.includes("opt")) return "Finding best cooling locations";
   if (k.includes("report")) return "Preparing report";
-  return "Running heat analysis";
+  return "City task";
 }
 
 function friendlySummary(summary: string): string {
@@ -71,6 +123,7 @@ function formatDate(iso?: string | null): string {
   if (!iso) return "";
   try {
     return new Date(iso).toLocaleString(undefined, {
+      year: "numeric",
       month: "short",
       day: "numeric",
       hour: "2-digit",
@@ -81,22 +134,14 @@ function formatDate(iso?: string | null): string {
   }
 }
 
-const glassPanel: React.CSSProperties = {
-  background: "rgba(6, 16, 36, 0.82)",
-  backdropFilter: "blur(14px)",
-  WebkitBackdropFilter: "blur(14px)",
-  border: "1px solid rgba(147, 197, 253, 0.24)",
-  borderRadius: 14,
-  padding: "18px 20px",
-  boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
-};
-
 export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
   const qc = useQueryClient();
   const [question, setQuestion] = useState("");
-  const [activeTab, setActiveTab] = useState<TabKey>("review");
   const [scope, setScope] = useState<"city" | "all">("city");
-  const [feedback, setFeedback] = useState<{ text: string; tone: "info" | "ok" | "err" } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    text: string;
+    tone: "info" | "ok" | "err";
+  } | null>(null);
 
   const health = useQuery({
     queryKey: ["ops-health"],
@@ -104,16 +149,18 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
     refetchInterval: 30_000,
   });
 
+  const filter = scope === "city" ? "&city=" + encodeURIComponent(city) : "";
   const jobs = useQuery({
-    queryKey: ["ops-jobs"],
-    queryFn: () => request<{ jobs: JobRecord[] }>("/jobs?limit=30"),
-    refetchInterval: 15_000,
+    queryKey: ["ops-jobs", filter],
+    queryFn: () => request<{ jobs: JobRecord[] }>("/jobs?limit=200" + filter),
+    refetchInterval: 2500,
   });
 
   const approvals = useQuery({
-    queryKey: ["ops-approvals"],
-    queryFn: () => request<{ approvals: ApprovalRecord[] }>("/approvals?limit=30"),
-    refetchInterval: 15_000,
+    queryKey: ["ops-approvals", filter],
+    queryFn: () =>
+      request<{ approvals: ApprovalRecord[] }>("/approvals?limit=200" + filter),
+    refetchInterval: 2500,
   });
 
   const registry = useQuery({
@@ -123,24 +170,38 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
   });
 
   const ask = useMutation({
-    mutationFn: (q: string) => request<AskResponse>("/india/city/ask", { city, question: q }),
+    mutationFn: (q: string) =>
+      request<AskResponse>("/india/city/ask", { city, question: q }),
   });
 
-  const createPlan = useMutation({
-    mutationFn: () => request("/agents/run", { city, intent: "full_plan" }),
+  const legacy = useQuery({
+    queryKey: ["previous-reports"],
+    queryFn: () =>
+      request<{ id: string; city: string; date: string }[]>(
+        "/agents/previous-reports",
+      ),
+  });
+  const run = useMutation({
+    mutationFn: (action: string) =>
+      request<JobRecord>("/agents/city-task", { city, action }),
     onSuccess: () => {
-      setActiveTab("review");
-      setScope("city");
-      setFeedback({ text: `New cooling plan for ${city} is ready for your review below.`, tone: "ok" });
-      void qc.invalidateQueries({ queryKey: ["ops-approvals"] });
+      setFeedback(null);
+      void jobs.refetch();
     },
-    onError: () => {
-      setFeedback({ text: "Could not create the cooling plan right now. Please try again.", tone: "err" });
-    },
+    onError: () =>
+      setFeedback({
+        text: "Something went wrong. Please try again.",
+        tone: "err",
+      }),
   });
-
   const decide = useMutation({
-    mutationFn: ({ id, decision }: { id: string; decision: "approved" | "changes_requested" | "rejected" }) =>
+    mutationFn: ({
+      id,
+      decision,
+    }: {
+      id: string;
+      decision: "approved" | "changes_requested" | "rejected";
+    }) =>
       request(`/approvals/${id}/decide`, {
         decision,
         reviewer: "City Reviewer",
@@ -152,11 +213,17 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
               : "Declined during review.",
       }),
     onSuccess: (_data, vars) => {
-      setFeedback({ text: `Saved: ${friendlyStatus(vars.decision)}.`, tone: "ok" });
+      setFeedback({
+        text: `Saved: ${friendlyStatus(vars.decision)}.`,
+        tone: "ok",
+      });
       void qc.invalidateQueries({ queryKey: ["ops-approvals"] });
     },
     onError: () => {
-      setFeedback({ text: "Could not save your decision. Please try again.", tone: "err" });
+      setFeedback({
+        text: "Could not save your decision. Please try again.",
+        tone: "err",
+      });
     },
   });
 
@@ -164,524 +231,337 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
   const allApprovals = approvals.data?.approvals ?? [];
 
   const matchesCity = (name?: string | null) =>
-    scope === "all" || (name ?? "").trim().toLowerCase() === city.trim().toLowerCase();
+    scope === "all" ||
+    (name ?? "").trim().toLowerCase() === city.trim().toLowerCase();
 
   const visibleJobs = allJobs.filter((j) => matchesCity(j.inputs?.city));
   const visibleApprovals = allApprovals.filter((a) => matchesCity(a.city));
 
-  const pendingApprovals = visibleApprovals.filter((a) => a.status === "pending");
-  const decidedApprovals = visibleApprovals.filter((a) => a.status !== "pending");
-  const activeJobs = visibleJobs.filter((j) => j.status === "queued" || j.status === "running");
-  const otherCityPendingCount = allApprovals.filter(
-    (a) => a.status === "pending" && a.city.trim().toLowerCase() !== city.trim().toLowerCase(),
-  ).length;
+  const pendingApprovals = visibleApprovals.filter(
+    (a) => a.status === "pending",
+  );
+  const decidedApprovals = visibleApprovals.filter(
+    (a) => a.status !== "pending",
+  );
+  const activeJobs = visibleJobs.filter(
+    (j) => j.status === "queued" || j.status === "running",
+  );
 
-  const overallStatus = useMemo(() => {
-    if (health.isError) return { label: "Connection issue", color: "#FCA5A5", bg: "rgba(239,68,68,0.18)" };
-    if (pendingApprovals.length > 0) {
-      return {
-        label: `${pendingApprovals.length} waiting for review`,
-        color: "#FCD34D",
-        bg: "rgba(245,158,11,0.18)",
-      };
-    }
-    if (activeJobs.length > 0) {
-      return {
-        label: `${activeJobs.length} in progress`,
-        color: "#93C5FD",
-        bg: "rgba(59,130,246,0.18)",
-      };
-    }
-    return { label: "All ready", color: "#86EFAC", bg: "rgba(34,197,94,0.18)" };
-  }, [health.isError, pendingApprovals.length, activeJobs.length]);
-
-  const submitQuestion = (q: string) => {
-    const trimmed = q.trim();
-    if (!trimmed) return;
-    setQuestion(trimmed);
-    ask.mutate(trimmed);
-  };
-
+  const done = visibleJobs.filter((j) =>
+    ["completed", "done"].includes(j.status),
+  );
+  const failed = visibleJobs.filter((j) =>
+    ["failed", "error"].includes(j.status),
+  );
+  const reports = done.filter((j) => j.kind === "city_report");
+  const old = (legacy.data ?? []).filter((r) => matchesCity(r.city));
+  const loading = [health, approvals, jobs, legacy].some((q) => q.isPending);
+  const bad =
+    [health, approvals, jobs, legacy].some((q) => q.isError) ||
+    (!!health.data && health.data.status !== "ok");
+  const busy =
+    run.isPending || activeJobs.length > 0 || ask.isPending || decide.isPending;
+  const attention = pendingApprovals.length;
+  const status = bad
+    ? "Something went wrong"
+    : loading
+      ? "Checking city information…"
+      : attention
+        ? "Action needed"
+        : busy
+          ? "Working on your request"
+          : "All systems working";
+  const timeline = [
+    ...visibleJobs.map((j) => ({
+      at: j.updated_at,
+      text:
+        title(j) +
+        " · " +
+        (j.inputs?.city ?? "City not specified") +
+        " · " +
+        friendlyStatus(j.status),
+    })),
+    ...visibleApprovals.map((a) => ({
+      at: a.decided_at ?? a.created_at,
+      text:
+        a.city +
+        " cooling plan · " +
+        (a.status === "pending"
+          ? "Awaiting your review"
+          : friendlyStatus(a.status)),
+    })),
+    ...old.map((r) => ({
+      at: r.date,
+      text: r.city + " · Saved demonstration report",
+    })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  function results(j: JobRecord) {
+    const lines = j.outputs?.lines;
+    const name = title(j) + " · " + j.inputs?.city;
+    const date = formatDate(j.updated_at);
+    if (!Array.isArray(lines))
+      return (
+        <p key={j.id}>
+          {name} · {date} · No saved details
+        </p>
+      );
+    const text = [
+      name,
+      date,
+      "Weather retrieved " + formatDate(j.outputs?.asof),
+      "Open-Meteo · Sampled locations, not ward boundaries",
+      ...lines,
+    ].join("\n");
+    return (
+      <details key={j.id}>
+        <summary>
+          {name} · {date}
+        </summary>
+        <p>
+          Open-Meteo · Weather retrieved {formatDate(j.outputs?.asof)}.
+          Locations are samples, not ward boundaries.
+        </p>
+        {lines.map((l, i) => (
+          <p key={i}>{l}</p>
+        ))}
+        <a
+          href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
+          download={name + ".txt"}
+        >
+          Download assessment
+        </a>
+      </details>
+    );
+  }
   return (
-    <div data-testid="ai-operations-center" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* STEP 1: Simple Assistant & 3 Clear Actions */}
-      <section style={glassPanel}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: 22, color: "#FFFFFF" }}>How can I help with {city}?</h2>
-            <p style={{ margin: "4px 0 0", fontSize: 14, color: "#CBD5E1" }}>
-              Ask a question about heat in {city}, or start a cooling plan below.
-            </p>
-          </div>
-          <span
-            style={{
-              padding: "6px 14px",
-              borderRadius: 999,
-              fontSize: 12.5,
-              fontWeight: 700,
-              color: overallStatus.color,
-              background: overallStatus.bg,
-              border: `1px solid ${overallStatus.color}66`,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {overallStatus.label}
-          </span>
+    <div className="climate-center">
+      <header>
+        <div>
+          <small>HEATWISE / {city}</small>
+          <h2>Your climate assistant</h2>
+          <span role="status">{status}</span>
         </div>
-
-        {/* Question Bar */}
+        <select
+          aria-label="Activity area"
+          value={scope}
+          onChange={(e) => setScope(e.target.value === "city" ? "city" : "all")}
+        >
+          <option value="city">{city}</option>
+          <option value="all">All cities</option>
+        </select>
+      </header>
+      {bad && (
+        <p role="alert">
+          Some information is unavailable.{" "}
+          <button
+            onClick={() =>
+              [jobs, approvals, legacy, health].forEach((q) => void q.refetch())
+            }
+          >
+            Try again
+          </button>
+        </p>
+      )}
+      <div className="cl-stats">
+        {(
+          [
+            ["Completed", done.length, CheckCircle2],
+            ["In progress", activeJobs.length, Clock],
+            ["Awaiting your review", attention, AlertCircle],
+            ["Reports", reports.length + old.length, FileText],
+          ] as const
+        ).map(([text, n, Icon]) => (
+          <div key={text}>
+            <Icon size={19} />
+            <strong>{loading || bad ? "—" : n}</strong>
+            {text}
+          </div>
+        ))}
+      </div>
+      <small>Recent records · Up to 200 tasks and reviews in this view</small>
+      {feedback && <p role="status">{feedback.text}</p>}
+      <section className={attention ? "cl-review" : ""}>
+        <h3>Your attention needed</h3>
+        {approvals.isPending
+          ? "Checking reviews…"
+          : approvals.isError
+            ? "Reviews unavailable."
+            : !attention
+              ? "No decisions waiting."
+              : pendingApprovals.map((a) => {
+                  const plan = done.find((j) => j.outputs?.approval === a.id);
+                  return (
+                    <article key={a.id}>
+                      <b>{a.city} · Awaiting your review</b>
+                      <p>{friendlySummary(a.summary)}</p>
+                      {plan?.outputs?.lines?.map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                      {(
+                        ["approved", "changes_requested", "rejected"] as const
+                      ).map((decision, i) => (
+                        <button
+                          key={decision}
+                          disabled={decide.isPending}
+                          onClick={() => decide.mutate({ id: a.id, decision })}
+                        >
+                          {["Approve", "Request changes", "Reject"][i]}
+                        </button>
+                      ))}
+                    </article>
+                  );
+                })}
+      </section>
+      <section aria-live="polite">
+        <h3>Currently working on</h3>
+        {jobs.isPending
+          ? "Checking tasks…"
+          : jobs.isError
+            ? "Tasks unavailable."
+            : !busy
+              ? "No tasks in progress."
+              : run.isPending
+                ? "Starting your request…"
+                : ask.isPending
+                  ? "Looking up your question…"
+                  : decide.isPending
+                    ? "Saving your decision…"
+                    : null}
+        {activeJobs.map((j) => (
+          <article key={j.id}>
+            <b>
+              {title(j)} · {j.inputs?.city}
+            </b>
+            <p>
+              {j.status === "queued"
+                ? "Waiting to start"
+                : j.kind.startsWith("city_")
+                  ? j.progress === 50
+                    ? "City information collected. Next, " +
+                      label(j).toLowerCase() +
+                      "."
+                    : "Collecting city information. Next, " +
+                      label(j).toLowerCase() +
+                      "."
+                  : "Working on your request"}
+            </p>
+            {j.progress > 0 && (
+              <progress aria-label={title(j)} max={100} value={j.progress} />
+            )}
+          </article>
+        ))}
+      </section>
+      <h3>What would you like to do in {city}?</h3>
+      <div className="cl-actions">
+        {actions.map(([id, name, desc, Icon]) => (
+          <button
+            key={id}
+            disabled={
+              run.isPending ||
+              activeJobs.some(
+                (j) => j.inputs?.city === city && j.kind === "city_" + id,
+              )
+            }
+            onClick={() => run.mutate(id)}
+          >
+            <Icon />
+            <ArrowUpRight size={15} />
+            <b>{name}</b>
+            {desc}
+          </button>
+        ))}
+      </div>
+      <section>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            submitQuestion(question);
+            if (question.trim()) ask.mutate(question.trim());
           }}
-          style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}
         >
           <input
-            id="ops-question-input"
-            name="ops-question"
-            aria-label={`Ask a question about ${city}`}
-            placeholder={`Example: Why is ${city} hot and which areas need cooling first?`}
+            aria-label="Ask about your city"
+            placeholder={"Ask about heat in " + city}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            style={{
-              flex: 1,
-              minWidth: 240,
-              padding: "11px 14px",
-              borderRadius: 10,
-              fontSize: 14,
-              color: "#FFFFFF",
-              background: "rgba(15, 23, 42, 0.9)",
-              border: "1px solid rgba(148, 163, 184, 0.35)",
-            }}
           />
-          <button
-            type="submit"
-            disabled={ask.isPending}
-            style={{
-              padding: "11px 18px",
-              borderRadius: 10,
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: "pointer",
-              color: "#0F172A",
-              background: "#38BDF8",
-              border: "none",
-            }}
-          >
-            {ask.isPending ? "Thinking…" : "Ask"}
+          <button disabled={ask.isPending || !question.trim()}>
+            Ask Heatwise
           </button>
         </form>
-
-        {/* One-Click Example Questions */}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-          {[
-            `Why is ${city} hot?`,
-            `Which areas need cooling first?`,
-            `What cooling steps work best here?`,
-          ].map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => submitQuestion(prompt)}
-              style={{
-                padding: "5px 11px",
-                borderRadius: 999,
-                fontSize: 12,
-                color: "#E2E8F0",
-                background: "rgba(255, 255, 255, 0.06)",
-                border: "1px solid rgba(148, 163, 184, 0.25)",
-                cursor: "pointer",
-              }}
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
-
-        {/* Inline Answer */}
+        {ask.isError && (
+          <p role="alert">Something went wrong. Try asking again.</p>
+        )}
         {ask.data && (
-          <div
-            style={{
-              marginTop: 14,
-              padding: 14,
-              borderRadius: 10,
-              background: "rgba(15, 23, 42, 0.88)",
-              border: "1px solid rgba(56, 189, 248, 0.35)",
-              fontSize: 14,
-              lineHeight: 1.55,
-              color: "#F1F5F9",
-            }}
-          >
-            <div>{ask.data.answer}</div>
-            {ask.data.sources?.length > 0 && (
-              <details style={{ marginTop: 10 }}>
-                <summary style={{ cursor: "pointer", fontSize: 12, color: "#93C5FD" }}>
-                  View sources ({ask.data.sources.length})
-                </summary>
-                <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
-                  {ask.data.sources.map((s) => (
-                    <div
-                      key={s.id}
-                      style={{
-                        fontSize: 12,
-                        padding: 8,
-                        borderRadius: 6,
-                        background: "rgba(2, 6, 23, 0.6)",
-                        color: "#CBD5E1",
-                      }}
-                    >
-                      <strong style={{ color: "#FFFFFF" }}>{s.title}:</strong> {s.snippet}
-                    </div>
-                  ))}
-                </div>
-              </details>
-            )}
-          </div>
-        )}
-
-        {/* 3 Clear Primary Actions */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(148, 163, 184, 0.16)" }}>
-          <button
-            type="button"
-            disabled={createPlan.isPending}
-            onClick={() => createPlan.mutate()}
-            style={{
-              padding: "10px 16px",
-              borderRadius: 10,
-              fontSize: 13.5,
-              fontWeight: 700,
-              cursor: "pointer",
-              background: "rgba(168, 85, 247, 0.28)",
-              border: "1px solid rgba(216, 180, 254, 0.55)",
-              color: "#F5F3FF",
-            }}
-          >
-            {createPlan.isPending ? "Creating plan…" : "Create Cooling Plan"}
-          </button>
-          <a
-            href={`#/map?city=${encodeURIComponent(city)}`}
-            style={{
-              padding: "10px 16px",
-              borderRadius: 10,
-              fontSize: 13.5,
-              fontWeight: 600,
-              textDecoration: "none",
-              background: "rgba(255, 255, 255, 0.06)",
-              border: "1px solid rgba(148, 163, 184, 0.3)",
-              color: "#F1F5F9",
-            }}
-          >
-            Open Heat Map
-          </a>
-          <a
-            href={`#/reports?city=${encodeURIComponent(city)}`}
-            style={{
-              padding: "10px 16px",
-              borderRadius: 10,
-              fontSize: 13.5,
-              fontWeight: 600,
-              textDecoration: "none",
-              background: "rgba(255, 255, 255, 0.06)",
-              border: "1px solid rgba(148, 163, 184, 0.3)",
-              color: "#F1F5F9",
-            }}
-          >
-            Download Report
-          </a>
-        </div>
-
-        {feedback && (
-          <div
-            role="status"
-            style={{
-              marginTop: 12,
-              padding: "9px 12px",
-              borderRadius: 8,
-              fontSize: 13,
-              background:
-                feedback.tone === "err"
-                  ? "rgba(239, 68, 68, 0.2)"
-                  : "rgba(34, 197, 94, 0.16)",
-              border: `1px solid ${feedback.tone === "err" ? "rgba(252,165,165,0.45)" : "rgba(134,239,172,0.4)"}`,
-              color: "#F8FAFC",
-            }}
-          >
-            {feedback.text}
-          </div>
+          <>
+            <p>{ask.data.answer}</p>
+            <details>
+              <summary>Sources</summary>
+              {ask.data.sources?.map((v) => (
+                <p key={v.id}>
+                  {v.title} · {v.snippet}
+                </p>
+              ))}
+            </details>
+          </>
         )}
       </section>
-
-      {/* STEP 2: Single Clean Tabbed View (Defaults to Selected City Only) */}
-      <section style={glassPanel}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
-          <div role="tablist" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {(
-              [
-                { key: "review", label: "Needs Review", count: pendingApprovals.length, accent: "#FCD34D" },
-                { key: "activity", label: "Activity", count: activeJobs.length + Math.min(visibleJobs.length - activeJobs.length, 5), accent: "#93C5FD" },
-                { key: "decisions", label: "Saved Decisions", count: decidedApprovals.length, accent: "#86EFAC" },
-              ] as const
-            ).map((tab) => {
-              const selected = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveTab(tab.key)}
-                  style={{
-                    padding: "8px 14px",
-                    borderRadius: 9,
-                    fontSize: 13.5,
-                    fontWeight: selected ? 700 : 500,
-                    cursor: "pointer",
-                    color: selected ? "#FFFFFF" : "#CBD5E1",
-                    background: selected ? "rgba(56, 189, 248, 0.22)" : "transparent",
-                    border: selected ? "1px solid rgba(56, 189, 248, 0.55)" : "1px solid rgba(148, 163, 184, 0.2)",
-                  }}
-                >
-                  {tab.label}{" "}
-                  <span style={{ color: selected ? tab.accent : "#94A3B8", fontWeight: 700 }}>({tab.count})</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
-            <button
-              type="button"
-              onClick={() => setScope("city")}
-              style={{
-                padding: "5px 11px",
-                borderRadius: 7,
-                cursor: "pointer",
-                fontWeight: scope === "city" ? 700 : 500,
-                color: scope === "city" ? "#FFFFFF" : "#94A3B8",
-                background: scope === "city" ? "rgba(255,255,255,0.14)" : "transparent",
-                border: "1px solid rgba(148,163,184,0.25)",
-              }}
-            >
-              {city} only
-            </button>
-            <button
-              type="button"
-              onClick={() => setScope("all")}
-              style={{
-                padding: "5px 11px",
-                borderRadius: 7,
-                cursor: "pointer",
-                fontWeight: scope === "all" ? 700 : 500,
-                color: scope === "all" ? "#FFFFFF" : "#94A3B8",
-                background: scope === "all" ? "rgba(255,255,255,0.14)" : "transparent",
-                border: "1px solid rgba(148,163,184,0.25)",
-              }}
-            >
-              All cities
-            </button>
-          </div>
-        </div>
-
-        {/* TAB 1: NEEDS REVIEW */}
-        {activeTab === "review" && (
-          <div data-testid="ops-attention-needed" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {approvals.isLoading && <p style={{ margin: 0, color: "#CBD5E1" }}>Loading items to review…</p>}
-            {!approvals.isLoading && pendingApprovals.length === 0 && (
-              <div style={{ padding: 14, borderRadius: 10, background: "rgba(34,197,94,0.1)", border: "1px solid rgba(134,239,172,0.28)", color: "#E2E8F0", fontSize: 13.5 }}>
-                Nothing needs your review for <strong>{scope === "city" ? city : "any city"}</strong> right now.
-                {scope === "city" && otherCityPendingCount > 0 && (
-                  <>
-                    {" "}
-                    <button
-                      type="button"
-                      onClick={() => setScope("all")}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#7DD3FC",
-                        textDecoration: "underline",
-                        cursor: "pointer",
-                        padding: 0,
-                        fontSize: 13.5,
-                      }}
-                    >
-                      View {otherCityPendingCount} item{otherCityPendingCount === 1 ? "" : "s"} from other cities
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-            {pendingApprovals.map((a) => (
-              <div
-                key={a.id}
-                style={{
-                  padding: 14,
-                  borderRadius: 10,
-                  background: "rgba(15, 23, 42, 0.78)",
-                  border: "1px solid rgba(252, 211, 77, 0.4)",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 12,
-                }}
+      <div className="cl-columns">
+        <section>
+          <h3>Reports and history</h3>
+          {loading
+            ? "Loading history…"
+            : bad
+              ? "Some records may be unavailable."
+              : !done.length && !old.length && !decidedApprovals.length
+                ? "No saved assessments yet."
+                : null}
+          {reports.map(results)}
+          {old.map((r) => (
+            <p key={r.id}>
+              <a
+                href={"/api/reports/" + encodeURIComponent(r.id) + "/markdown"}
               >
-                <div>
-                  <div style={{ fontSize: 14.5, fontWeight: 700, color: "#FFFFFF" }}>
-                    {a.city} · Cooling Plan
-                  </div>
-                  <div style={{ fontSize: 13, color: "#CBD5E1", marginTop: 2 }}>
-                    {friendlySummary(a.summary)} · <span style={{ color: "#94A3B8" }}>{formatDate(a.created_at)}</span>
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    disabled={decide.isPending}
-                    onClick={() => decide.mutate({ id: a.id, decision: "approved" })}
-                    style={{ padding: "7px 14px", borderRadius: 8, fontWeight: 700, cursor: "pointer", background: "rgba(34,197,94,0.28)", border: "1px solid #86EFAC", color: "#ECFDF5" }}
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    disabled={decide.isPending}
-                    onClick={() => decide.mutate({ id: a.id, decision: "changes_requested" })}
-                    style={{ padding: "7px 14px", borderRadius: 8, fontWeight: 600, cursor: "pointer", background: "rgba(245,158,11,0.2)", border: "1px solid #FCD34D", color: "#FFFBEB" }}
-                  >
-                    Ask for Changes
-                  </button>
-                  <button
-                    type="button"
-                    disabled={decide.isPending}
-                    onClick={() => decide.mutate({ id: a.id, decision: "rejected" })}
-                    style={{ padding: "7px 14px", borderRadius: 8, fontWeight: 600, cursor: "pointer", background: "rgba(239,68,68,0.2)", border: "1px solid #FCA5A5", color: "#FEF2F2" }}
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* TAB 2: UNIFIED ACTIVITY */}
-        {activeTab === "activity" && (
-          <div data-testid="ops-recent-activities" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {visibleJobs.length === 0 ? (
-              <p style={{ margin: 0, color: "#CBD5E1", fontSize: 13.5 }}>
-                No recent tasks for {scope === "city" ? city : "any city"} yet.
-              </p>
-            ) : (
-              [...activeJobs, ...visibleJobs.filter((j) => j.status !== "queued" && j.status !== "running").slice(0, 6)].map((j) => (
-                <div
-                  key={j.id}
-                  style={{
-                    padding: "11px 14px",
-                    borderRadius: 10,
-                    background: "rgba(15, 23, 42, 0.72)",
-                    border: "1px solid rgba(148, 163, 184, 0.2)",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: "#F1F5F9" }}>
-                      {friendlyJobTitle(j.kind)}{j.inputs?.city ? ` · ${j.inputs.city}` : ""}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color:
-                          j.status === "failed" || j.status === "error"
-                            ? "#FCA5A5"
-                            : j.status === "queued" || j.status === "running"
-                              ? "#93C5FD"
-                              : "#86EFAC",
-                      }}
-                    >
-                      {friendlyStatus(j.status)} · {formatDate(j.updated_at || j.created_at)}
-                    </span>
-                  </div>
-                  {typeof j.progress === "number" && j.progress > 0 && (j.status === "queued" || j.status === "running") && (
-                    <div style={{ marginTop: 8, height: 5, borderRadius: 999, background: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
-                      <div style={{ width: `${Math.min(100, j.progress)}%`, height: "100%", background: "#38BDF8" }} />
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {/* TAB 3: SAVED DECISIONS */}
-        {activeTab === "decisions" && (
-          <div data-testid="ops-reports-history" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {decidedApprovals.length === 0 ? (
-              <p style={{ margin: 0, color: "#CBD5E1", fontSize: 13.5 }}>
-                No saved decisions for {scope === "city" ? city : "any city"} yet.
-              </p>
-            ) : (
-              decidedApprovals.slice(0, 8).map((a) => (
-                <div
-                  key={a.id}
-                  style={{
-                    padding: "11px 14px",
-                    borderRadius: 10,
-                    background: "rgba(15, 23, 42, 0.72)",
-                    border: "1px solid rgba(148, 163, 184, 0.2)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 10,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <div>
-                    <strong style={{ fontSize: 13.5, color: "#F1F5F9" }}>{a.city} · {friendlySummary(a.summary)}</strong>
-                    <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>{formatDate(a.decided_at || a.created_at)}</div>
-                  </div>
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: a.status === "approved" ? "#86EFAC" : a.status === "rejected" ? "#FCA5A5" : "#FCD34D",
-                    }}
-                  >
-                    {friendlyStatus(a.status)}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Quiet Footer: More Pages + Collapsed Technical Details */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, fontSize: 12.5, color: "#CBD5E1", padding: "0 4px" }}>
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-          <span>Jump to:</span>
-          <a href={`#/prediction?city=${encodeURIComponent(city)}`} style={{ color: "#7DD3FC", textDecoration: "none" }}>Heat Analytics</a>
-          <a href={`#/environmental?city=${encodeURIComponent(city)}`} style={{ color: "#7DD3FC", textDecoration: "none" }}>Environmental Drivers</a>
-          <a href={`#/risk?city=${encodeURIComponent(city)}`} style={{ color: "#7DD3FC", textDecoration: "none" }}>Heat Risk</a>
-          <a href={`#/simulator?city=${encodeURIComponent(city)}`} style={{ color: "#7DD3FC", textDecoration: "none" }}>3D Cooling Preview</a>
-        </div>
-
-        <details style={{ color: "#94A3B8" }}>
-          <summary style={{ cursor: "pointer" }}>Advanced System Details</summary>
-          <div style={{ marginTop: 8, padding: 12, borderRadius: 10, background: "rgba(6, 16, 36, 0.9)", border: "1px solid rgba(148,163,184,0.22)", minWidth: 260 }}>
-            <div style={{ marginBottom: 6 }}>
-              Status: <strong style={{ color: "#F1F5F9" }}>{health.data?.status ?? (health.isError ? "unreachable" : "checking…")}</strong> · Modules: <strong style={{ color: "#F1F5F9" }}>{registry.data?.modules?.length ?? 0}</strong>
-            </div>
-            {(registry.data?.modules ?? []).map((m) => (
-              <div key={m.module} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "2px 0", fontSize: 11.5 }}>
-                <span>{m.module}</span>
-                <span style={{ color: m.status === "ready" ? "#86EFAC" : "#FCD34D" }}>{m.status}</span>
-              </div>
-            ))}
-          </div>
-        </details>
+                Download demonstration report · {r.city} · {formatDate(r.date)}
+              </a>
+            </p>
+          ))}
+          {done.filter((j) => j.kind !== "city_report").map(results)}
+          {decidedApprovals.map((a) => (
+            <details key={a.id}>
+              <summary>
+                {a.city} · {friendlyStatus(a.status)} ·{" "}
+                {formatDate(a.decided_at)}
+              </summary>
+              {friendlySummary(a.summary)}
+            </details>
+          ))}
+          {failed.map((j) => (
+            <p key={j.id}>
+              {title(j)} · {j.inputs?.city} · Something went wrong. Try again.
+            </p>
+          ))}
+        </section>
+        <section>
+          <h3>Recent activities</h3>
+          {!timeline.length && !loading && !bad && "No recent activity."}
+          {timeline.slice(0, 12).map((v, i) => (
+            <article key={i}>
+              <small>{formatDate(v.at)}</small>
+              <div>{v.text}</div>
+            </article>
+          ))}
+        </section>
       </div>
+      <details>
+        <summary>Advanced System Details</summary>
+        <pre>
+          {JSON.stringify(
+            { health: health.data, registry: registry.data, jobs: visibleJobs },
+            null,
+            2,
+          )}
+        </pre>
+      </details>
     </div>
   );
 };
