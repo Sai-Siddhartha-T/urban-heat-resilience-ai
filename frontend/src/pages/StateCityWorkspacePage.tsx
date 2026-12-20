@@ -559,6 +559,68 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
+          {page === "optimizer" && (
+            <article className="card" data-testid="optimizer-action-plan" style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                <div>
+                  <h2 style={{ margin: 0, color: "#86EFAC" }}>{ws.city} · City-Level Optimization Action Plan</h2>
+                  <p className="muted" style={{ margin: "3px 0 0", fontSize: 12 }}>
+                    Converts hotspot detection, environmental drivers &amp; risk intelligence into a combined, constraint-checked cooling implementation plan powered by <strong>OR-Tools CP-SAT</strong>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await request("/approvals", {
+                        city: ws.city,
+                        workflow_id: `opt-${ws.city.toLowerCase().replace(/\s+/g, "-")}`,
+                        summary: `Review proposed cooling optimization plan for ${ws.city} (${ws.geospatial_optimization.recommendations.length} ranked interventions).`,
+                        evidence: {
+                          top_intervention: ws.geospatial_optimization.recommendations[0]?.intervention,
+                          target_sector: ws.geospatial_optimization.recommendations[0]?.target_sector,
+                        },
+                      });
+                      alert(`Submitted ${ws.city} optimization plan to HITL Approvals (check AI & Jobs Status drawer).`);
+                    } catch {
+                      alert("Could not submit approval request.");
+                    }
+                  }}
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: 8,
+                    fontWeight: 700,
+                    fontSize: 12,
+                    cursor: "pointer",
+                    border: "1px solid #86EFAC",
+                    background: "rgba(34,197,94,0.18)",
+                    color: "#ECFDF5",
+                  }}
+                >
+                  Submit Plan for Approval
+                </button>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 10, marginTop: 12, fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(34,197,94,0.08)", border: "1px solid rgba(134,239,172,0.32)" }}>
+                  <div className="muted" style={{ fontSize: 11 }}>Ranked Interventions</div>
+                  <strong style={{ fontSize: 18 }}>{ws.geospatial_optimization.recommendations.length}</strong>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.32)" }}>
+                  <div className="muted" style={{ fontSize: 11 }}>Top Priority Target</div>
+                  <strong>{ws.geospatial_optimization.recommendations[0]?.target_sector || ws.city}</strong>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.32)" }}>
+                  <div className="muted" style={{ fontSize: 11 }}>Constraint Mode</div>
+                  <strong>Physical &amp; Water Limits</strong>
+                </div>
+                <div style={{ padding: 10, borderRadius: 8, background: "rgba(192,132,252,0.08)", border: "1px solid rgba(192,132,252,0.32)" }}>
+                  <div className="muted" style={{ fontSize: 11 }}>Optimizer Engine</div>
+                  <strong>OR-Tools CP-SAT</strong>
+                </div>
+              </div>
+            </article>
+          )}
+
           {page === "risk" && (ws.people_risk ? <PeopleRisk data={ws.people_risk}/> : <p>Risk assessment incomplete. Forecast grid unavailable.</p>)}
           {page === "environmental" && (
             <article className="card" data-testid="environmental-drivers-hero" style={{ marginBottom: 14 }}>
