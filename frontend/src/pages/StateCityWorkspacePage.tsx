@@ -618,6 +618,37 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   <strong>OR-Tools CP-SAT</strong>
                 </div>
               </div>
+              <div className="observation-table" data-testid="optimizer-priority-locations" style={{ marginTop: 14 }}>
+                <h3 style={{ margin: "0 0 6px" }}>1. Priority Locations ({ws.city})</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Neighbourhood Sector</th>
+                      <th>Apparent °C</th>
+                      <th>Heat Priority</th>
+                      <th>Exposure / Vulnerability</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...ws.realtime_map.sectors]
+                      .sort((a, b) => (b.apparent_temperature_c ?? -99) - (a.apparent_temperature_c ?? -99))
+                      .map((s, idx) => (
+                        <tr key={s.id}>
+                          <td>#{idx + 1}</td>
+                          <td><strong>{s.name}</strong></td>
+                          <td>{s.apparent_temperature_c != null ? `${s.apparent_temperature_c.toFixed(1)} °C` : "N/A"}</td>
+                          <td style={{ fontWeight: 700, color: s.is_hotspot ? "#FCA5A5" : "#86EFAC" }}>
+                            {s.is_hotspot ? "PRIORITY" : "STANDARD"}
+                          </td>
+                          <td className="muted">
+                            {ws.deep_city ? "WorldPop 2020 · Socioeconomic pending" : "Census / vulnerability layer pending"}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </article>
           )}
 
