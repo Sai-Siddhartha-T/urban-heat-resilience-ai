@@ -750,6 +750,59 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   Ranges above are illustrative planning sensitivities — run <code>POST /api/optimization/run</code> with verified site limits for solver-certified allocations.
                 </p>
               </div>
+              <div style={{ marginTop: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 8 }}>
+                  <h3 style={{ margin: 0 }}>7. Implementation Roadmap ({ws.city})</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const plan = {
+                        city: ws.city,
+                        generated_at: new Date().toISOString(),
+                        recommendations: ws.geospatial_optimization.recommendations,
+                        priority_sectors: ws.realtime_map.sectors.map((s) => ({
+                          name: s.name,
+                          apparent_temperature_c: s.apparent_temperature_c,
+                          is_hotspot: s.is_hotspot,
+                        })),
+                        disclaimer: "Illustrative planning sensitivities; verify parcel ownership, structural roof loads & water availability locally before execution.",
+                      };
+                      const blob = new Blob([JSON.stringify(plan, null, 2)], { type: "application/json" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `${ws.city.toLowerCase().replace(/\s+/g, "-")}-implementation-plan.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: 8,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      border: "1px solid #60A5FA",
+                      background: "rgba(59,130,246,0.18)",
+                      color: "#EFF6FF",
+                    }}
+                  >
+                    Download Implementation Plan (.json)
+                  </button>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8, fontSize: 12 }}>
+                  {[
+                    { phase: "Phase 1 · Immediate (0–6 mo)", focus: "Cool roofs on dense priority hotspots & heat alerts", res: "Reflective coatings, roof-access crews, public alert channels" },
+                    { phase: "Phase 2 · Near-Term (6–18 mo)", focus: "Native street-tree corridors & reflective pavements", res: "Saplings, soil pits, irrigation tankers, road-resurfacing units" },
+                    { phase: "Phase 3 · Long-Term (18–36 mo)", focus: "Urban pocket parks, green roofs & water-body restoration", res: "Municipal parcels, structural assessments, stormwater buffers" },
+                  ].map((rm) => (
+                    <div key={rm.phase} style={{ padding: 10, borderRadius: 8, background: "rgba(16, 48, 96, 0.28)", border: "1px solid rgba(96, 165, 250, 0.28)" }}>
+                      <strong style={{ color: "#93C5FD" }}>{rm.phase}</strong>
+                      <div style={{ marginTop: 3 }}>{rm.focus}</div>
+                      <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>Resources: {rm.res}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </article>
           )}
 
