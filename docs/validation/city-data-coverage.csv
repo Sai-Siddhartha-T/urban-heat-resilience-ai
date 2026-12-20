@@ -1,0 +1,37 @@
+city,state,id,product_id_prefix,has_landsat_tif,crs,bands,lst_valid_pct,boundary_registered,boundary_sha256_verified,wards,has_worldpop_risk,has_osm_sites,has_worldcover_tif,readiness_status
+Ahmedabad,Gujarat,gj-ahmedabad,57ede117264b,True,EPSG:32643,4,100.0,True,True,48,True,True,True,Ready for analysis
+Mumbai,Maharashtra,mh-mumbai,b62040f6ed47,True,EPSG:32643,4,100.0,True,True,24,True,False,False,Ready for analysis
+Jaipur,Rajasthan,rj-jaipur,f19c008e0585,True,EPSG:32643,4,100.0,False,False,,True,True,False,Boundary unverified
+Panaji,Goa,ga-panaji,c8f4c9f6e480,True,EPSG:32643,4,100.0,True,True,30,True,False,False,Ready for analysis
+Daman,Dadra & Nagar Haveli and Daman & Diu,dn-silvassa,078d3e3be22f,True,EPSG:32643,4,100.0,True,True,15,True,False,False,Ready for analysis
+Delhi,NCT of Delhi,dl-delhi,9db217994eba,True,EPSG:32643,4,100.0,False,False,,True,True,True,Boundary unverified
+Gurugram,Haryana,hr-chandigarh,c011b0037404,True,EPSG:32643,4,100.0,True,True,36,True,True,False,Ready for analysis
+Ludhiana,Punjab,pb-ludhiana,e264c08bf10e,True,EPSG:32643,4,100.0,False,False,,True,True,False,Boundary unverified
+Lucknow,Uttar Pradesh,up-lucknow,8aa1af2c7cea,True,EPSG:32644,4,100.0,True,True,110,True,True,False,Ready for analysis
+Dehradun,Uttarakhand,uk-dehradun,4e80fcded99b,True,EPSG:32644,4,100.0,True,True,100,True,True,False,Ready for analysis
+Shimla,Himachal Pradesh,hp-shimla,7b02055ec1ec,True,EPSG:32643,4,100.0,True,True,34,True,True,False,Ready for analysis
+Srinagar,Jammu & Kashmir,jk-srinagar,b55293d709f8,True,EPSG:32643,4,100.0,True,True,74,True,True,False,Ready for analysis
+Leh,Ladakh,la-leh,5197e47bbddf,True,EPSG:32643,4,100.0,False,False,,True,True,False,Boundary unverified
+Chandigarh,Chandigarh,ch-chandigarh,5b7f9557c2b9,True,EPSG:32643,4,100.0,True,True,35,True,True,False,Ready for analysis
+Bhopal,Madhya Pradesh,mp-bhopal,7678c543d495,True,EPSG:32643,4,100.0,True,True,85,True,True,False,Ready for analysis
+Raipur,Chhattisgarh,cg-raipur,d186b5054f18,True,EPSG:32644,4,100.0,False,False,,True,True,False,Boundary unverified
+Kolkata,West Bengal,wb-kolkata,2fc974c2a0b0,True,EPSG:32645,4,100.0,True,True,34,True,False,False,Ready for analysis
+Patna,Bihar,br-patna,577f3c081a73,True,EPSG:32645,4,100.0,True,True,75,True,True,False,Ready for analysis
+Ranchi,Jharkhand,jh-ranchi,68317a5af114,True,EPSG:32645,4,100.0,True,True,53,True,True,False,Ready for analysis
+Bhubaneswar,Odisha,od-bhubaneswar,1fd107615627,True,EPSG:32645,4,100.0,True,True,67,True,False,False,Ready for analysis
+Hyderabad,Telangana,tg-hyderabad,458df40590c8,True,EPSG:32644,4,100.0,False,False,,True,False,True,Boundary unverified
+Bengaluru,Karnataka,ka-bengaluru,2baef28b38a9,True,EPSG:32643,4,100.0,False,False,,True,True,False,Boundary unverified
+Chennai,Tamil Nadu,tn-chennai,cd098e6fc290,True,EPSG:32644,4,100.0,True,True,200,True,True,False,Ready for analysis
+Kochi,Kerala,kl-kochi,721823490523,True,EPSG:32643,4,100.0,True,True,76,True,False,False,Ready for analysis
+Vijayawada,Andhra Pradesh,ap-vijayawada,23f441d7adf9,True,EPSG:32644,4,100.0,False,False,,True,True,False,Boundary unverified
+Puducherry,Puducherry,py-puducherry,25f061aef3ca,True,EPSG:32644,4,100.0,True,True,33,True,True,False,Ready for analysis
+Sri Vijaya Puram,Andaman & Nicobar Islands,an-portblair,6871b67b79bf,True,EPSG:32646,4,100.0,False,False,,True,False,False,Boundary unverified
+Kavaratti,Lakshadweep,ld-kavaratti,4d4868b77430,True,EPSG:32643,4,100.0,False,False,,True,True,False,Boundary unverified
+Guwahati,Assam,as-guwahati,48a2cf7f15a8,True,EPSG:32646,4,100.0,False,False,,True,False,False,Boundary unverified
+Gangtok,Sikkim,sk-gangtok,a8391fe260c4,True,EPSG:32645,4,100.0,True,True,19,True,False,False,Ready for analysis
+Shillong,Meghalaya,ml-shillong,d8585b035bb2,True,EPSG:32646,4,100.0,False,False,,True,False,False,Boundary unverified
+Imphal,Manipur,mn-imphal,272f50c054be,True,EPSG:32646,4,100.0,False,False,,True,True,False,Boundary unverified
+Aizawl,Mizoram,mz-aizawl,ea66b39d847e,True,EPSG:32646,4,100.0,False,False,,True,True,False,Boundary unverified
+Kohima,Nagaland,nl-kohima,9f4ec804e10c,True,EPSG:32646,4,100.0,False,False,,True,True,False,Boundary unverified
+Agartala,Tripura,tr-agartala,5c1a4996218d,True,EPSG:32646,4,100.0,True,True,51,True,True,False,Ready for analysis
+Itanagar,Arunachal Pradesh,ar-itanagar,547fbc70ac50,True,EPSG:32646,4,100.0,False,False,,True,True,False,Boundary unverified
