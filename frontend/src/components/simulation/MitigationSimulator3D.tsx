@@ -1,3 +1,6 @@
+import brick from "./materials/brick_wall_001.jpg";
+import clay from "./materials/clay_plaster.jpg";
+import blue from "./materials/blue_plaster_wall.jpg";
 import asphaltUrl from "./materials/asphalt_02.jpg";
 import concreteUrl from "./materials/concrete_wall_007.jpg";
 import tileUrl from "./materials/pavement_02.jpg";
@@ -11,7 +14,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { interventions } from "./plan";
 import "./block.css";
 type XY = [number, number];
-type Building = { pts: XY[]; prior?: number; h: number | null };
+type Building = {
+  sourceHeight?: [number, string, number];
+  pts: XY[];
+  prior?: number;
+  h: number | null;
+};
 type Block = {
   city: string;
   lat: number;
@@ -21,6 +29,8 @@ type Block = {
   reference: { product: string; maximum: number; name: string };
   soil: (number | null)[];
   well: null | { km: number; date: string; depth: number };
+  crowns?: [number, number, number][];
+  treeNodes?: [number, number, number][];
   canopy?: XY[];
   lamps?: XY[];
   planting?: XY[];
@@ -55,6 +65,7 @@ function makeFacadeTexture(
   trimColor: string,
   cols: number,
   rows: number,
+  finish: string,
   glassStyle = false,
 ): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -104,6 +115,32 @@ function makeFacadeTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  // Blend photographic masonry under the window frames.
+  const photo = new Image();
+  photo.onload = () => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, c.width, c.height);
+    for (let r = 0; r < rows; r++)
+      for (let col = 0; col < cols; col++) {
+        const inset = glassStyle ? 2 : cols + (base.charCodeAt(2) % 8);
+        const x = col * cw + inset,
+          y = r * rh + (glassStyle ? 5 : 8),
+          w = cw - inset * 2,
+          h = rh - (glassStyle ? 7 : 14 + inset);
+        ctx.fillStyle = "rgba(230,235,232,.52)";
+        ctx.fillRect(x + w * 0.55, y, 1.25, h);
+        ctx.fillRect(x - 1, y + h, w + 2, 1.5);
+        ctx.rect(x, y, w, h);
+      }
+    ctx.clip("evenodd");
+    ctx.globalAlpha = 0.6;
+    for (let y = 0; y < 512; y += 128)
+      for (let x = 0; x < 256; x += 128) ctx.drawImage(photo, x, y, 128, 128);
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+  photo.src = finish;
   return tex;
 }
 
@@ -207,7 +244,12 @@ function buildSurface(
       m,
     );
   };
-  const trees: XY[] = proposal ? [] : [...(data.canopy ?? [])];
+  const nodes = data.treeNodes ?? [];
+  const trees: XY[] = proposal
+    ? []
+    : data.crowns
+      ? [...nodes, ...data.crowns].map(([x, z]) => [x, z])
+      : [...(data.canopy ?? [])];
   const existing = trees.length;
   const planting = data.planting ?? [];
   const count = Math.ceil((planting.length * (mix.trees || 0)) / 100);
@@ -287,7 +329,15 @@ function buildSurface(
         ["#dfd7cb", "#475764", "#988574"],
         ["#e5c895", "#244357", "#fff0d4"],
       ].map(([base, glass, trim], i) => {
-        const map = makeFacadeTexture(base, glass, trim, 5, 8, i === 2);
+        const map = makeFacadeTexture(
+          base,
+          glass,
+          trim,
+          5,
+          8,
+          [clay, brick, blue, concreteUrl, clay, brick][i],
+          i === 2,
+        );
         map.repeat.set(1 / 14, 1 / 25);
         map.anisotropy = 8;
         return new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide });
@@ -335,9 +385,9 @@ function buildSurface(
   const green = material(0x60a659),
     cool = material(0xf7fcff),
     trim = material(0xe6dccc);
-  data.buildings.forEach(({ pts, h, prior }, i) => {
+  data.buildings.forEach(({ pts, h, prior, sourceHeight }, i) => {
     if (pts.length < 3) return;
-    const height = h ?? prior ?? 4;
+    const height = h ?? prior ?? sourceHeight?.[0] ?? 4;
     const outline = shapeOf(pts);
     if (proposal) {
       const portion =
@@ -480,19 +530,31 @@ function buildSurface(
       trees.length * 4,
     );
     trees.forEach(([x, z], i) => {
-      trunk.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 2.5, z));
-      const size = 0.72 + Math.abs(Math.sin(x * 3 + z)) * 0.55;
+      const treeH =
+        i < existing ? (data.crowns?.[i - nodes.length]?.[2] ?? 9) : 9;
+      const scale = treeH / 9;
+      trunk.setMatrixAt(
+        i,
+        new THREE.Matrix4()
+          .makeScale(Math.sqrt(scale), scale, Math.sqrt(scale))
+          .setPosition(x, 2.5 * scale, z),
+      );
+      const size =
+        (0.72 + Math.abs(Math.sin(x * 3 + z)) * 0.55) *
+        Math.min(1.4, Math.sqrt(scale));
       for (let j = 0; j < 4; j++) {
         const angle = j * 2.094 + x,
           r = j === 3 ? 0 : 1.42 * size;
         const m = new THREE.Matrix4()
           .makeRotationY(angle)
-          .scale(new THREE.Vector3(size, size * (j === 3 ? 1.16 : 0.86), size));
+          .scale(
+            new THREE.Vector3(size, scale * (j === 3 ? 1.16 : 0.86), size),
+          );
         crown.setMatrixAt(
           i * 4 + j,
           m.setPosition(
             x + Math.cos(angle) * r,
-            4.9 + (j === 3 ? 1.9 : 0) * size,
+            4.9 * scale + (j === 3 ? 1.9 : 0) * size,
             z + Math.sin(angle) * r,
           ),
         );
@@ -862,6 +924,7 @@ export const MitigationSimulator3D: React.FC<{
       Math.abs(b.lon - site.lon) < 0.00001);
   const mix = allocation ?? draft;
   const sliders = saved ?? mix;
+  const extra = b.buildings.filter((v) => v.sourceHeight).length;
   const prior = b.buildings.filter((v) => v.prior != null).length;
   const heights = b.buildings.filter((v) => v.h != null).length;
   return (
@@ -921,8 +984,9 @@ export const MitigationSimulator3D: React.FC<{
       />
       <div className="live-tools">
         <div>
-          <strong>Live 3D preview</strong> · {b.canopy?.length ?? 0} mapped
-          canopy cells · bright green shows proposed planting
+          <strong>Live 3D preview</strong> · {b.treeNodes?.length ?? 0} mapped
+          trees · {b.crowns?.length ?? 0} estimated crowns · bright green shows
+          proposed planting
         </div>
         {onPreview && (
           <button
@@ -966,11 +1030,14 @@ export const MitigationSimulator3D: React.FC<{
           <b>01 · Built environment</b>
           <p>
             {heights} modelled heights (2023) · {prior} earlier estimates
-            (2020–22) · {b.buildings.length - heights - prior} footprints drawn
-            at an assumed 4 m. Mapped water outlines may include dry riverbeds.
-            Canopy symbols represent 10 m WorldCover or Dynamic World cells, not
-            surveyed trees. Poly Haven textures, lamps, façades, roof fixtures,
-            road markings, widths and proposed placements are illustrative.
+            (2020–22) · {extra} additional height records ·{" "}
+            {b.buildings.length - heights - prior - extra} footprints drawn at
+            an assumed 4 m. Mapped water outlines may include dry riverbeds.
+            Additional heights use matched OSM tags or 2016–23 satellite
+            estimates. Tree points come from OSM and estimated crown peaks from
+            Meta/WRI CHMv2. These are not surveyed inventories. Poly Haven
+            textures, lamps, façades, roof fixtures, road markings, widths and
+            proposed placements are illustrative.
           </p>
         </div>
         <div>
