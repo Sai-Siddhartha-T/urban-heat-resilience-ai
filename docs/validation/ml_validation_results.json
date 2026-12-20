@@ -1,0 +1,898 @@
+{
+  "random_state": 42,
+  "features": [
+    "ndvi",
+    "ndbi"
+  ],
+  "target": "lst_c",
+  "spatial_holdout": {
+    "Ahmedabad": {
+      "product_id": "57ede117264b2eaf903ee7dcb936fdb6a5bf34947a6778449e20821140962521",
+      "period": null,
+      "latest_valid_acquisition": null,
+      "total_valid_pixels": 516680,
+      "train_n": 2403,
+      "test_n": 1206,
+      "buffer_dropped_n": 391,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 2.2106,
+            "rmse": 2.9277,
+            "r2": 0.0,
+            "bias": 0.0,
+            "residual_std": 2.9283,
+            "p50_abs_err": 1.724,
+            "p90_abs_err": 4.7186
+          },
+          "spatial_test": {
+            "mae": 2.2496,
+            "rmse": 2.8969,
+            "r2": -0.3973,
+            "bias": -1.5446,
+            "residual_std": 2.4517,
+            "p50_abs_err": 1.7991,
+            "p90_abs_err": 4.836
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 1.5183,
+            "rmse": 2.0273,
+            "r2": 0.5205,
+            "bias": -0.0,
+            "residual_std": 2.0277,
+            "p50_abs_err": 1.2407,
+            "p90_abs_err": 3.099
+          },
+          "spatial_test": {
+            "mae": 1.7475,
+            "rmse": 2.238,
+            "r2": 0.166,
+            "bias": -1.0917,
+            "residual_std": 1.9545,
+            "p50_abs_err": 1.3937,
+            "p90_abs_err": 3.709
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 1.5387,
+            "rmse": 2.0451,
+            "r2": 0.512,
+            "bias": 0.0,
+            "residual_std": 2.0455,
+            "p50_abs_err": 1.2717,
+            "p90_abs_err": 3.1066
+          },
+          "spatial_test": {
+            "mae": 1.7585,
+            "rmse": 2.2476,
+            "r2": 0.1588,
+            "bias": -1.1023,
+            "residual_std": 1.9596,
+            "p50_abs_err": 1.3953,
+            "p90_abs_err": 3.7477
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 0.8188,
+            "rmse": 1.1674,
+            "r2": 0.841,
+            "bias": 0.0004,
+            "residual_std": 1.1677,
+            "p50_abs_err": 0.5956,
+            "p90_abs_err": 1.811
+          },
+          "spatial_test": {
+            "mae": 1.8437,
+            "rmse": 2.3196,
+            "r2": 0.1041,
+            "bias": -1.0678,
+            "residual_std": 2.0601,
+            "p50_abs_err": 1.5289,
+            "p90_abs_err": 3.8679
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 1.3583,
+            "rmse": 1.821,
+            "r2": 0.6131,
+            "bias": 0.001,
+            "residual_std": 1.8214,
+            "p50_abs_err": 1.0989,
+            "p90_abs_err": 2.8282
+          },
+          "spatial_test": {
+            "mae": 1.7603,
+            "rmse": 2.2473,
+            "r2": 0.1591,
+            "bias": -1.1083,
+            "residual_std": 1.9559,
+            "p50_abs_err": 1.4413,
+            "p90_abs_err": 3.7488
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 1.3846,
+            "rmse": 1.8631,
+            "r2": 0.5951,
+            "bias": -0.0,
+            "residual_std": 1.8634,
+            "p50_abs_err": 1.1196,
+            "p90_abs_err": 2.8697
+          },
+          "spatial_test": {
+            "mae": 1.7609,
+            "rmse": 2.2498,
+            "r2": 0.1572,
+            "bias": -1.1254,
+            "residual_std": 1.9489,
+            "p50_abs_err": 1.4196,
+            "p90_abs_err": 3.783
+          }
+        }
+      }
+    },
+    "Delhi": {
+      "product_id": "9db217994ebad91ac64ac43168922a8b08d22016ab17f4e4832f2d7575932493",
+      "period": null,
+      "latest_valid_acquisition": null,
+      "total_valid_pixels": 358139,
+      "train_n": 2410,
+      "test_n": 1202,
+      "buffer_dropped_n": 388,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 2.2073,
+            "rmse": 2.7826,
+            "r2": 0.0,
+            "bias": -0.0,
+            "residual_std": 2.7832,
+            "p50_abs_err": 1.828,
+            "p90_abs_err": 4.5887
+          },
+          "spatial_test": {
+            "mae": 3.7512,
+            "rmse": 4.7971,
+            "r2": -1.2918,
+            "bias": 3.6015,
+            "residual_std": 3.1701,
+            "p50_abs_err": 3.1453,
+            "p90_abs_err": 7.8806
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 1.2939,
+            "rmse": 1.6758,
+            "r2": 0.6373,
+            "bias": -0.0,
+            "residual_std": 1.6761,
+            "p50_abs_err": 1.0632,
+            "p90_abs_err": 2.6958
+          },
+          "spatial_test": {
+            "mae": 2.5953,
+            "rmse": 4.0772,
+            "r2": -0.6555,
+            "bias": 1.909,
+            "residual_std": 3.6041,
+            "p50_abs_err": 1.4467,
+            "p90_abs_err": 7.6262
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 1.3253,
+            "rmse": 1.7017,
+            "r2": 0.626,
+            "bias": -0.0,
+            "residual_std": 1.702,
+            "p50_abs_err": 1.0908,
+            "p90_abs_err": 2.7431
+          },
+          "spatial_test": {
+            "mae": 2.5901,
+            "rmse": 3.9872,
+            "r2": -0.5832,
+            "bias": 2.0879,
+            "residual_std": 3.3982,
+            "p50_abs_err": 1.4659,
+            "p90_abs_err": 7.3583
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 0.6492,
+            "rmse": 0.8737,
+            "r2": 0.9014,
+            "bias": 0.0039,
+            "residual_std": 0.8738,
+            "p50_abs_err": 0.494,
+            "p90_abs_err": 1.4213
+          },
+          "spatial_test": {
+            "mae": 2.3898,
+            "rmse": 3.6112,
+            "r2": -0.2988,
+            "bias": 1.7204,
+            "residual_std": 3.1764,
+            "p50_abs_err": 1.4359,
+            "p90_abs_err": 6.1906
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 1.0911,
+            "rmse": 1.4119,
+            "r2": 0.7426,
+            "bias": 0.0009,
+            "residual_std": 1.4122,
+            "p50_abs_err": 0.8933,
+            "p90_abs_err": 2.2807
+          },
+          "spatial_test": {
+            "mae": 2.3007,
+            "rmse": 3.5061,
+            "r2": -0.2243,
+            "bias": 1.7037,
+            "residual_std": 3.0657,
+            "p50_abs_err": 1.3859,
+            "p90_abs_err": 6.1804
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 1.1241,
+            "rmse": 1.4608,
+            "r2": 0.7244,
+            "bias": -0.0,
+            "residual_std": 1.4611,
+            "p50_abs_err": 0.9142,
+            "p90_abs_err": 2.354
+          },
+          "spatial_test": {
+            "mae": 2.3635,
+            "rmse": 3.5964,
+            "r2": -0.2881,
+            "bias": 1.7308,
+            "residual_std": 3.1539,
+            "p50_abs_err": 1.3977,
+            "p90_abs_err": 6.258
+          }
+        }
+      }
+    },
+    "Hyderabad": {
+      "product_id": "458df40590c8c8a973e0c27c86db0802b3b80b7031ed83da343709fbb4af5f07",
+      "period": null,
+      "latest_valid_acquisition": null,
+      "total_valid_pixels": 368043,
+      "train_n": 2403,
+      "test_n": 1201,
+      "buffer_dropped_n": 396,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 1.6568,
+            "rmse": 2.2611,
+            "r2": 0.0,
+            "bias": -0.0,
+            "residual_std": 2.2616,
+            "p50_abs_err": 1.2793,
+            "p90_abs_err": 3.4574
+          },
+          "spatial_test": {
+            "mae": 2.5722,
+            "rmse": 3.1273,
+            "r2": -0.8736,
+            "bias": -2.1354,
+            "residual_std": 2.2857,
+            "p50_abs_err": 2.2789,
+            "p90_abs_err": 5.0731
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 1.3165,
+            "rmse": 1.7322,
+            "r2": 0.4131,
+            "bias": 0.0,
+            "residual_std": 1.7326,
+            "p50_abs_err": 0.994,
+            "p90_abs_err": 2.7988
+          },
+          "spatial_test": {
+            "mae": 2.2976,
+            "rmse": 2.7943,
+            "r2": -0.4959,
+            "bias": -1.9508,
+            "residual_std": 2.0015,
+            "p50_abs_err": 2.085,
+            "p90_abs_err": 4.5259
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 1.3189,
+            "rmse": 1.7336,
+            "r2": 0.4121,
+            "bias": 0.0,
+            "residual_std": 1.734,
+            "p50_abs_err": 1.0038,
+            "p90_abs_err": 2.7776
+          },
+          "spatial_test": {
+            "mae": 2.3027,
+            "rmse": 2.8027,
+            "r2": -0.5048,
+            "bias": -1.9639,
+            "residual_std": 2.0004,
+            "p50_abs_err": 2.0803,
+            "p90_abs_err": 4.5473
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 0.6862,
+            "rmse": 0.9349,
+            "r2": 0.8291,
+            "bias": 0.0077,
+            "residual_std": 0.935,
+            "p50_abs_err": 0.5193,
+            "p90_abs_err": 1.4934
+          },
+          "spatial_test": {
+            "mae": 2.3547,
+            "rmse": 2.8801,
+            "r2": -0.5891,
+            "bias": -1.99,
+            "residual_std": 2.0829,
+            "p50_abs_err": 2.1003,
+            "p90_abs_err": 4.7014
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 1.1669,
+            "rmse": 1.5269,
+            "r2": 0.544,
+            "bias": 0.0006,
+            "residual_std": 1.5272,
+            "p50_abs_err": 0.9242,
+            "p90_abs_err": 2.4055
+          },
+          "spatial_test": {
+            "mae": 2.3151,
+            "rmse": 2.8163,
+            "r2": -0.5195,
+            "bias": -2.0197,
+            "residual_std": 1.9636,
+            "p50_abs_err": 2.0674,
+            "p90_abs_err": 4.6367
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 1.1863,
+            "rmse": 1.5489,
+            "r2": 0.5307,
+            "bias": 0.0,
+            "residual_std": 1.5492,
+            "p50_abs_err": 0.946,
+            "p90_abs_err": 2.4884
+          },
+          "spatial_test": {
+            "mae": 2.3195,
+            "rmse": 2.8196,
+            "r2": -0.5231,
+            "bias": -2.032,
+            "residual_std": 1.9556,
+            "p50_abs_err": 2.1051,
+            "p90_abs_err": 4.6569
+          }
+        }
+      }
+    }
+  },
+  "cross_city_holdout": {
+    "holdout_ahmedabad": {
+      "train_cities": [
+        "Delhi",
+        "Hyderabad"
+      ],
+      "test_city": "Ahmedabad",
+      "train_n": 8000,
+      "test_n": 4000,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 2.7004,
+            "rmse": 3.42,
+            "r2": 0.0,
+            "bias": 0.0,
+            "residual_std": 3.4202,
+            "p50_abs_err": 2.2607,
+            "p90_abs_err": 5.4429
+          },
+          "cross_city_test": {
+            "mae": 4.2629,
+            "rmse": 4.8958,
+            "r2": -1.9533,
+            "bias": -3.9816,
+            "residual_std": 2.8493,
+            "p50_abs_err": 4.0344,
+            "p90_abs_err": 7.5733
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 2.5656,
+            "rmse": 3.0981,
+            "r2": 0.1794,
+            "bias": 0.0,
+            "residual_std": 3.0983,
+            "p50_abs_err": 2.3289,
+            "p90_abs_err": 4.8171
+          },
+          "cross_city_test": {
+            "mae": 4.0671,
+            "rmse": 4.5851,
+            "r2": -1.5903,
+            "bias": -3.9526,
+            "residual_std": 2.3241,
+            "p50_abs_err": 3.8995,
+            "p90_abs_err": 6.9555
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 2.5638,
+            "rmse": 3.0982,
+            "r2": 0.1793,
+            "bias": 0.0,
+            "residual_std": 3.0984,
+            "p50_abs_err": 2.3279,
+            "p90_abs_err": 4.8097
+          },
+          "cross_city_test": {
+            "mae": 4.0659,
+            "rmse": 4.5867,
+            "r2": -1.5921,
+            "bias": -3.949,
+            "residual_std": 2.3334,
+            "p50_abs_err": 3.8981,
+            "p90_abs_err": 6.9691
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 1.2166,
+            "rmse": 1.5646,
+            "r2": 0.7907,
+            "bias": -0.0069,
+            "residual_std": 1.5647,
+            "p50_abs_err": 0.9925,
+            "p90_abs_err": 2.5607
+          },
+          "cross_city_test": {
+            "mae": 4.1576,
+            "rmse": 4.8154,
+            "r2": -1.857,
+            "bias": -4.0511,
+            "residual_std": 2.6035,
+            "p50_abs_err": 3.9377,
+            "p90_abs_err": 7.4222
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 2.2379,
+            "rmse": 2.7383,
+            "r2": 0.3589,
+            "bias": 0.0005,
+            "residual_std": 2.7385,
+            "p50_abs_err": 1.9806,
+            "p90_abs_err": 4.3321
+          },
+          "cross_city_test": {
+            "mae": 4.1188,
+            "rmse": 4.6564,
+            "r2": -1.6715,
+            "bias": -4.0358,
+            "residual_std": 2.323,
+            "p50_abs_err": 3.9329,
+            "p90_abs_err": 7.0873
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 2.245,
+            "rmse": 2.7455,
+            "r2": 0.3555,
+            "bias": -0.0,
+            "residual_std": 2.7457,
+            "p50_abs_err": 1.9953,
+            "p90_abs_err": 4.3328
+          },
+          "cross_city_test": {
+            "mae": 4.1215,
+            "rmse": 4.658,
+            "r2": -1.6733,
+            "bias": -4.0393,
+            "residual_std": 2.32,
+            "p50_abs_err": 3.9466,
+            "p90_abs_err": 7.1027
+          }
+        }
+      }
+    },
+    "holdout_delhi": {
+      "train_cities": [
+        "Ahmedabad",
+        "Hyderabad"
+      ],
+      "test_city": "Delhi",
+      "train_n": 8000,
+      "test_n": 4000,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 3.2502,
+            "rmse": 3.9365,
+            "r2": 0.0,
+            "bias": 0.0,
+            "residual_std": 3.9368,
+            "p50_abs_err": 2.9985,
+            "p90_abs_err": 6.0469
+          },
+          "cross_city_test": {
+            "mae": 2.5366,
+            "rmse": 3.3495,
+            "r2": -0.0371,
+            "bias": -0.6334,
+            "residual_std": 3.2894,
+            "p50_abs_err": 1.9098,
+            "p90_abs_err": 5.7121
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 3.1654,
+            "rmse": 3.7111,
+            "r2": 0.1113,
+            "bias": 0.0,
+            "residual_std": 3.7113,
+            "p50_abs_err": 3.1088,
+            "p90_abs_err": 5.6927
+          },
+          "cross_city_test": {
+            "mae": 2.0509,
+            "rmse": 2.7935,
+            "r2": 0.2786,
+            "bias": -0.9552,
+            "residual_std": 2.6255,
+            "p50_abs_err": 1.5042,
+            "p90_abs_err": 4.618
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 3.164,
+            "rmse": 3.7112,
+            "r2": 0.1112,
+            "bias": 0.0,
+            "residual_std": 3.7114,
+            "p50_abs_err": 3.0994,
+            "p90_abs_err": 5.6872
+          },
+          "cross_city_test": {
+            "mae": 2.0529,
+            "rmse": 2.7979,
+            "r2": 0.2763,
+            "bias": -0.9509,
+            "residual_std": 2.6317,
+            "p50_abs_err": 1.5118,
+            "p90_abs_err": 4.629
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 1.5701,
+            "rmse": 1.9738,
+            "r2": 0.7486,
+            "bias": 0.0033,
+            "residual_std": 1.9739,
+            "p50_abs_err": 1.3482,
+            "p90_abs_err": 3.2408
+          },
+          "cross_city_test": {
+            "mae": 2.2636,
+            "rmse": 3.0721,
+            "r2": 0.1275,
+            "bias": -0.7819,
+            "residual_std": 2.9714,
+            "p50_abs_err": 1.696,
+            "p90_abs_err": 4.9719
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 2.8889,
+            "rmse": 3.4653,
+            "r2": 0.2251,
+            "bias": 0.0004,
+            "residual_std": 3.4655,
+            "p50_abs_err": 2.6872,
+            "p90_abs_err": 5.4871
+          },
+          "cross_city_test": {
+            "mae": 2.006,
+            "rmse": 2.776,
+            "r2": 0.2876,
+            "bias": -0.8243,
+            "residual_std": 2.6511,
+            "p50_abs_err": 1.4407,
+            "p90_abs_err": 4.5299
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 2.8947,
+            "rmse": 3.4707,
+            "r2": 0.2227,
+            "bias": -0.0,
+            "residual_std": 3.4709,
+            "p50_abs_err": 2.6982,
+            "p90_abs_err": 5.4889
+          },
+          "cross_city_test": {
+            "mae": 2.0059,
+            "rmse": 2.7815,
+            "r2": 0.2848,
+            "bias": -0.8222,
+            "residual_std": 2.6575,
+            "p50_abs_err": 1.4366,
+            "p90_abs_err": 4.4928
+          }
+        }
+      }
+    },
+    "holdout_hyderabad": {
+      "train_cities": [
+        "Ahmedabad",
+        "Delhi"
+      ],
+      "test_city": "Hyderabad",
+      "train_n": 8000,
+      "test_n": 4000,
+      "models": {
+        "baseline_mean": {
+          "train": {
+            "mae": 2.4928,
+            "rmse": 3.273,
+            "r2": 0.0,
+            "bias": 0.0,
+            "residual_std": 3.2732,
+            "p50_abs_err": 1.9593,
+            "p90_abs_err": 5.2714
+          },
+          "cross_city_test": {
+            "mae": 4.6757,
+            "rmse": 5.268,
+            "r2": -3.3004,
+            "bias": 4.615,
+            "residual_std": 2.5407,
+            "p50_abs_err": 4.6956,
+            "p90_abs_err": 7.4129
+          }
+        },
+        "linear_regression": {
+          "train": {
+            "mae": 1.7754,
+            "rmse": 2.5084,
+            "r2": 0.4126,
+            "bias": -0.0,
+            "residual_std": 2.5086,
+            "p50_abs_err": 1.331,
+            "p90_abs_err": 3.6566
+          },
+          "cross_city_test": {
+            "mae": 5.2868,
+            "rmse": 5.8136,
+            "r2": -4.2373,
+            "bias": 5.2181,
+            "residual_std": 2.5634,
+            "p50_abs_err": 5.4744,
+            "p90_abs_err": 8.2231
+          }
+        },
+        "ridge": {
+          "train": {
+            "mae": 1.7826,
+            "rmse": 2.5096,
+            "r2": 0.4121,
+            "bias": 0.0,
+            "residual_std": 2.5098,
+            "p50_abs_err": 1.3356,
+            "p90_abs_err": 3.6791
+          },
+          "cross_city_test": {
+            "mae": 5.2469,
+            "rmse": 5.764,
+            "r2": -4.1482,
+            "bias": 5.1912,
+            "residual_std": 2.5053,
+            "p50_abs_err": 5.4566,
+            "p90_abs_err": 8.1354
+          }
+        },
+        "random_forest": {
+          "train": {
+            "mae": 0.9325,
+            "rmse": 1.3374,
+            "r2": 0.833,
+            "bias": 0.001,
+            "residual_std": 1.3375,
+            "p50_abs_err": 0.6792,
+            "p90_abs_err": 2.0022
+          },
+          "cross_city_test": {
+            "mae": 5.1393,
+            "rmse": 5.7314,
+            "r2": -4.0903,
+            "bias": 4.9767,
+            "residual_std": 2.8431,
+            "p50_abs_err": 5.2388,
+            "p90_abs_err": 8.3599
+          }
+        },
+        "xgboost": {
+          "train": {
+            "mae": 1.6116,
+            "rmse": 2.2036,
+            "r2": 0.5467,
+            "bias": 0.0006,
+            "residual_std": 2.2037,
+            "p50_abs_err": 1.2432,
+            "p90_abs_err": 3.3131
+          },
+          "cross_city_test": {
+            "mae": 5.1084,
+            "rmse": 5.6365,
+            "r2": -3.9231,
+            "bias": 4.9751,
+            "residual_std": 2.6496,
+            "p50_abs_err": 5.2226,
+            "p90_abs_err": 8.0733
+          }
+        },
+        "lightgbm": {
+          "train": {
+            "mae": 1.6195,
+            "rmse": 2.221,
+            "r2": 0.5395,
+            "bias": 0.0,
+            "residual_std": 2.2211,
+            "p50_abs_err": 1.2529,
+            "p90_abs_err": 3.3436
+          },
+          "cross_city_test": {
+            "mae": 5.1034,
+            "rmse": 5.6387,
+            "r2": -3.9269,
+            "bias": 4.9735,
+            "residual_std": 2.6573,
+            "p50_abs_err": 5.2027,
+            "p90_abs_err": 8.0861
+          }
+        }
+      }
+    }
+  },
+  "temporal_holdout": {
+    "status": "limited_single_composite_per_city",
+    "note": "Each cached city index entry maps to a single seasonal composite GeoTIFF; multi-date pixel time series are required for rigorous temporal holdout validation."
+  },
+  "dl_audit": {
+    "status": {
+      "torch_available": true,
+      "torch_version": "2.16.0+cpu",
+      "cuda_available": false,
+      "models": [
+        "lstm",
+        "gru",
+        "cnn",
+        "cnn_lstm",
+        "conv_lstm",
+        "autoencoder",
+        "unet",
+        "transformer"
+      ]
+    },
+    "forward_checks": {
+      "lstm": {
+        "status": "ready",
+        "model": "lstm",
+        "output_shape": [
+          2,
+          1
+        ],
+        "sample_mean": -0.17769426107406616
+      },
+      "gru": {
+        "status": "ready",
+        "model": "gru",
+        "output_shape": [
+          2,
+          1
+        ],
+        "sample_mean": 0.20008523762226105
+      },
+      "cnn": {
+        "status": "ready",
+        "model": "cnn",
+        "output_shape": [
+          2,
+          1
+        ],
+        "sample_mean": 0.13226477801799774
+      },
+      "cnn_lstm": {
+        "status": "ready",
+        "model": "cnn_lstm",
+        "output_shape": [
+          2,
+          1
+        ],
+        "sample_mean": 0.15396106243133545
+      },
+      "conv_lstm": {
+        "status": "ready",
+        "model": "conv_lstm",
+        "output_shape": [
+          2,
+          1,
+          8,
+          8
+        ],
+        "sample_mean": 0.20741744339466095
+      },
+      "autoencoder": {
+        "status": "ready",
+        "model": "autoencoder",
+        "output_shape": [
+          2,
+          3
+        ],
+        "sample_mean": -0.039617229253053665
+      },
+      "unet": {
+        "status": "ready",
+        "model": "unet",
+        "output_shape": [
+          2,
+          1,
+          8,
+          8
+        ],
+        "sample_mean": 0.1963130086660385
+      },
+      "transformer": {
+        "status": "ready",
+        "model": "transformer",
+        "output_shape": [
+          2,
+          1
+        ],
+        "sample_mean": 0.05909716337919235
+      }
+    },
+    "saved_weight_files": []
+  }
+}

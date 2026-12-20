@@ -1,0 +1,73 @@
+{
+  "scenarios": {
+    "feasible_standard": {
+      "status": "OPTIMAL",
+      "feasible": true,
+      "water_used": 600.0,
+      "water_limit": 1000.0,
+      "mean_cooling": 1.355,
+      "hypothetical": true,
+      "selection_count": 2,
+      "violations_count": 0,
+      "has_alternative": true
+    },
+    "deterministic_repeat_matches": true,
+    "protected_zone_ground_coverage_pct": 0,
+    "infeasible_min_cooling_5c": {
+      "status": "INFEASIBLE",
+      "feasible": false,
+      "water_used": 0.0,
+      "water_limit": 500.0,
+      "mean_cooling": 0.0,
+      "hypothetical": true,
+      "selection_count": 0,
+      "violations_count": 3,
+      "has_alternative": false
+    },
+    "zero_water_passive_only": {
+      "status": "OPTIMAL",
+      "feasible": true,
+      "water_used": 0.0,
+      "water_limit": 0.0,
+      "mean_cooling": 0.83,
+      "hypothetical": true,
+      "selection_count": 2,
+      "violations_count": 0,
+      "has_alternative": true
+    },
+    "negative_water_infeasible": {
+      "status": "INFEASIBLE",
+      "feasible": false,
+      "water_used": 0.0,
+      "water_limit": -50.0,
+      "mean_cooling": 0.0,
+      "hypothetical": true,
+      "selection_count": 0,
+      "violations_count": 3,
+      "has_alternative": false
+    },
+    "empty_candidate_set": {
+      "status": "OPTIMAL",
+      "feasible": true,
+      "water_used": 0.0,
+      "water_limit": 1000.0,
+      "mean_cooling": 0.0,
+      "hypothetical": true,
+      "selection_count": 0,
+      "violations_count": 0,
+      "has_alternative": false
+    },
+    "conflicting_constraints": {
+      "status": "INFEASIBLE",
+      "feasible": false,
+      "water_used": 0.0,
+      "water_limit": 0.0,
+      "mean_cooling": 0.0,
+      "hypothetical": true,
+      "selection_count": 0,
+      "violations_count": 6,
+      "has_alternative": false
+    }
+  },
+  "note": "Test zones above are synthetic stress-test inputs for verifying CP-SAT constraint enforcement, not verified real-world parcels."
+}
