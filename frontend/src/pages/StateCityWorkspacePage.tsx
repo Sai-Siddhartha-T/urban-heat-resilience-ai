@@ -62,7 +62,21 @@ interface IndiaCityWorkspace {
     reason?: string;
     stations: AirQualityStation[];
   };
-  assessment?:{headline:string;id:string;evidence:string[]};
+  assessment?: {
+    headline: string;
+    id: string;
+    evidence: string[];
+    method?: string;
+    ranking?: {
+      highest_locations?: string[];
+      highest_value_c?: number | null;
+      above_mean_locations?: string[];
+      sample_mean_c?: number | null;
+      valid_count?: number;
+      total_count?: number;
+      comparison_available?: boolean;
+    };
+  };
   realtime_map: {
     source: string;
     weather_error: string | null;
@@ -88,12 +102,19 @@ interface IndiaCityWorkspace {
   };
   geospatial_optimization: {
     solver_framework: string;
+    generation_method?: string;
+    solver_used?: boolean;
+    llm_used?: boolean;
+    is_preliminary?: boolean;
     recommendations: {
       rank: number;
       intervention: string;
       target_sector: string;
       constraints: string;
       estimated_cooling_c: string;
+      generation_method?: string;
+      is_preliminary?: boolean;
+      verified_site?: boolean;
     }[];
   };
   mitigations: string[];
@@ -363,14 +384,16 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
               <div style={{ padding: 12, background: "#10151C", borderRadius: 8, borderLeft: "3px solid #A83232" }}>
                 <p className="muted" style={{ fontSize: 11, textTransform: "uppercase", margin: 0 }}>1. Where It Is Hottest</p>
                 <strong style={{ display: "block", marginTop: 4 }}>
-                  {hotspotSectors.length > 0
-                    ? hotspotSectors.map((h) => h.name).join(", ")
-                    : "No valid weather samples"}
+                  {(ws.assessment?.ranking?.highest_locations?.length ?? 0) > 0
+                    ? ws.assessment!.ranking!.highest_locations!.join(", ")
+                    : hotspotSectors.length > 0
+                      ? hotspotSectors.map((h) => h.name).join(", ")
+                      : "No valid weather samples"}
                 </strong>
                 <p className="muted" style={{ fontSize: 12, marginTop: 4, marginBottom: 0 }}>
-                  {hotspotSectors.length > 0
-                    ? `Peak sector apparent temp ${Math.max(...hotspotSectors.map((h) => h.apparent_temperature_c ?? 0)).toFixed(1)} °C across ${hotspotSectors.length} detected heating spots.`
-                    : "No sector currently exceeds the city mean threshold."}
+                  {ws.assessment?.ranking?.highest_value_c != null
+                    ? `Highest apparent temp ${ws.assessment.ranking.highest_value_c} °C · Above mean: ${ws.assessment.ranking.above_mean_locations?.join(", ") || "None"}.`
+                    : "No valid apparent temperature reading available."}
                 </p>
               </div>
 
@@ -404,8 +427,8 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   {ws.geospatial_optimization.recommendations[0]?.intervention || "Cool roofs & urban canopy"}
                 </strong>
                 <p className="muted" style={{ fontSize: 12, marginTop: 4, marginBottom: 0 }}>
-                  Target: {ws.geospatial_optimization.recommendations[0]?.target_sector || ws.city} · Est.{" "}
-                  {ws.geospatial_optimization.recommendations[0]?.estimated_cooling_c || "0.8–1.9 °C"}.
+                  Target: {ws.geospatial_optimization.recommendations[0]?.target_sector || ws.city} ·{" "}
+                  {ws.geospatial_optimization.recommendations[0]?.estimated_cooling_c || "Not measured (preliminary rule-based suggestion)"}.
                 </p>
               </div>
             </div>
@@ -569,7 +592,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                 <div>
                   <h2 style={{ margin: 0, color: "#86EFAC" }}>{ws.city} · City-Level Optimization Action Plan</h2>
                   <p className="muted" style={{ margin: "3px 0 0", fontSize: 12 }}>
-                    Converts hotspot detection, environmental drivers &amp; risk intelligence into a combined, constraint-checked cooling implementation plan powered by <strong>OR-Tools CP-SAT</strong>.
+                    Preliminary recommendations below come from <strong>regional screening rules (no solver or LLM)</strong>. Separate constraint-checked optimization is available via <strong>OR-Tools CP-SAT</strong> (<code>POST /api/optimization/run</code>).
                   </p>
                 </div>
                 <button
@@ -579,13 +602,16 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                       await request("/approvals", {
                         city: ws.city,
                         workflow_id: `opt-${ws.city.toLowerCase().replace(/\s+/g, "-")}`,
-                        summary: `Review proposed cooling optimization plan for ${ws.city} (${ws.geospatial_optimization.recommendations.length} ranked interventions).`,
+                        summary: `Review preliminary cooling suggestions for ${ws.city} (${ws.geospatial_optimization.recommendations.length} rule-based items). Sampled locations only; no ward allocation or verified sites.`,
                         evidence: {
+                          assessment: ws.assessment,
+                          boundary_used_for_allocation: false,
+                          generation_method: ws.geospatial_optimization.generation_method ?? "regional_rules",
                           top_intervention: ws.geospatial_optimization.recommendations[0]?.intervention,
                           target_sector: ws.geospatial_optimization.recommendations[0]?.target_sector,
                         },
                       });
-                      alert(`Submitted ${ws.city} optimization plan to HITL Approvals (check AI & Jobs Status drawer).`);
+                      alert(`Submitted ${ws.city} preliminary plan to HITL Approvals (check AI & Jobs Status drawer).`);
                     } catch {
                       alert("Could not submit approval request.");
                     }
@@ -618,8 +644,8 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   <strong>Physical &amp; Water Limits</strong>
                 </div>
                 <div style={{ padding: 10, borderRadius: 8, background: "rgba(192,132,252,0.08)", border: "1px solid rgba(192,132,252,0.32)" }}>
-                  <div className="muted" style={{ fontSize: 11 }}>Optimizer Engine</div>
-                  <strong>OR-Tools CP-SAT</strong>
+                  <div className="muted" style={{ fontSize: 11 }}>Suggestion Method</div>
+                  <strong>{ws.geospatial_optimization.solver_used ? "OR-Tools CP-SAT" : "Regional Rules"}</strong>
                 </div>
               </div>
               <div className="observation-table" data-testid="optimizer-priority-locations" style={{ marginTop: 14 }}>
@@ -1014,7 +1040,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                         <td>{s.apparent_temperature_c != null ? `${s.apparent_temperature_c.toFixed(1)} °C` : "N/A"}</td>
                         <td>{s.relative_humidity_pct != null ? `${s.relative_humidity_pct}%` : "N/A"}</td>
                         <td>{s.shortwave_radiation_wm2 != null ? `${s.shortwave_radiation_wm2}` : "N/A"}</td>
-                        <td style={{ color: s.is_hotspot ? "#E06C75" : "#86EFAC", fontWeight: 600 }}>{s.heat_stress}</td>
+                        <td style={{ color: s.heat_stress === "Extreme Caution" || s.heat_stress === "Elevated" ? "#E06C75" : "#86EFAC", fontWeight: 600 }}>{s.heat_stress}</td>
                       </tr>
                     ))}
                   </tbody>

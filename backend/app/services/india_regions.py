@@ -338,28 +338,24 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
 
     openaq = _fetch_openaq_nearby(lat0, lon0)
     core = sectors[0]
+    ranked_valid = [s for s in ordered if s.get("rank") is not None]
+    default_mitigations = [
+        region["mitigations"][0] if region["mitigations"] else "Cool roofs",
+        region["mitigations"][1] if len(region["mitigations"]) > 1 else "Urban tree canopy",
+        region["mitigations"][2] if len(region["mitigations"]) > 2 else "Permeable pavements",
+    ]
+    target_pool = ranked_valid[:3]
     optimization_plan = [
         {
-            "rank": 1,
-            "intervention": region["mitigations"][0] if region["mitigations"] else "Cool roofs",
-            "target_sector": sectors[0]["name"],
-            "constraints": "Existing roof/corridor footprint; no protected-area overlap; no financial budget cap",
-            "estimated_cooling_c": "0.8 – 1.9 °C (hypothetical sensitivity)",
-        },
-        {
-            "rank": 2,
-            "intervention": region["mitigations"][1] if len(region["mitigations"]) > 1 else "Urban tree canopy",
-            "target_sector": sectors[1]["name"],
-            "constraints": "Available public right-of-way & municipal water availability",
-            "estimated_cooling_c": "0.6 – 1.6 °C (hypothetical sensitivity)",
-        },
-        {
-            "rank": 3,
-            "intervention": region["mitigations"][2] if len(region["mitigations"]) > 2 else "Permeable pavements",
-            "target_sector": sectors[2]["name"],
-            "constraints": "Non-arterial paved surface compatibility",
-            "estimated_cooling_c": "0.4 – 1.1 °C (hypothetical sensitivity)",
-        },
+            "rank": idx + 1,
+            "intervention": default_mitigations[idx],
+            "target_sector": target["name"],
+            "target_apparent_c": target.get("apparent_temperature_c"),
+            "target_sector_rank": target.get("rank"),
+            "constraints": "Preliminary regional rules; site access, permissions, water, costs and maintenance unverified.",
+            "estimated_cooling_c": "Not measured (preliminary rule-based suggestion)",
+        }
+        for idx, target in enumerate(target_pool)
     ]
 
     result = {
@@ -408,7 +404,11 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
             ],
         },
         "geospatial_optimization": {
-            "solver_framework": "Regional screening rules · preliminary only",
+            "solver_framework": "Regional screening rules · preliminary only (no solver or language model)",
+            "generation_method": "regional_rules",
+            "solver_used": False,
+            "llm_used": False,
+            "is_preliminary": True,
             "recommendations": optimization_plan,
         },
         "mitigations": region["mitigations"],
@@ -792,9 +792,7 @@ def get_india_city_thermal_map(city_name: str, season: str = "latest", product: 
     for idx, (cid, cname, dlat, dlon, land_use) in enumerate(offsets):
         cur = (grid_rows[idx].get("current") if idx < len(grid_rows) else None) or {}
         t2m = cur.get("temperature_2m")
-        if t2m is None:
-            t2m = live_core_t
-        adj_t = round(t2m + season_delta, 2) if t2m is not None else None
+        adj_t = (t2m + season_delta) if t2m is not None else None
         cells.append({
             "id": cid,
             "name": cname,
@@ -808,19 +806,15 @@ def get_india_city_thermal_map(city_name: str, season: str = "latest", product: 
             "radiation_wm2": cur.get("shortwave_radiation"),
         })
 
+    from .city_evidence import rank_by_field
     valid_vals = [c["temperature_c"] for c in cells if c["temperature_c"] is not None]
     mean_t = (sum(valid_vals) / len(valid_vals)) if valid_vals else None
-    for c in cells:
+    ordered_cells = rank_by_field(cells, "temperature_c")
+    for c in ordered_cells:
         c["band"] = _classify_thermal_band(c["temperature_c"], mean_t)
-        c["is_hotspot"] = c["band"] in ("hot", "extreme")
+        c["above_mean_hotspot"] = c["band"] in ("hot", "extreme")
 
-    ranked_grid_hotspots = sorted(
-        [c for c in cells if c["is_hotspot"]],
-        key=lambda c: c["temperature_c"] or -999,
-        reverse=True,
-    )
-    for idx, h in enumerate(ranked_grid_hotspots):
-        h["rank"] = idx + 1
+    ranked_grid_hotspots = [c for c in ordered_cells if c["rank"] is not None and c["is_hotspot"]]
 
     return {
         "city": region["city"],
@@ -828,10 +822,11 @@ def get_india_city_thermal_map(city_name: str, season: str = "latest", product: 
         "zone": region["zone"],
         "climate": region["climate"],
         "center": {"lat": lat0, "lon": lon0},
+        "assessment": ws.get("assessment"),
         "season": seasonal_info,
         "season_delta_c": round(season_delta, 2),
         "landsat": landsat_payload,
-        "neighborhood_grid": cells,
+        "neighborhood_grid": ordered_cells,
         "ranked_hotspots": ranked_grid_hotspots,
         "mean_temperature_c": round(mean_t, 2) if mean_t is not None else None,
         "available_layers": [

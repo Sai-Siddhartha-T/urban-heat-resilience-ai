@@ -60,11 +60,27 @@ def data_quality_node(state: WorkflowState) -> WorkflowState:
 
 
 def approval_gate_node(state: WorkflowState) -> WorkflowState:
+    assessment = state.get("assessment")
+    boundary_meta = (
+        (assessment or {}).get("geography", {}).get("administrative_boundaries")
+        if isinstance(assessment, dict) else None
+    )
     rec = approval_service.create_approval(
         city=state["city"],
         workflow_id=state["workflow_id"],
         summary=f"Review preliminary cooling suggestions for {state['city']}. No ward allocation or verified intervention sites.",
-        evidence={"assessment":state.get("assessment"), "ward_count": state.get("ward_count"), "boundary_status": state.get("boundary_status")},
+        evidence={
+            "assessment": assessment,
+            "ward_count": state.get("ward_count"),
+            "boundary_status": state.get("boundary_status"),
+            "boundary_used_for_allocation": False,
+            "boundary_verified": boundary_meta.get("verified") if isinstance(boundary_meta, dict) else None,
+            "geographic_scope": (
+                boundary_meta.get("geographic_scope")
+                if isinstance(boundary_meta, dict)
+                else "Sampled weather points only (not administrative wards)"
+            ),
+        },
     )
     return {
         **state,

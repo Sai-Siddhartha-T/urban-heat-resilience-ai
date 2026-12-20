@@ -60,10 +60,22 @@ def assess_city(job_id: str, city: str, action: str):
             "report": temperatures + (risk or ["Risk assessment incomplete."]) + cooling,
         }
         lines = [evidence["headline"], *sections[action], *evidence["evidence"]]
-        result = {"lines": lines, "asof": w["retrieved_at"], "assessment_id": evidence["id"],
-                  "headline": evidence["headline"], "created": datetime.now(timezone.utc).isoformat()}
+        sources = (evidence.get("provenance") or {}).get("sources") or []
+        result = {
+            "lines": lines,
+            "asof": w["retrieved_at"],
+            "assessment_id": evidence["id"],
+            "headline": evidence["headline"],
+            "created": datetime.now(timezone.utc).isoformat(),
+            "ranking": evidence.get("ranking"),
+            "geography": evidence.get("geography"),
+            "provenance": evidence.get("provenance"),
+            "generation_method": w["geospatial_optimization"].get("generation_method", "regional_rules"),
+            "sources": sources,
+            "is_demonstration": False,
+        }
         if action in ("plan", "cool", "report"):
-            result["lines"] = result["lines"] + ["Check land access, maintenance and suitability before choosing locations."]
+            result["lines"] = result["lines"] + ["Check land access, permissions, water availability, costs, maintenance and suitability before choosing locations."]
         if action == "plan":
             if not cooling:
                 raise ValueError("No proposals available")
@@ -71,13 +83,35 @@ def assess_city(job_id: str, city: str, action: str):
         if action == "report":
             jobs.update_job(job_id, progress=85, phase="saving")
             text = "\n".join([f"City heat report · {city}", f"Report {job_id}", f"Assessment {evidence['id']}", result["created"], *result["lines"]])
-            result.update(report_id=job_id, digest=hashlib.sha256(text.encode()).hexdigest())
-            save("city_assessment_report", {"city":city, "text":text, "assessment":evidence, "samples":sectors, "cells":cells}, job_id)
-            if saved_export(job_id)["text"] != text:
-                raise ValueError("Report read-back failed")
-        jobs.update_job(job_id, status="completed", phase="saved" if action=="report" else "done", progress=100, outputs=result)
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            result.update(report_id=job_id, digest=digest)
+            try:
+                save(
+                    "city_assessment_report",
+                    {
+                        "city": city,
+                        "report_id": job_id,
+                        "assessment_id": evidence["id"],
+                        "created_at": result["created"],
+                        "digest": digest,
+                        "sources": sources,
+                        "is_demonstration": False,
+                        "text": text,
+                        "assessment": evidence,
+                        "samples": sectors,
+                        "cells": cells,
+                    },
+                    job_id,
+                )
+                readback = saved_export(job_id)
+                if readback["text"] != text or hashlib.sha256(readback["text"].encode()).hexdigest() != digest:
+                    raise ValueError("Report read-back failed")
+            except Exception as save_exc:
+                jobs.update_job(job_id, status="failed", phase="save_failed", error="Report could not be saved or verified. Please retry.")
+                return
+        jobs.update_job(job_id, status="completed", phase="saved" if action == "report" else "done", progress=100, outputs=result)
     except Exception:
-        jobs.update_job(job_id, status="failed", error="City assessment unavailable")
+        jobs.update_job(job_id, status="failed", phase="failed", error="City assessment unavailable")
 
 
 @router.post("/city-task", status_code=202)
@@ -87,8 +121,8 @@ def start_city_task(req: CityTask, background: BackgroundTasks):
         raise HTTPException(404, "Unknown city")
     city = region["city"]
     inputs = {"city": city}
-    if req.action=="report" and req.request_id:
-        inputs["request_id"]=req.request_id
+    if req.action == "report" and req.request_id:
+        inputs["request_id"] = req.request_id
     job = jobs.create_job("city_" + req.action, inputs)
     if job.get("reused"):
         return job
@@ -98,8 +132,17 @@ def start_city_task(req: CityTask, background: BackgroundTasks):
 
 @router.get("/previous-reports")
 def previous_reports():
-    return [{"id": r["id"], "city": r["title"].split(" · ")[0], "date": r["created_at"]}
-            for r in records("report", 1000) if r.get("title")]
+    return [
+        {
+            "id": r["id"],
+            "city": r["title"].split(" · ")[0],
+            "date": r["created_at"],
+            "is_demonstration": True,
+            "label": "Synthetic demonstration export",
+        }
+        for r in records("report", 1000) if r.get("title")
+    ]
+
 
 @router.get("/city-report/{identifier}")
 def saved_export(identifier: str):
@@ -107,4 +150,13 @@ def saved_export(identifier: str):
         row = session.get(Record, identifier)
         if not row or row.kind != "city_assessment_report":
             raise HTTPException(404, "Saved report unavailable")
-        return {"text":row.payload["text"]}
+        payload = row.payload
+        return {
+            "text": payload["text"],
+            "report_id": payload.get("report_id", identifier),
+            "assessment_id": payload.get("assessment_id") or (payload.get("assessment") or {}).get("id"),
+            "created_at": payload.get("created_at"),
+            "digest": payload.get("digest"),
+            "sources": payload.get("sources") or [],
+            "is_demonstration": False,
+        }
