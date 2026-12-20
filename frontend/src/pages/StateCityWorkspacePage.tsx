@@ -668,6 +668,33 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                   Verify parcel ownership, structural roof load &amp; utility corridors locally before execution.
                 </p>
               </div>
+              <div style={{ marginTop: 14 }}>
+                <h3 style={{ margin: "0 0 8px" }}>3. Select Interventions &amp; 4. Optimize Placement (OR-Tools CP-SAT)</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 8, fontSize: 12 }}>
+                  {[
+                    { name: "Tree Planting", target: "Roads & low-NDVI pockets", water: "Moderate" },
+                    { name: "Urban Parks", target: "Open spaces & vacant lots", water: "High" },
+                    { name: "Green Roofs", target: "Structurally rated rooftops", water: "Moderate" },
+                    { name: "Cool Roofs", target: "Dense impervious rooftops", water: "Zero" },
+                    { name: "Reflective Pavements", target: "Arterial asphalt corridors", water: "Zero" },
+                    { name: "Green Corridors", target: "Connected avenue networks", water: "Moderate" },
+                  ].map((iv) => (
+                    <div key={iv.name} style={{ padding: 9, borderRadius: 8, background: "rgba(34,197,94,0.08)", border: "1px solid rgba(134,239,172,0.32)" }}>
+                      <strong style={{ color: "#86EFAC" }}>{iv.name}</strong>
+                      <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>{iv.target}</div>
+                      <div className="muted" style={{ fontSize: 11 }}>Water need: <strong>{iv.water}</strong></div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 12 }}>
+                  <span className="muted">
+                    Mathematical solver: <strong>OR-Tools CP-SAT</strong> (<code>POST /api/optimization/run</code>) — enforces land, roof, and water constraints with 50% water-sensitivity check.
+                  </span>
+                  <a href={`#/simulator?city=${encodeURIComponent(ws.city)}`} style={{ color: "#86EFAC", textDecoration: "underline", fontWeight: 600 }}>
+                    Inspect in 3D Simulator →
+                  </a>
+                </div>
+              </div>
             </article>
           )}
 
