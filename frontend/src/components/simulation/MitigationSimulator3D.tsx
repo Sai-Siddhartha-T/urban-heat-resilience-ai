@@ -1,394 +1,1046 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import asphaltUrl from "./materials/asphalt_02.jpg";
+import concreteUrl from "./materials/concrete_wall_007.jpg";
+import tileUrl from "./materials/pavement_02.jpg";
+import React, { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { request } from "../../services/apiClient";
 
-interface OsmBlockResponse {
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { interventions } from "./plan";
+import "./block.css";
+type XY = [number, number];
+type Building = { pts: XY[]; prior?: number; h: number | null };
+type Block = {
   city: string;
-  source: string;
-  buildings: { pts: [number, number][]; h: number }[];
-  streets: [number, number][][];
-  parks: [number, number][][];
-  trees: [number, number][];
-}
-
-const INTERVENTIONS = [
-  { key: "trees", label: "Tree Planting", max: 50, coolingPer10Pct: 0.42 },
-  { key: "parks", label: "Urban Parks", max: 40, coolingPer10Pct: 0.48 },
-  { key: "green_roofs", label: "Green Roofs", max: 60, coolingPer10Pct: 0.25 },
-  { key: "cool_roofs", label: "Cool Roofs", max: 60, coolingPer10Pct: 0.30 },
-  { key: "reflective_pavements", label: "Reflective Pavements", max: 50, coolingPer10Pct: 0.22 },
-  { key: "green_corridors", label: "Green Corridors", max: 40, coolingPer10Pct: 0.35 },
+  lat: number;
+  lon: number;
+  island: boolean;
+  core?: Block & { rgb: string };
+  reference: { product: string; maximum: number; name: string };
+  soil: (number | null)[];
+  well: null | { km: number; date: string; depth: number };
+  canopy?: XY[];
+  lamps?: XY[];
+  planting?: XY[];
+  streets: [XY[], string][];
+  parks: XY[][];
+  water: XY[][];
+  buildings: Building[];
+};
+const soilNames = [
+  "Unavailable",
+  "Clay",
+  "Silty clay",
+  "Sandy clay",
+  "Clay loam",
+  "Silty clay loam",
+  "Sandy clay loam",
+  "Loam",
+  "Silt loam",
+  "Sandy loam",
+  "Silt",
+  "Loamy sand",
+  "Sand",
 ];
+const colors = [
+  0x455363, 0x884b3e, 0x95624c, 0xb07553, 0xa6714b, 0x925b49, 0xcb8952,
+  0x895e43, 0x8d745d, 0xc39766, 0xb19674, 0xccac7b, 0xe7c991,
+];
+const blank: Record<string, number> = {};
+function makeFacadeTexture(
+  base: string,
+  winColor: string,
+  trimColor: string,
+  cols: number,
+  rows: number,
+  glassStyle = false,
+): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, c.width, c.height);
 
-function getBaselineLst(city: string, override?: number): number {
-  if (typeof override === "number") return override;
-  const c = city.toLowerCase();
-  if (["ahmedabad", "jaipur", "raipur", "lucknow", "ludhiana", "bhopal", "patna"].some((k) => c.includes(k))) return 45.2;
-  if (["mumbai", "bengaluru", "hyderabad", "gurugram", "delhi", "kolkata"].some((k) => c.includes(k))) return 42.8;
-  if (["chennai", "kochi", "panaji", "puducherry", "daman", "sri vijaya puram", "kavaratti"].some((k) => c.includes(k))) return 39.4;
-  return 36.5;
+  // Subtle concrete/glass grain
+  for (let i = 0; i < 1800; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${i % 3 === 0 ? 0.035 : 0.015})`;
+    ctx.fillRect((i * 73) % 256, (i * 137) % 512, 3, 2);
+  }
+
+  const cw = c.width / cols;
+  const rh = c.height / rows;
+  for (let r = 0; r < rows; r++) {
+    // Horizontal floor slab / spandrel
+    ctx.fillStyle = trimColor;
+    ctx.fillRect(0, r * rh, c.width, glassStyle ? 4 : 6);
+    for (let col = 0; col < cols; col++) {
+      const inset = glassStyle ? 2 : cols + (base.charCodeAt(2) % 8);
+      const px = col * cw + inset;
+      const py = r * rh + (glassStyle ? 5 : 8);
+      const pw = cw - inset * 2;
+      const ph = rh - (glassStyle ? 7 : 14 + inset);
+      ctx.fillStyle = winColor;
+      ctx.fillRect(px, py, pw, ph);
+      // Sky reflection sheen on glass
+      const grad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+      grad.addColorStop(
+        0,
+        glassStyle ? "rgba(180,220,245,0.22)" : "rgba(255,255,255,0.08)",
+      );
+      grad.addColorStop(1, "rgba(0,0,0,0.18)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(px, py, pw, ph);
+      // Occasional subtle interior highlight
+      if ((r * 13 + col * 7) % 11 === 0) {
+        ctx.fillStyle = "rgba(235, 225, 200, 0.22)";
+        ctx.fillRect(px, py, pw, ph);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
 }
 
-export const MitigationSimulator3D: React.FC<{ city: string; baselineLstC?: number }> = ({
-  city,
-  baselineLstC,
-}) => {
-  const mountRef = useRef<HTMLDivElement | null>(null);
-  const angleRef = useRef(0.65);
-  const dragRef = useRef({ active: false, lastX: 0 });
-  const [autoRotate, setAutoRotate] = useState(true);
-
-  const [coverage, setCoverage] = useState<Record<string, number>>({
-    trees: 25,
-    parks: 15,
-    green_roofs: 20,
-    cool_roofs: 25,
-    reflective_pavements: 15,
-    green_corridors: 15,
-  });
-
-  const obsQuery = useQuery({
-    queryKey: ["sim-hotspot-obs", city],
-    queryFn: () =>
-      request<{
-        landsat?: {
-          available?: boolean;
-          ranked_hotspots?: { rank: number; id: string; max_c: number; centroid: [number, number] }[];
-        } | null;
-      }>(`/india/city/observations?city=${encodeURIComponent(city)}`),
-    staleTime: 300_000,
-    retry: 1,
-  });
-
-  const topHotspot = obsQuery.data?.landsat?.ranked_hotspots?.[0] ?? null;
-  const targetLat = topHotspot?.centroid?.[0];
-  const targetLon = topHotspot?.centroid?.[1];
-
-  const osmQuery = useQuery({
-    queryKey: ["osm-block", city, targetLat, targetLon],
-    queryFn: () => {
-      const qs =
-        typeof targetLat === "number" && typeof targetLon === "number"
-          ? `&lat=${targetLat}&lon=${targetLon}`
-          : "";
-      return request<OsmBlockResponse>(`/india/city/osm-block?city=${encodeURIComponent(city)}${qs}`);
-    },
-    staleTime: 300_000,
-    retry: 1,
-  });
-
-  const baseline = useMemo(
-    () => topHotspot?.max_c ?? getBaselineLst(city, baselineLstC),
-    [topHotspot, city, baselineLstC],
+function shapeOf(pts: XY[]) {
+  return new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+}
+function buildSurface(
+  data: Block,
+  mix: Record<string, number>,
+  url: string,
+  fail: () => void,
+  proposal = false,
+) {
+  const group = new THREE.Group();
+  const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  function add(g: THREE.BufferGeometry, m: THREE.Material) {
+    const v = g.index ? g.toNonIndexed() : g;
+    if (!batches.has(m)) batches.set(m, []);
+    batches.get(m)!.push(v);
+  }
+  const material = (color: number) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.88,
+      side: THREE.DoubleSide,
+    });
+  if (!proposal) {
+    const satellite = new THREE.TextureLoader().load(
+      url,
+      undefined,
+      undefined,
+      fail,
+    );
+    satellite.colorSpace = THREE.SRGBColorSpace;
+    satellite.anisotropy = 4;
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(640, 640),
+      new THREE.MeshStandardMaterial({ map: satellite, roughness: 1 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    group.add(ground);
+    const water = material(0x287e99),
+      grass = material(0x507957);
+    // Waterway outlines can include dry seasonal riverbeds. Keep the observed surface visible.
+    water.transparent = true;
+    water.opacity = 0.16;
+    grass.transparent = true;
+    grass.opacity = 0.28;
+    for (const [polys, mat] of [
+      [data.parks, grass],
+      [data.water, water],
+    ] as const) {
+      for (const pts of polys)
+        if (pts.length > 2)
+          add(
+            new THREE.ShapeGeometry(shapeOf(pts))
+              .rotateX(-Math.PI / 2)
+              .translate(0, 0.08, 0),
+            mat,
+          );
+    }
+  }
+  function surface(url: string, repeat: number) {
+    const map = new THREE.TextureLoader().load(url);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(repeat, repeat);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    return map;
+  }
+  const road = material(0xd1d1d1),
+    bright = material(0xb2bac0),
+    paint = material(0xf6ddb0),
+    edge = material(0x898582);
+  if (!proposal) {
+    road.map = surface(asphaltUrl, 1 / 5);
+    edge.map = surface(tileUrl, 1 / 4);
+    edge.color.setHex(0xffffff);
+  }
+  const segment = (
+    x: number,
+    z: number,
+    length: number,
+    width: number,
+    angle: number,
+    y: number,
+    m: THREE.Material,
+  ) => {
+    const plane = new THREE.PlaneGeometry(length, width);
+    if (m === road || m === edge) {
+      const uv = plane.attributes.uv;
+      for (let n = 0; n < uv.count; n++)
+        uv.setXY(n, uv.getX(n) * length, uv.getY(n) * width);
+    }
+    add(
+      plane
+        .rotateX(-Math.PI / 2)
+        .rotateY(-angle)
+        .translate(x, y, z),
+      m,
+    );
+  };
+  const trees: XY[] = proposal ? [] : [...(data.canopy ?? [])];
+  const existing = trees.length;
+  const planting = data.planting ?? [];
+  const count = Math.ceil((planting.length * (mix.trees || 0)) / 100);
+  const corridor = Math.ceil(
+    (planting.length * (mix.green_corridors || 0)) / 100,
   );
+  // Continuous runs for corridors, dispersed sites for individual planting.
+  trees.push(...planting.slice(0, corridor));
+  const rest = planting.slice(corridor);
+  for (let i = 0; i < Math.min(count, rest.length); i++)
+    trees.push(rest[Math.floor((i * rest.length) / count)]);
 
-  const metrics = useMemo(() => {
-    const rawDrop = INTERVENTIONS.reduce(
-      (sum, item) => sum + ((coverage[item.key] || 0) / 10) * item.coolingPer10Pct,
-      0,
-    );
-    const expectedDrop = Math.min(5.5, rawDrop * 0.88);
-    const projectedLst = Math.max(18, baseline - expectedDrop);
-    const coolRatio = Math.min(1, expectedDrop / 5.0);
-    const waterLevel = Math.min(
-      1,
-      0.22 + ((coverage.parks || 0) * 1.1 + (coverage.trees || 0) * 0.7 + (coverage.reflective_pavements || 0) * 0.4) / 100,
-    );
-    return { expectedDrop, projectedLst, coolRatio, waterLevel };
-  }, [coverage, baseline]);
-
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
-
-    const width = container.clientWidth || 760;
-    const height = 460;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 1, 2500);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
-
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xb8d4ff, 0.65));
-    const sun = new THREE.DirectionalLight(0xfff4e0, 1.35);
-    sun.position.set(220, 320, 180);
-    sun.castShadow = true;
-    scene.add(sun);
-
-    const world = new THREE.Group();
-    scene.add(world);
-
-    // Subsurface geological cutaway (Bedrock -> Groundwater Aquifer -> Clay -> Topsoil)
-    const S = 340;
-    const bedrock = new THREE.Mesh(new THREE.BoxGeometry(S * 2, 18, S * 2), new THREE.MeshStandardMaterial({ color: 0x3b3a40, roughness: 0.95 }));
-    bedrock.position.y = -48;
-    world.add(bedrock);
-
-    const gwHeight = 8 + metrics.waterLevel * 22;
-    const groundwater = new THREE.Mesh(
-      new THREE.BoxGeometry(S * 2, gwHeight, S * 2),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.45, transparent: true, opacity: 0.78 }),
-    );
-    groundwater.position.y = -39 + gwHeight / 2;
-    world.add(groundwater);
-
-    const clay = new THREE.Mesh(new THREE.BoxGeometry(S * 2, 14, S * 2), new THREE.MeshStandardMaterial({ color: 0x8f6239, roughness: 0.92 }));
-    clay.position.y = -13;
-    world.add(clay);
-
-    const topCol = new THREE.Color().setRGB(
-      (120 - metrics.coolRatio * 68) / 255,
-      (78 + metrics.coolRatio * 62) / 255,
-      (68 + metrics.coolRatio * 48) / 255,
-    );
-    const topsoil = new THREE.Mesh(new THREE.BoxGeometry(S * 2, 6, S * 2), new THREE.MeshStandardMaterial({ color: topCol, roughness: 0.88 }));
-    topsoil.position.y = -3;
-    topsoil.receiveShadow = true;
-    world.add(topsoil);
-
-    const data = osmQuery.data;
-
-    // Real OSM Streets
-    if (data?.streets?.length) {
-      const shade = Math.round(58 + ((coverage.reflective_pavements || 0) / 50) * 165);
-      const roadMat = new THREE.LineBasicMaterial({ color: (shade << 16) | ((shade + 8) << 8) | (shade + 18) });
-      data.streets.forEach((line) => {
-        const pts = line.map(([x, z]) => new THREE.Vector3(x, 0.8, z));
-        world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), roadMat));
-      });
-    }
-
-    // Real OSM Parks
-    if (data?.parks?.length) {
-      const parkMat = new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.9 });
-      data.parks.forEach((poly) => {
-        const shape = new THREE.Shape();
-        poly.forEach(([x, z], idx) => (idx === 0 ? shape.moveTo(x, -z) : shape.lineTo(x, -z)));
-        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), parkMat);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.y = 0.6;
-        world.add(mesh);
-      });
-    }
-
-    // Real OSM Extruded Buildings (with live Cool/Green Roof conversion)
-    if (data?.buildings?.length) {
-      const total = data.buildings.length;
-      const greenCount = Math.round(((coverage.green_roofs || 0) / 100) * total);
-      const coolCount = Math.round(((coverage.cool_roofs || 0) / 100) * total);
-      const stdMat = new THREE.MeshStandardMaterial({ color: 0x6b82a0, roughness: 0.55, metalness: 0.15 });
-      const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
-      const coolMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.05 });
-
-      data.buildings.forEach((b, idx) => {
-        if (b.pts.length < 4) return;
-        const shape = new THREE.Shape();
-        b.pts.forEach(([x, z], i) => (i === 0 ? shape.moveTo(x, -z) : shape.lineTo(x, -z)));
-        const geom = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false });
-        const mesh = new THREE.Mesh(geom, stdMat);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.y = 0.2;
-        mesh.castShadow = true;
-        world.add(mesh);
-
-        // Live rooftop cap (green / cool roof transformation)
-        const capMat = idx < greenCount ? greenMat : idx < greenCount + coolCount ? coolMat : null;
-        if (capMat) {
-          const cap = new THREE.Mesh(new THREE.ShapeGeometry(shape), capMat);
-          cap.rotation.x = -Math.PI / 2;
-          cap.position.y = b.h + 0.5;
-          world.add(cap);
+  data.streets.forEach(([line, k], index) => {
+    const wide = ["motorway", "trunk", "primary", "secondary"].includes(k);
+    const width = wide ? 10 : k === "path" ? 1.8 : k === "service" ? 3.6 : 5.5;
+    const treated = (index * 37) % 100 < (mix.reflective_pavements || 0);
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1],
+        dx = line[i][0] - x,
+        dz = line[i][1] - z,
+        L = Math.hypot(dx, dz);
+      if (L < 0.1) continue;
+      const angle = Math.atan2(dz, dx),
+        cx = x + dx / 2,
+        cz = z + dz / 2;
+      if (proposal) {
+        if (treated) segment(cx, cz, L + 0.9, width, angle, 0.218, bright);
+        continue;
+      }
+      segment(cx, cz, L + 1, width + 1.2, angle, 0.14, edge);
+      segment(cx, cz, L + 0.9, width, angle, 0.19, treated ? bright : road);
+      if (width >= 5 && L > 12) {
+        for (const side of [-1, 1]) {
+          const offset = side * (width / 2 - 0.28);
+          segment(
+            cx - (dz / L) * offset,
+            cz + (dx / L) * offset,
+            L - 0.6,
+            0.13,
+            angle,
+            0.245,
+            paint,
+          );
         }
+        if (L > 42 && i === 1)
+          for (let stripe = -2; stripe <= 2; stripe++)
+            segment(
+              x + (dx / L) * (7 + stripe * 0.66),
+              z + (dz / L) * (7 + stripe * 0.66),
+              0.32,
+              width - 0.85,
+              angle,
+              0.27,
+              paint,
+            );
+      }
+      if (wide)
+        for (let j = 3; j < L - 1; j += 9)
+          segment(
+            x + (j * dx) / L,
+            z + (j * dz) / L,
+            3,
+            0.3,
+            angle,
+            0.26,
+            paint,
+          );
+    }
+  });
+  const walls = proposal
+    ? []
+    : [
+        ["#eee7d9", "#314251", "#c4bbad"],
+        ["#ce9676", "#303c46", "#f2d3b3"],
+        ["#afbfc7", "#193b51", "#eef0e6"],
+        ["#747980", "#1c3342", "#b5b9bb"],
+        ["#dfd7cb", "#475764", "#988574"],
+        ["#e5c895", "#244357", "#fff0d4"],
+      ].map(([base, glass, trim], i) => {
+        const map = makeFacadeTexture(base, glass, trim, 5, 8, i === 2);
+        map.repeat.set(1 / 14, 1 / 25);
+        map.anisotropy = 8;
+        return new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide });
       });
-    } else {
-      // Immediate 3D multi-story city district fallback when Overpass times out (never an empty ground slab)
-      const parkMat = new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.9 });
-      const pondMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.2 });
-      const roadShade = Math.round(52 + ((coverage.reflective_pavements || 0) / 50) * 165);
-      const roadMat = new THREE.MeshStandardMaterial({ color: (roadShade << 16) | ((roadShade + 8) << 8) | (roadShade + 18), roughness: 0.85 });
-      const stdMat = new THREE.MeshStandardMaterial({ color: 0x6b82a0, roughness: 0.5, metalness: 0.2 });
-      const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
-      const coolMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 });
-
-      // Cross-arterial streets
-      [-140, 0, 140].forEach((pos) => {
-        const rx = new THREE.Mesh(new THREE.BoxGeometry(S * 1.96, 0.8, 22), roadMat);
-        rx.position.set(0, 0.4, pos);
-        const rz = new THREE.Mesh(new THREE.BoxGeometry(22, 0.8, S * 1.96), roadMat);
-        rz.position.set(pos, 0.4, 0);
-        world.add(rx, rz);
+  const steel = material(0x596670),
+    concrete = material(0xdad6c8);
+  // Repeated architectural details share one draw call per finish.
+  const fixtures = new Map<THREE.Material, THREE.Matrix4[]>();
+  function box(
+    m: THREE.Material,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    a = 0,
+  ) {
+    if (!fixtures.has(m)) fixtures.set(m, []);
+    fixtures.get(m)!.push(
+      new THREE.Matrix4()
+        .makeRotationY(-a)
+        .scale(new THREE.Vector3(w, h, d))
+        .setPosition(x, y, z),
+    );
+  }
+  const roofs = [0xe0c19b, 0xb7b5ae, 0xb67856, 0x9eb3b9, 0xe8d9be].map(
+    material,
+  );
+  if (!proposal) {
+    const roofMap = surface(concreteUrl, 1 / 7);
+    for (const m of roofs) {
+      m.map = roofMap;
+      m.color.multiplyScalar(1.65);
+    }
+    const light = material(0xfff3ca);
+    light.emissive.setHex(0xffe9ba);
+    for (const [x, z] of data.lamps ?? []) {
+      box(steel, x, 2.9, z, 0.13, 5.8, 0.13);
+      box(steel, x, 0.43, z, 0.29, 0.86, 0.29);
+      box(steel, x, 5.85, z, 0.86, 0.18, 0.54);
+      box(light, x, 5.71, z, 0.72, 0.13, 0.43);
+    }
+  }
+  const green = material(0x60a659),
+    cool = material(0xf7fcff),
+    trim = material(0xe6dccc);
+  data.buildings.forEach(({ pts, h, prior }, i) => {
+    if (pts.length < 3) return;
+    const height = h ?? prior ?? 4;
+    const outline = shapeOf(pts);
+    if (proposal) {
+      const portion =
+        ((((i * 7919) % data.buildings.length) + 0.5) * 100) /
+        data.buildings.length;
+      const planted = mix.green_roofs || 0;
+      if (portion < planted + (mix.cool_roofs || 0))
+        add(
+          new THREE.ShapeGeometry(outline)
+            .rotateX(-Math.PI / 2)
+            .translate(0, height + 0.19, 0),
+          portion < planted ? green : cool,
+        );
+      return;
+    }
+    const sides = new THREE.ExtrudeGeometry(outline, {
+      depth: height,
+      bevelEnabled: false,
+    }).rotateX(-Math.PI / 2);
+    add(sides, walls[(i * 17 + Math.round(height)) % walls.length]);
+    // Use an interior triangle so rooftop equipment follows irregular outlines.
+    const triangles = THREE.ShapeUtils.triangulateShape(
+      outline.getPoints(),
+      [],
+    );
+    let radius = 0,
+      center: XY = [0, 0];
+    for (const [a, b, c] of triangles) {
+      const [x, z] = pts[a],
+        [u, v] = pts[b],
+        [r, t] = pts[c];
+      const size =
+        Math.abs((u - x) * (t - z) - (v - z) * (r - x)) /
+        (3 *
+          Math.max(
+            0.1,
+            Math.hypot(u - x, v - z),
+            Math.hypot(r - x, t - z),
+            Math.hypot(u - r, v - t),
+          ));
+      if (size > radius) {
+        radius = size;
+        center = [(x + u + r) / 3, (z + v + t) / 3];
+      }
+    }
+    if (radius > 0.88 && i % 4 !== 0) {
+      const [x, z] = center,
+        w = Math.min(3.6, radius * 1.36);
+      box(concrete, x, height + 0.72, z, w, 1.3, w * 0.82);
+      box(steel, x, height + 1.43, z, w + 0.1, 0.15, w * 0.86);
+      box(trim, x, height + 1.54, z, w * 0.7, 0.1, w * 0.6);
+    }
+    add(
+      new THREE.ShapeGeometry(outline)
+        .rotateX(-Math.PI / 2)
+        .translate(0, height + 0.09, 0),
+      roofs[i % 5],
+    );
+    if (height >= 3) {
+      for (let a = 0; a < pts.length; a++) {
+        const [x, z] = pts[a],
+          [u, v] = pts[(a + 1) % pts.length];
+        const length = Math.hypot(u - x, v - z),
+          angle = Math.atan2(v - z, u - x);
+        box(
+          trim,
+          (x + u) / 2,
+          height + 0.32,
+          (z + v) / 2,
+          length,
+          0.54,
+          0.23,
+          angle,
+        );
+        if (length > 6 && height > 6 && i % 3 !== 0) {
+          for (let y = 3.15; y < height - 0.7; y += 3.15)
+            box(
+              i % 2 ? concrete : steel,
+              (x + u) / 2,
+              y,
+              (z + v) / 2,
+              length * 0.97,
+              0.19,
+              i % 2 ? 1.12 : 0.48,
+              angle,
+            );
+        }
+        segment(
+          (x + u) / 2,
+          (z + v) / 2,
+          Math.hypot(u - x, v - z),
+          0.35,
+          Math.atan2(v - z, u - x),
+          height + 0.2,
+          trim,
+        );
+      }
+    }
+  });
+  if (mix.parks)
+    for (let i = 0; i < Math.ceil(mix.parks / 5); i++) {
+      const line = data.streets[i % data.streets.length]?.[0];
+      if (!line?.length) continue;
+      const [x, z] = line[Math.floor(line.length / 2)];
+      add(
+        new THREE.CircleGeometry(9, 20)
+          .rotateX(-Math.PI / 2)
+          .translate(x + 12, 0.13, z),
+        green,
+      );
+      trees.push([x + 12, z], [x + 16, z + 3], [x + 7, z - 3]);
+    }
+  for (const [m, list] of batches) {
+    const merged = mergeGeometries(list);
+    const obj = new THREE.Mesh(merged, m);
+    obj.castShadow = walls.some((w) => w === m);
+    obj.receiveShadow = true;
+    group.add(obj);
+    list.forEach((g) => g.dispose());
+  }
+  fixtures.forEach((transforms, mat) => {
+    const mesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(),
+      mat,
+      transforms.length,
+    );
+    transforms.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  });
+  if (trees.length) {
+    const trunk = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.34, 0.48, 5, 7),
+      material(0x634637),
+      trees.length,
+    );
+    const crown = new THREE.InstancedMesh(
+      new THREE.IcosahedronGeometry(2.35, 1),
+      material(0xffffff),
+      trees.length * 4,
+    );
+    trees.forEach(([x, z], i) => {
+      trunk.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 2.5, z));
+      const size = 0.72 + Math.abs(Math.sin(x * 3 + z)) * 0.55;
+      for (let j = 0; j < 4; j++) {
+        const angle = j * 2.094 + x,
+          r = j === 3 ? 0 : 1.42 * size;
+        const m = new THREE.Matrix4()
+          .makeRotationY(angle)
+          .scale(new THREE.Vector3(size, size * (j === 3 ? 1.16 : 0.86), size));
+        crown.setMatrixAt(
+          i * 4 + j,
+          m.setPosition(
+            x + Math.cos(angle) * r,
+            4.9 + (j === 3 ? 1.9 : 0) * size,
+            z + Math.sin(angle) * r,
+          ),
+        );
+        crown.setColorAt(
+          i * 4 + j,
+          new THREE.Color().setHSL(
+            i < existing ? 0.225 + (i % 5) * 0.011 : 0.345,
+            i < existing ? 0.39 : 0.68,
+            (i < existing ? 0.235 : 0.38) + 0.024 * j + 0.011 * (i % 6),
+          ),
+        );
+      }
+    });
+    trunk.castShadow = crown.castShadow = true;
+    group.add(trunk, crown);
+  }
+  return group;
+}
+function release(group: THREE.Object3D) {
+  const mats = new Set<THREE.Material>();
+  group.traverse((o) => {
+    if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
+      o.geometry.dispose();
+      if (o instanceof THREE.InstancedMesh) o.dispose();
+      for (const m of [o.material].flat()) mats.add(m);
+    }
+  });
+  mats.forEach((m) => {
+    if (m instanceof THREE.MeshStandardMaterial) m.map?.dispose();
+    m.dispose();
+  });
+}
+function Viewer({
+  data,
+  mix,
+  image,
+}: {
+  data: Block;
+  mix: Record<string, number>;
+  image: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, show] = useState([true, true, true]);
+  const [split, separate] = useState(true);
+  const [rotate, spin] = useState(false);
+  const [error, report] = useState("");
+  const sceneRef = useRef<
+    | {
+        scene: THREE.Scene;
+        groups: THREE.Group[];
+        controls: OrbitControls;
+        reset: (top: boolean) => void;
+        detail: () => void;
+      }
+    | undefined
+  >(undefined);
+  useEffect(() => {
+    const el = host.current!;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
       });
-
-      const slots: [number, number][] = [];
-      for (let gx = -245; gx <= 245; gx += 70) {
-        for (let gz = -245; gz <= 245; gz += 70) {
-          if (Math.abs(gx) < 20 || Math.abs(gz) < 20) continue;
-          if (Math.abs(Math.abs(gx) - 140) < 20 || Math.abs(Math.abs(gz) - 140) < 20) continue;
-          slots.push([gx, gz]);
+    } catch {
+      report("WebGL unavailable. Satellite view only.");
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    el.appendChild(renderer.domElement);
+    const camera = new THREE.PerspectiveCamera(37, 1, 1, 5000);
+    const scene = new THREE.Scene();
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotateSpeed = 0.55;
+    controls.minDistance = 50;
+    controls.maxDistance = 2700;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    const reset = (top = false) => {
+      const k = Math.max(1, 1.05 / camera.aspect);
+      camera.position.set(
+        ...((top ? [0, 1090 * k, 0.1] : [830 * k, 680 * k, 930 * k]) as [
+          number,
+          number,
+          number,
+        ]),
+      );
+      controls.target.set(0, top ? 0 : -55, 0);
+      controls.update();
+    };
+    const observer = new ResizeObserver(() => {
+      if (!el.clientWidth) return;
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      camera.aspect = el.clientWidth / el.clientHeight;
+      camera.updateProjectionMatrix();
+    });
+    observer.observe(el);
+    const sun = new THREE.DirectionalLight(0xffe0b5, 2.5);
+    sun.position.set(-380, 460, 270);
+    sun.castShadow = true;
+    Object.assign(sun.shadow.camera, {
+      left: -480,
+      right: 480,
+      bottom: -480,
+      top: 480,
+      near: 1,
+      far: 1500,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.normalBias = 0.18;
+    scene.add(sun, new THREE.HemisphereLight(0xd7edff, 0xbbaba2, 1.9));
+    const groups = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+    groups.forEach((g) => scene.add(g));
+    function slab(
+      group: THREE.Group,
+      y: number,
+      h: number,
+      col: number,
+      opacity = 1,
+    ) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(640, h, 640),
+        new THREE.MeshStandardMaterial({
+          color: col,
+          transparent: opacity < 1,
+          opacity,
+          roughness: opacity < 1 ? 0.22 : 0.92,
+        }),
+      );
+      m.position.y = y;
+      group.add(m);
+      const lines = new THREE.LineSegments(
+        new THREE.EdgesGeometry(m.geometry),
+        new THREE.LineBasicMaterial({
+          color: 0xd0e8fa,
+          transparent: true,
+          opacity: 0.23,
+        }),
+      );
+      lines.position.y = y;
+      group.add(lines);
+    }
+    slab(groups[0], -2.5, 4.8, 0x3c4340);
+    data.soil.forEach((t, i) => slab(groups[1], -5 - i * 9, 9, colors[t ?? 0]));
+    slab(groups[2], -13, 26, data.well ? 0x1189b0 : 0x49576a, 0.78);
+    if (data.well)
+      for (let i = 0; i < 4; i++)
+        slab(groups[2], -4 - i * 6, 0.25, 0x5bdbec, 0.35);
+    const detail = () => {
+      const tiles = new Map<string, { x: number; z: number; count: number }>();
+      for (const building of data.buildings) {
+        const [x, z] = building.pts[0];
+        const key = Math.floor(x / 95) + "," + Math.floor(z / 95);
+        const tile = tiles.get(key) ?? { x: 0, z: 0, count: 0 };
+        tile.x += x;
+        tile.z += z;
+        tile.count++;
+        tiles.set(key, tile);
+      }
+      // Frame a built cluster near a mapped street, preferring the hotspot centre.
+      const anchors: XY[] = [];
+      for (const [line, k] of data.streets) {
+        if (k === "path") continue;
+        for (let j = 1; j < line.length; j++) {
+          const [x, z] = line[j - 1],
+            dx = line[j][0] - x,
+            dz = line[j][1] - z;
+          const n = Math.ceil(Math.hypot(dx, dz) / 20);
+          for (let a = 0; a < n; a++)
+            anchors.push([x + (dx * a) / n, z + (dz * a) / n]);
         }
       }
-
-      const parkCount = Math.round(((coverage.parks || 0) / 40) * Math.max(1, Math.floor(slots.length * 0.28)));
-      const greenCount = Math.round(((coverage.green_roofs || 0) / 60) * slots.length * 0.45);
-      const coolCount = Math.round(((coverage.cool_roofs || 0) / 60) * slots.length * 0.45);
-
-      slots.forEach(([x, z], i) => {
-        if (i < parkCount) {
-          const lawn = new THREE.Mesh(new THREE.BoxGeometry(48, 1.2, 48), parkMat);
-          lawn.position.set(x, 0.6, z);
-          const pond = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 1.5, 16), pondMat);
-          pond.position.set(x, 0.9, z);
-          world.add(lawn, pond);
-          return;
-        }
-        const dist = Math.hypot(x, z);
-        const h = 24 + ((i * 19 + city.length * 11) % 68) * Math.max(0.55, 1.25 - dist / 360);
-        const bw = 38 + ((i * 7) % 10);
-        const bd = 38 + ((i * 13) % 10);
-        const bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, h, bd), stdMat);
-        bldg.position.set(x, h / 2 + 0.4, z);
-        bldg.castShadow = true;
-        world.add(bldg);
-
-        const capMat = i < parkCount + greenCount ? greenMat : i < parkCount + greenCount + coolCount ? coolMat : null;
-        if (capMat) {
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(bw - 3, 2.2, bd - 3), capMat);
-          cap.position.set(x, h + 1.5, z);
-          world.add(cap);
-        }
-      });
-    }
-
-    // Real OSM Trees + Dynamic Tree Planting / Green Corridors
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
-    const treePositions: [number, number][] = [...(data?.trees ?? [])];
-    const extraTrees = Math.round(((coverage.trees || 0) / 50) * 65 + ((coverage.green_corridors || 0) / 40) * 35);
-    for (let i = 0; i < extraTrees; i++) {
-      const a = (i * 2.39996) % (Math.PI * 2);
-      const rad = 45 + (i * 7.5) % 240;
-      treePositions.push([Math.cos(a) * rad, Math.sin(a) * rad]);
-    }
-    treePositions.forEach(([x, z]) => {
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 6), trunkMat);
-      trunk.position.set(x, 4.5, z);
-      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(6.2, 0), leafMat);
-      crown.position.set(x, 12, z);
-      world.add(trunk, crown);
+      const score = (t: { x: number; z: number; count: number }) => {
+        const x = t.x / t.count,
+          z = t.z / t.count;
+        let street = 100;
+        for (const [u, v] of anchors)
+          street = Math.min(street, Math.hypot(x - u, z - v));
+        return Math.sqrt(t.count) / (1 + Math.hypot(x, z) / 175 + street / 42);
+      };
+      const cluster = [...tiles.values()].sort(
+        (a, b) => score(b) - score(a),
+      )[0];
+      if (!cluster) return;
+      // Curated local sightlines avoid foreground warehouses and empty lots.
+      const framing: Record<string, [number, number, number, number]> = {
+        Delhi: [-48, 143, 94, 74],
+        "Sri Vijaya Puram": [-218, -221, 82, 78],
+        Shillong: [-225, 146, 64, -71],
+        Kavaratti: [-145, 152, 65, -68],
+        Kolkata: [15, -213, -73, 81],
+        Dehradun: [163, 225, -75, -66],
+        Leh: [47, 226, 68, -74],
+      };
+      const [x, z, dx, dz] = framing[data.city] ?? [
+        cluster.x / cluster.count,
+        cluster.z / cluster.count,
+        cluster.x > 0 ? -81 : 81,
+        cluster.z > 0 ? -103 : 103,
+      ];
+      controls.target.set(x, 5, z);
+      camera.position.set(x + dx, 76, z + dz);
+      controls.update();
+    };
+    detail();
+    sceneRef.current = { scene, groups, controls, reset, detail };
+    let active = true;
+    const io = new IntersectionObserver((entries) => {
+      active = entries[0].isIntersecting;
     });
-
-    const onResize = () => {
-      const w = container.clientWidth || 760;
-      camera.aspect = w / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, height);
+    io.observe(el);
+    let lastFrame = 0;
+    renderer.setAnimationLoop((time) => {
+      if (active && time - lastFrame >= 30) {
+        lastFrame = time;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+    });
+    return () => {
+      observer.disconnect();
+      io.disconnect();
+      renderer.setAnimationLoop(null);
+      controls.dispose();
+      release(scene);
+      sun.shadow.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+      sceneRef.current = undefined;
     };
-    window.addEventListener("resize", onResize);
-
-    let animId = 0;
-    const animate = () => {
-      if (autoRotate && !dragRef.current.active) angleRef.current += 0.0038;
-      const dist = 620;
-      camera.position.set(Math.cos(angleRef.current) * dist, 290, Math.sin(angleRef.current) * dist);
-      camera.lookAt(0, 10, 0);
-      renderer.render(scene, camera);
-      animId = window.requestAnimationFrame(animate);
-    };
-    animate();
+  }, [data]);
+  useEffect(() => {
+    const root = sceneRef.current?.groups[0];
+    if (!root) return;
+    const group = buildSurface(data, {}, image, () =>
+      report("Satellite image unavailable."),
+    );
+    root.add(group);
 
     return () => {
-      window.removeEventListener("resize", onResize);
-      window.cancelAnimationFrame(animId);
-      renderer.dispose();
+      root.remove(group);
+      release(group);
     };
-  }, [osmQuery.data, coverage, metrics.coolRatio, metrics.waterLevel, autoRotate]);
-
+  }, [data, image]);
+  // Keep all baseline geometry and imagery resident while sliders move.
+  useEffect(() => {
+    const root = sceneRef.current?.groups[0];
+    if (!root || !Object.values(mix).some((v) => v > 0)) return;
+    const group = buildSurface(data, mix, image, () => {}, true);
+    root.add(group);
+    return () => {
+      root.remove(group);
+      release(group);
+    };
+  }, [data, mix, image]);
+  useEffect(() => {
+    const state = sceneRef.current;
+    if (!state) return;
+    state.controls.autoRotate = rotate;
+    state.groups.forEach((g, i) => {
+      g.visible = visible[i];
+      g.position.y =
+        i === 0 ? 0 : i === 1 ? (split ? -44 : -5) : split ? -138 : -60;
+    });
+  }, [visible, split, rotate, data]);
   return (
-    <article className="card" data-testid="mitigation-simulator-3d">
-      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-        <div>
-          <h3 style={{ margin: 0 }}>{city} · Real-World OpenStreetMap 3D City Block Simulator (Three.js)</h3>
-          <p className="muted" style={{ margin: "2px 0 0", fontSize: 12 }}>
-            {topHotspot
-              ? `Centered on real Hotspot #${topHotspot.rank} (${topHotspot.id}, peak ${topHotspot.max_c.toFixed(1)} °C) · `
-              : ""}
-            {osmQuery.isLoading
-              ? `Loading real OpenStreetMap buildings for ${city} (showing live 3D precinct meanwhile)…`
-              : osmQuery.isError || !osmQuery.data?.buildings?.length
-                ? `Representative 3D precinct (Overpass API timed out for ${city})`
-                : `Real OSM: ${osmQuery.data.buildings.length} buildings · ${osmQuery.data.streets.length} streets · ${osmQuery.data.parks.length} parks · ${osmQuery.data.trees.length} real trees`}
-          </p>
-        </div>
-        <button type="button" onClick={() => setAutoRotate((v) => !v)} style={{ fontSize: 11, padding: "5px 10px" }}>
-          {autoRotate ? "Pause 3D Rotation" : "Resume 3D Rotation"}
+    <>
+      <div className="ex-controls">
+        {["Buildings & roads", "Soil", "Groundwater"].map((s, i) => (
+          <button
+            key={s}
+            aria-pressed={visible[i]}
+            onClick={() => {
+              show(visible.map((v, j) => (i === j ? !v : v)));
+              sceneRef.current?.reset(false);
+            }}
+          >
+            {s}
+          </button>
+        ))}
+        <button
+          aria-pressed={split}
+          onClick={() => {
+            separate(!split);
+            sceneRef.current?.reset(false);
+          }}
+        >
+          {split ? "Stack layers" : "Separate layers"}
+        </button>
+        <button
+          onClick={() => {
+            spin(false);
+            show((v) => [true, v[1], v[2]]);
+            sceneRef.current?.detail();
+          }}
+        >
+          Street detail
+        </button>
+        <button onClick={() => sceneRef.current?.reset(true)}>Top view</button>
+        <button onClick={() => sceneRef.current?.reset(false)}>
+          Reset view · Overview
+        </button>
+        <button aria-pressed={rotate} onClick={() => spin(!rotate)}>
+          {rotate ? "Pause" : "Orbit"}
+        </button>
+        <button
+          onClick={() =>
+            host.current
+              ?.requestFullscreen?.()
+              .catch(() => report("Fullscreen unavailable."))
+          }
+        >
+          Fullscreen
         </button>
       </div>
-
-      <div
-        ref={mountRef}
-        onPointerDown={(e) => { dragRef.current = { active: true, lastX: e.clientX }; }}
-        onPointerMove={(e) => {
-          if (!dragRef.current.active) return;
-          const dx = e.clientX - dragRef.current.lastX;
-          dragRef.current.lastX = e.clientX;
-          angleRef.current += dx * 0.008;
-        }}
-        onPointerUp={() => { dragRef.current.active = false; }}
-        onPointerLeave={() => { dragRef.current.active = false; }}
-        style={{
-          width: "100%",
-          height: 460,
-          marginTop: 10,
-          borderRadius: 12,
-          overflow: "hidden",
-          cursor: "grab",
-          border: "1px solid rgba(96, 165, 250, 0.30)",
-          background: "radial-gradient(circle at 50% 42%, rgba(28, 72, 138, 0.25), rgba(4, 10, 24, 0.78))",
-        }}
+      <div ref={host} className="block-stage">
+        {error.includes("WebGL") && (
+          <img alt="Sentinel-2 surface" src={image} />
+        )}
+      </div>
+      {error && <p role="status">{error}</p>}
+    </>
+  );
+}
+export const MitigationSimulator3D: React.FC<{
+  city: string;
+  site?: { lat: number; lon: number; name: string };
+  product?: string;
+  saved?: Record<string, number>;
+  onMix?: (v: Record<string, number>) => void;
+  onPreview?: (before: boolean) => void;
+  allocation?: Record<string, number>;
+  baselineLstC?: number;
+}> = ({ city, site, allocation, product, onMix, onPreview, saved }) => {
+  const [draft, setDraft] = useState<Record<string, number>>({});
+  const url =
+    "/india/city/osm-block/miniature?city=" + encodeURIComponent(city);
+  const q = useQuery({
+    queryKey: ["city-miniature", city],
+    queryFn: () => request<Block>(url),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const [peakCity, choosePeak] = useState("");
+  const core = q.data?.core;
+  const useCore = !!core && peakCity !== city;
+  const b = useCore ? core : q.data;
+  if (!b)
+    return (
+      <section className="card" role="status">
+        {q.error
+          ? "City block unavailable. No substitute geometry shown."
+          : "Loading mapped city block…"}
+      </section>
+    );
+  const match =
+    !site ||
+    (!b.island &&
+      product === b.reference.product &&
+      Math.abs(b.lat - site.lat) < 0.00001 &&
+      Math.abs(b.lon - site.lon) < 0.00001);
+  const mix = allocation ?? draft;
+  const sliders = saved ?? mix;
+  const prior = b.buildings.filter((v) => v.prior != null).length;
+  const heights = b.buildings.filter((v) => v.h != null).length;
+  return (
+    <article className="card miniature" data-testid="mitigation-simulator-3d">
+      <small>
+        {city} · 640 × 640 m ·{" "}
+        {Object.values(mix).some((v) => v > 0) ? "PROPOSAL" : "BASELINE"}
+      </small>
+      <h3>
+        {b.island
+          ? "Island centre reference"
+          : b.reference.name +
+            " · " +
+            b.reference.maximum.toFixed(2) +
+            " °C peak surface temperature"}
+      </h3>
+      <p>
+        {b.lat.toFixed(5)}, {b.lon.toFixed(5)} · {b.buildings.length} footprints
+        · {b.streets.length} road and path segments. Drag to orbit, scroll to
+        zoom and right-drag to pan.
+      </p>
+      {b.buildings.length < 20 && (
+        <p className="block-note">
+          Sparse footprint coverage around the peak. The hottest surface may be
+          open ground. Inspect the satellite image before choosing roof
+          treatments.
+        </p>
+      )}
+      {b.island && (
+        <p>
+          No qualifying hotspot. The study maximum lies away from the
+          settlement. No offshore reading is assigned to this block.
+        </p>
+      )}
+      {!match && (
+        <p className="block-note">
+          This city reference block differs from {site?.name}. The mix is shown
+          here for illustration only. The plan and costs still refer to location
+          A.
+        </p>
+      )}
+      {core && (
+        <div className="ex-controls">
+          <button aria-pressed={useCore} onClick={() => choosePeak("")}>
+            Built-up core · {core.reference.name}
+          </button>
+          <button aria-pressed={!useCore} onClick={() => choosePeak(city)}>
+            Highest peak · Hotspot 1
+          </button>
+        </div>
+      )}
+      <Viewer
+        key={city + b.reference.name}
+        data={b}
+        mix={mix}
+        image={useCore ? core.rgb : "/api" + url + "&image=true"}
       />
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 10, marginTop: 12 }}>
-        {INTERVENTIONS.map((item) => (
-          <label key={item.key} style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11 }}>
-            <span style={{ display: "flex", justifyContent: "space-between" }}>
-              <strong>{item.label}</strong>
-              <span>{coverage[item.key] || 0}%</span>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={item.max}
-              value={coverage[item.key] || 0}
-              onChange={(e) => setCoverage((prev) => ({ ...prev, [item.key]: Number(e.target.value) }))}
-            />
-          </label>
-        ))}
+      <div className="live-tools">
+        <div>
+          <strong>Live 3D preview</strong> · {b.canopy?.length ?? 0} mapped
+          canopy cells · bright green shows proposed planting
+        </div>
+        {onPreview && (
+          <button
+            onClick={() => onPreview(Object.values(mix).some((v) => v > 0))}
+          >
+            {Object.values(mix).some((v) => v > 0)
+              ? "Show baseline"
+              : "Restore proposal"}
+          </button>
+        )}
       </div>
-
-      <div
-        style={{
-          marginTop: 12,
-          padding: "10px 14px",
-          borderRadius: 10,
-          background: "rgba(16, 48, 96, 0.28)",
-          border: "1px solid rgba(96, 165, 250, 0.25)",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 16,
-          fontSize: 12,
-        }}
-      >
-        <span>Baseline LST: <strong>{baseline.toFixed(1)} °C</strong></span>
-        <span style={{ color: "#86EFAC" }}>Expected Cooling: <strong>−{metrics.expectedDrop.toFixed(2)} °C</strong></span>
-        <span>Projected LST: <strong>{metrics.projectedLst.toFixed(1)} °C</strong></span>
-        <span style={{ color: "#38BDF8" }}>Groundwater Level: <strong>{Math.round(metrics.waterLevel * 100)}%</strong></span>
+      <div className="live-sliders">
+        {(!allocation || onMix) &&
+          interventions.map((i) => (
+            <label key={i.key}>
+              {i.label} · {sliders[i.key] ?? 0}%
+              <input
+                type="range"
+                aria-label={"Preview " + i.label}
+                min="0"
+                max={Math.min(
+                  i.max,
+                  100 -
+                    interventions
+                      .filter((v) => v.group === i.group && v.key !== i.key)
+                      .reduce((n, v) => n + (sliders[v.key] ?? 0), 0),
+                )}
+                value={sliders[i.key] ?? 0}
+                onChange={(e) =>
+                  (onMix ?? setDraft)({
+                    ...sliders,
+                    [i.key]: Number(e.target.value),
+                  })
+                }
+              />
+            </label>
+          ))}
       </div>
+      <div className="block-stats">
+        <div>
+          <b>01 · Built environment</b>
+          <p>
+            {heights} modelled heights (2023) · {prior} earlier estimates
+            (2020–22) · {b.buildings.length - heights - prior} footprints drawn
+            at an assumed 4 m. Mapped water outlines may include dry riverbeds.
+            Canopy symbols represent 10 m WorldCover or Dynamic World cells, not
+            surveyed trees. Poly Haven textures, lamps, façades, roof fixtures,
+            road markings, widths and proposed placements are illustrative.
+          </p>
+        </div>
+        <div>
+          <b>02 · Soil texture</b>
+          <p>
+            {b.soil.some(Boolean)
+              ? b.soil
+                  .map(
+                    (v, i) =>
+                      [0, 10, 30, 60, 100, 200][i] +
+                      " cm · " +
+                      soilNames[v ?? 0],
+                  )
+                  .join(" / ")
+              : "No soil classification at this pixel."}
+          </p>
+        </div>
+        <div>
+          <b>03 · Groundwater context</b>
+          <p>
+            {b.well
+              ? b.well.depth.toFixed(2) +
+                " m below ground at a monitoring location " +
+                b.well.km +
+                " km away · " +
+                b.well.date +
+                ". Site depth unknown."
+              : "No qualifying monitoring location within 25 km. Site depth unknown."}
+          </p>
+        </div>
+      </div>
+      <p>
+        Layer spacing and thickness are diagrammatic. Grey indicates missing
+        subsurface data. Proposed changes do not predict recharge or
+        temperature.
+      </p>
+      <details>
+        <summary>Block sources and limitations</summary>
+        <p>
+          <a href="https://sites.research.google/gr/open-buildings/">
+            Google Open Buildings v3
+          </a>{" "}
+          · confidence ≥ 0.70 ·{" "}
+          <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1">
+            2023 height model
+          </a>{" "}
+          · <a href="https://openfreemap.org/">OpenFreeMap</a> ©{" "}
+          <a href="https://www.openstreetmap.org/copyright">
+            OpenStreetMap contributors
+          </a>{" "}
+          ·{" "}
+          <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED">
+            Copernicus Sentinel-2
+          </a>{" "}
+          2024–25 composite.
+        </p>
+        <p>
+          <a href="https://developers.google.com/earth-engine/datasets/catalog/OpenLandMap_SOL_SOL_TEXTURE-CLASS_USDA-TT_M_v02">
+            OpenLandMap texture model
+          </a>{" "}
+          · 250 m sample ·{" "}
+          <a href="https://huggingface.co/datasets/therajasekhar/india-public-groundwater-levels">
+            CGWB-derived well records
+          </a>{" "}
+          · nearest coordinate with a 2020–25 record, latest depth there. Layers
+          differ in date and resolution. Sparse mapping can omit structures.
+          Verify sites before construction.
+        </p>
+        <small>Landsat target · {b.reference.product}</small>
+      </details>
     </article>
   );
 };

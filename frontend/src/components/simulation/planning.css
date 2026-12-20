@@ -1,0 +1,63 @@
+.mp {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mp-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.mp-box,
+.mp-saved {
+  background: #102b41;
+  border: 1px solid #83b7d23a;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 10px 0;
+}
+.mp label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.mp input:not([type="checkbox"]),
+.mp textarea {
+  display: block;
+  margin: 7px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.mp input[type="checkbox"] {
+  width: auto;
+  accent-color: #88e4d4;
+}
+.mp input[type="range"] {
+  padding: 0;
+  accent-color: #88e4d4;
+  cursor: pointer;
+}
+.mp textarea {
+  background: #102d47;
+  color: #edf8ff;
+  border: 1px solid #44617b;
+  border-radius: 9px;
+  padding: 12px;
+}
+.mp-action {
+  border-top: 1px solid #83b7d235;
+  margin-top: 14px;
+  padding-top: 6px;
+}
+.mp li {
+  margin-bottom: 6px;
+}
+.mp button {
+  font-weight: 600;
+}
+.mp .card .card {
+  padding: 12px;
+}

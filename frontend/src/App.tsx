@@ -212,7 +212,7 @@ function HeatwiseApp() {
           ) : (
             <>
               <StateCityWorkspacePage key={city} city={city} page={page} />
-              {isCoreLandsatCity && page !== "prediction" && page !== "heat" && (
+              {isCoreLandsatCity && page !== "simulator" && page !== "explain" && page !== "prediction" && page !== "heat" && (
                 <section style={{ marginTop: 18 }}>
                   <h3 style={{ margin: "0 0 10px", fontWeight: 700, padding: "10px 14px", background: "rgba(16, 48, 96, 0.34)", borderRadius: 10, border: "1px solid rgba(96, 165, 250, 0.28)" }}>
                     {city} · Cached 30m Landsat 8/9 Observed Raster &amp; Ward Reference Study

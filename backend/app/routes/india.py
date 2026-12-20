@@ -128,3 +128,29 @@ def municipal_wards(digest: str):
             if hashlib.sha256(raw).hexdigest() == digest:
                 return Response(raw, media_type="application/geo+json")
     raise HTTPException(404, "Municipal snapshot unavailable")
+
+class EvidenceArea(BaseModel):
+    name: str = Field(default="",max_length=80)
+    coords: tuple[float,float] | None = None
+
+class EvidenceQuestion(BaseModel):
+    city: str = Field(min_length=2,max_length=80)
+    product: str = Field(pattern=r"^[a-f0-9]{64}$")
+    first: EvidenceArea
+    second: EvidenceArea
+    question: str = Field(default="",max_length=500)
+
+@router.get("/explain")
+def explanation_data(city: str, product: str | None = Query(None,pattern=r"^[a-f0-9]{64}$")):
+    from app.services.explain_city import summary
+    return summary(city,product)
+
+@router.get("/explain/model")
+def explanation_model(city: str, product: str = Query(pattern=r"^[a-f0-9]{64}$")):
+    from app.services.explain_city import model_for
+    return {"model":model_for(city,product)}
+
+@router.post("/explain")
+def explanation_answer(payload: EvidenceQuestion):
+    from app.services.explain_city import explain
+    return explain(payload.city,payload.product,payload.first,payload.second,payload.question.strip())

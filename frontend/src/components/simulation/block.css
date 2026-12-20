@@ -1,0 +1,69 @@
+.block-stage {
+  height: clamp(390px, 55vw, 680px);
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #b8d2ec, #e1e6e8 52%, #a7b6c1);
+  border: 1px solid #66829865;
+}
+.block-stage canvas,
+.block-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.block-stage:fullscreen {
+  height: 100vh;
+}
+.block-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.block-stats > div {
+  padding: 14px;
+  background: #102c41;
+  border-top: 2px solid #8cb8c4;
+  border-radius: 8px;
+}
+.block-stats > div:nth-child(2) {
+  border-color: #c88c5c;
+}
+.block-stats > div:last-child {
+  border-color: #46c7e8;
+}
+.block-note {
+  border-left: 3px solid #eab661;
+  padding: 10px;
+  background: #4c3c223d;
+}
+.miniature summary {
+  cursor: pointer;
+}
+.miniature label {
+  display: block;
+}
+.live-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 0.85rem;
+}
+.live-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+  font-size: 0.85rem;
+}
+.live-sliders input {
+  display: block;
+  width: 100%;
+  accent-color: #18a880;
+  cursor: pointer;
+}

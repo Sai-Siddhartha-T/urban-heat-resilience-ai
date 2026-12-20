@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/india/city/osm-block", tags=["india"])
 CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "osm_blocks"
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]
 _REGION_BY_CITY = {r["city"]: r for r in INDIA_REGIONS}
 
@@ -52,7 +52,7 @@ def _fetch_overpass(clat: float, clon: float, radius_m: int = 320) -> dict[str, 
     w = clon - d_lon
     e = clon + d_lon
     bbox = f"{s:.5f},{w:.5f},{n:.5f},{e:.5f}"
-    query = f"""[out:json][timeout:18];
+    query = f"""[out:json][timeout:10][maxsize:67108864];
 (
   way["building"]({bbox});
   way["highway"~"primary|secondary|tertiary|residential"]({bbox});
@@ -63,12 +63,18 @@ out geom;"""
     last_err: Exception | None = None
     for url in OVERPASS_URLS:
         try:
-            resp = httpx.post(url, data={"data": query}, timeout=20.0)
-            if resp.status_code == 200:
-                return resp.json()
+            resp = httpx.get(
+                url, params={"data": query}, timeout=14.0,
+                headers={"User-Agent": "HeatwiseUrbanResilience/1.0", "Accept": "application/json"},
+            )
+            resp.raise_for_status()
+            result = resp.json()
+            if result.get("remark") or not isinstance(result.get("elements"), list):
+                raise ValueError("Incomplete Overpass response")
+            return result
         except Exception as exc:
             last_err = exc
-    raise RuntimeError(f"Overpass API unavailable: {last_err or 'no mirror responded'}")
+    raise RuntimeError("Mapped building data unavailable for this block.") from last_err
 
 
 @router.get("")
@@ -79,14 +85,22 @@ def get_osm_block(city: str, lat: float | None = None, lon: float | None = None)
 
     clat = float(lat) if lat is not None else float(region["lat"])
     clon = float(lon) if lon is not None else float(region["lon"])
+    if (lat is None) != (lon is None) or not (-90 <= clat <= 90 and -180 <= clon <= 180):
+        raise HTTPException(status_code=422, detail="Expected a valid coordinate pair.")
     is_hotspot = lat is not None and lon is not None
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     slug = city.lower().replace(" ", "-")
-    suffix = f"-{clat:.3f}-{clon:.3f}" if is_hotspot else ""
+    suffix = f"-{clat:.5f}-{clon:.5f}" if is_hotspot else ""
     cache_file = CACHE_DIR / f"{slug}{suffix}.json"
     if cache_file.exists():
         return json.loads(cache_file.read_text(encoding="utf-8"))
+    if is_hotspot:
+        legacy = CACHE_DIR / f"{slug}-{clat:.3f}-{clon:.3f}.json"
+        if legacy.exists():
+            cached = json.loads(legacy.read_text(encoding="utf-8"))
+            if cached.get("center") == {"lat": clat, "lon": clon}:
+                return cached
     try:
         raw = _fetch_overpass(clat, clon)
     except Exception as exc:
@@ -124,3 +138,17 @@ def get_osm_block(city: str, lat: float | None = None, lon: float | None = None)
     }
     cache_file.write_text(json.dumps(payload), encoding="utf-8")
     return payload
+
+@router.get("/miniature")
+def miniature(city: str, image: bool = False):
+    """Pinned local 640 m city sample. Never silently return a different city."""
+    from fastapi.responses import FileResponse
+
+    region = _REGION_BY_CITY.get(city)
+    if not region:
+        raise HTTPException(404, "Unknown city")
+    extension = ".png" if image else ".json"
+    path = CACHE_DIR.parent / "city_blocks" / (region["city"] + extension)
+    if not path.is_file():
+        raise HTTPException(404, "City sample not cached")
+    return FileResponse(path, media_type="image/png" if image else "application/json")

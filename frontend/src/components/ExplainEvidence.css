@@ -1,0 +1,137 @@
+.explain-evidence {
+  display: grid;
+  gap: 16px;
+  line-height: 1.55;
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.explain-evidence .card {
+  min-width: 0;
+  padding: 22px;
+  background: #0b2238ed;
+  border: 1px solid #79acc83b;
+  border-radius: 16px;
+  color: #e2eef9;
+}
+.explain-evidence h2,
+.explain-evidence h3 {
+  margin: 6px 0 12px;
+}
+.explain-evidence p {
+  margin: 10px 0 14px;
+  color: #c1d4e6;
+}
+.explain-evidence small,
+.explain-evidence a {
+  color: #88ded3;
+  letter-spacing: 0.035em;
+}
+.ex-grid,
+.ex-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.explain-evidence select,
+.explain-evidence input,
+.explain-evidence button {
+  border: 1px solid #44617b;
+  padding: 9px;
+  border-radius: 9px;
+  background: #102d47;
+  color: #ebf6ff;
+  min-width: 0;
+  font: inherit;
+}
+.explain-evidence select,
+.explain-evidence input,
+.explain-evidence meter,
+.explain-evidence table {
+  width: 100%;
+}
+.explain-evidence meter {
+  display: block;
+  height: 16px;
+  accent-color: #72d7c7;
+}
+.explain-evidence button {
+  cursor: pointer;
+}
+.explain-evidence button:hover,
+.explain-evidence button[aria-pressed="true"],
+.explain-evidence form button {
+  color: #05263a;
+  background: #8ce0cf;
+}
+.explain-evidence button:disabled {
+  opacity: 0.55;
+}
+.ex-controls,
+.explain-evidence form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0;
+}
+.ex-controls {
+  flex-wrap: wrap;
+}
+.explain-evidence td,
+.explain-evidence th {
+  text-align: left;
+  border-bottom: 1px solid #97bad738;
+  padding: 7px 3px;
+}
+.ex-turn {
+  border-left: 3px solid #68cfc4;
+  padding: 10px 14px;
+  background: #132f48;
+  margin: 10px 0;
+}
+.explain-evidence [role="log"] {
+  max-height: 430px;
+  overflow: auto;
+}
+@media (max-width: 1050px) {
+  .ex-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .ex-picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explain-evidence .card {
+    padding: 12px;
+  }
+}
+.explain-evidence section.card {
+  background: linear-gradient(145deg, #0d243aed, #0a1e32f7) !important;
+}
+@media (max-width: 1200px) {
+  .layout:has(.explain-evidence) .topbar .city-picker {
+    display: none;
+  }
+  .layout:has(.explain-evidence) .topbar-left {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .layout:has(.explain-evidence) .topbar-left select {
+    min-width: 0;
+    max-width: calc(100vw - 80px) !important;
+    width: 260px;
+  }
+  .layout:has(.explain-evidence) .topbar-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+@media (max-width: 1050px) {
+  .layout:has(.explain-evidence) .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+}

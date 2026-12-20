@@ -1,3 +1,4 @@
+import {ExplainEvidence} from "../components/ExplainEvidence";
 import {PeopleRisk,type Screening} from "../components/PeopleRisk";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -134,6 +135,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
   const wsQuery = useQuery({
     queryKey: ["india-city-workspace", city],
+    enabled: page !== "explain" && page !== "simulator",
     queryFn: () => request<IndiaCityWorkspace>(`/india/city?city=${encodeURIComponent(city)}`),
     staleTime: 180_000,
     refetchInterval: page === "risk" ? 300_000 : false,
@@ -141,6 +143,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
   const thermalSummaryQuery = useQuery({
     queryKey: ["india-raster", city, ""],
+    enabled: page !== "explain" && page !== "simulator",
     queryFn: () =>
       request<{
         landsat: null | {
@@ -247,6 +250,9 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  if (page === "simulator") return <section className="observed-analysis"><h1>{city} · Mitigation Planning</h1><ExplainEvidence planning key={city} city={city}/></section>;
+  if (page === "explain") return <section className="observed-analysis"><h1>{city} · AI Explanations</h1><ExplainEvidence key={city} city={city}/></section>;
 
   const activeTitle = MODULE_TITLES[page] || "City Command Center";
 
@@ -869,10 +875,9 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {(page === "overview" || page === "simulator") && (
+          {page === "overview" && (
             <MitigationSimulator3D
               city={ws.city}
-              baselineLstC={ws.realtime_map.core.apparent_temperature_c ?? 38.0}
             />
           )}
 

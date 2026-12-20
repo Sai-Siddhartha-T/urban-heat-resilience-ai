@@ -33,3 +33,7 @@ work/
 
 !backend/data/risk/
 !backend/data/risk/*.json
+
+!backend/data/city_blocks/
+!backend/data/city_blocks/*.json
+!backend/data/city_blocks/*.png
