@@ -1,0 +1,9 @@
+# Operations Center audit • 21 December 2026
+
+Pre-change evidence from docs/evidence/operations-dry-run.md, work/chromeDry_jobs.json and the downloaded assessment. Review covered AiOperationsCenter, StateCityWorkspacePage, ThermalIntelligenceMap, routes/agents, reports, jobs, approvals, services/india_regions, people_risk, services/jobs, agents/graph, db.Record and tests/test_agents_graph and test_jobs_and_approvals.
+
+1. Replaying the five readings in source order (Core 20.7, North 19.7, South 20.4, East 20.7, West 20.5) gives mean 20.4. india_regions used >= mean and chat took the first three. agents independently sorted and chose only the first tied peak. The workspace sorted again. Centralize rank, ties and strict above-mean flags in the workspace. Preserve distinct satellite and forecast layers.
+2. graph formatted boundary availability as evidence used. The job used five weather points and nine screening cells with no ward intersection. Check the registered source, hash and spatial coverage separately. Correct review and result labels.
+3. Saved lines omitted forecast hours and population vintage. Workspace retrieval was stamped after unrelated work. Record retrieval at response, valid times from inputs and dataset version from the population asset. No satellite inputs participate in these tasks.
+4. india_regions assigned three regional suggestions to fixed sectors. Chat called them most effective. Use the same explicitly preliminary rule output with site caveats throughout.
+5. The original first click left no saved report. No trace proves why. All buttons shared a pending lock. Repeating a POST always created a fresh job, the browser built its own download and the count included an old demo. Persist a canonical export with db.Record, reuse matching report jobs, verify reads, isolate demo counts and give explicit feedback. Keep job and approval stores and existing routes.

@@ -5,10 +5,20 @@ import { request } from "../../services/apiClient";
 interface JobRecord {
   id: string;
   kind: string;
-  outputs?: { lines?: string[]; asof?: string; approval?: string };
+  phase?: string;
+  outputs?: {
+    report_id?: string;
+    created?: string;
+    digest?: string;
+    headline?: string;
+    assessment_id?: string;
+    lines?: string[];
+    asof?: string;
+    approval?: string;
+  };
   status: string;
   progress: number;
-  inputs?: { city?: string };
+  inputs?: { request_id?: string; city?: string };
   error?: string | null;
   created_at: string;
   updated_at: string;
@@ -32,7 +42,7 @@ interface ModuleStatus {
   status: string;
 }
 
-interface AskResponse {
+interface AskResponse { assessment?:{evidence:string[]};
   answer: string;
   sources: { id: string; title: string; snippet: string }[];
 }
@@ -103,8 +113,11 @@ function friendlyJobTitle(kind: string): string {
 
 function friendlySummary(summary: string): string {
   return summary
-    .replace(/\(municipal_outline\)/gi, "using the city boundary")
-    .replace(/\(municipal_wards\)/gi, "using ward-level data")
+    .replace(/\(municipal_outline\)/gi, "(outline available, use unconfirmed)")
+    .replace(
+      /\(municipal_wards\)/gi,
+      "(ward reference available, use unconfirmed)",
+    )
     .replace(/Heatwise action plan/gi, "Cooling action plan");
 }
 
@@ -181,11 +194,50 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         "/agents/previous-reports",
       ),
   });
+  const [downloads, mark] = useState<Record<string, string>>({});
+  async function download(j: JobRecord) {
+    const status = (v: string) => mark((old) => ({ ...old, [j.id]: v }));
+    status("Checking saved report…");
+    try {
+      const { text } = await request<{ text: string }>(
+        "/agents/city-report/" + j.id,
+      );
+      const bytes = new TextEncoder().encode(text);
+      const hash = Array.from(
+        new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+        (n) => n.toString(16).padStart(2, "0"),
+      ).join("");
+      if (hash !== j.outputs?.digest) throw Error();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([bytes], { type: "text/plain;charset=utf-8" }),
+      );
+      a.download = "Heatwise-" + j.inputs?.city + "-" + j.id + ".txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      status(
+        "Saved contents verified. Download requested. Check browser downloads.",
+      );
+    } catch {
+      status("Could not verify the saved report. Try again.");
+    }
+  }
+  const reportKey = "heatwise-report-" + city;
   const run = useMutation({
-    mutationFn: (action: string) =>
-      request<JobRecord>("/agents/city-task", { city, action }),
+    mutationFn: (action: string) => {
+      let request_id;
+      if (action === "report") {
+        request_id = sessionStorage.getItem(reportKey) ?? crypto.randomUUID();
+        sessionStorage.setItem(reportKey, request_id);
+      }
+      return request<JobRecord>("/agents/city-task", {
+        city,
+        action,
+        request_id,
+      });
+    },
     onSuccess: () => {
-      setFeedback(null);
+      setScope("city");setFeedback(null);
       void jobs.refetch();
     },
     onError: () =>
@@ -253,6 +305,16 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
   const failed = visibleJobs.filter((j) =>
     ["failed", "error"].includes(j.status),
   );
+  React.useEffect(() => {
+    const key = sessionStorage.getItem(reportKey);
+    if (
+      key &&
+      allJobs.some(
+        (j) => j.inputs?.request_id === key && j.status === "completed",
+      )
+    )
+      sessionStorage.removeItem(reportKey);
+  }, [allJobs, reportKey]);
   const reports = done.filter((j) => j.kind === "city_report");
   const old = (legacy.data ?? []).filter((r) => matchesCity(r.city));
   const loading = [health, approvals, jobs, legacy].some((q) => q.isPending);
@@ -279,7 +341,10 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         " · " +
         (j.inputs?.city ?? "City not specified") +
         " · " +
-        friendlyStatus(j.status),
+        friendlyStatus(j.status) +
+        (j.outputs?.headline
+          ? " · " + j.outputs.headline + " · " + j.outputs.assessment_id
+          : ""),
     })),
     ...visibleApprovals.map((a) => ({
       at: a.decided_at ?? a.created_at,
@@ -318,18 +383,33 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           {name} · {date}
         </summary>
         <p>
+          {j.outputs?.assessment_id && (
+            <>
+              Assessment {j.outputs.assessment_id} · {j.outputs.created}{" "}
+            </>
+          )}
+          {j.outputs?.report_id && <>Saved report {j.id} · </>}
           Open-Meteo · Weather retrieved {formatDate(j.outputs?.asof)}.
           Locations are samples, not ward boundaries.
         </p>
         {lines.map((l, i) => (
           <p key={i}>{l}</p>
         ))}
-        <a
-          href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
-          download={name + ".txt"}
-        >
-          Download assessment
-        </a>
+        {j.outputs?.report_id ? (
+          <>
+            <button onClick={() => void download(j)}>
+              Download assessment
+            </button>
+            <span role="status">{downloads[j.id]}</span>
+          </>
+        ) : (
+          <a
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
+            download={name + ".txt"}
+          >
+            Download assessment
+          </a>
+        )}
       </details>
     );
   }
@@ -368,7 +448,7 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
             ["Completed", done.length, CheckCircle2],
             ["In progress", activeJobs.length, Clock],
             ["Awaiting your review", attention, AlertCircle],
-            ["Reports", reports.length + old.length, FileText],
+            ["Reports", reports.length, FileText],
           ] as const
         ).map(([text, n, Icon]) => (
           <div key={text}>
@@ -379,6 +459,12 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         ))}
       </div>
       <small>Recent records · Up to 200 tasks and reviews in this view</small>
+      {reports[0]?.outputs?.report_id && (
+        <p role="status">
+          Latest saved report · {reports[0].inputs?.city} ·{" "}
+          {formatDate(reports[0].updated_at)}
+        </p>
+      )}
       {feedback && <p role="status">{feedback.text}</p>}
       <section className={attention ? "cl-review" : ""}>
         <h3>Your attention needed</h3>
@@ -433,17 +519,21 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
               {title(j)} · {j.inputs?.city}
             </b>
             <p>
-              {j.status === "queued"
-                ? "Waiting to start"
-                : j.kind.startsWith("city_")
-                  ? j.progress === 50
-                    ? "City information collected. Next, " +
-                      label(j).toLowerCase() +
-                      "."
-                    : "Collecting city information. Next, " +
-                      label(j).toLowerCase() +
-                      "."
-                  : "Working on your request"}
+              {j.phase === "saving"
+                ? "Saving and verifying report…"
+                : j.kind === "city_report" && j.status === "running"
+                  ? "Preparing report…"
+                  : j.status === "queued"
+                    ? "Waiting to start"
+                    : j.kind.startsWith("city_")
+                      ? j.progress === 50
+                        ? "City information collected. Next, " +
+                          label(j).toLowerCase() +
+                          "."
+                        : "Collecting city information. Next, " +
+                          label(j).toLowerCase() +
+                          "."
+                      : "Working on your request"}
             </p>
             {j.progress > 0 && (
               <progress aria-label={title(j)} max={100} value={j.progress} />
@@ -457,7 +547,7 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           <button
             key={id}
             disabled={
-              run.isPending ||
+              (run.isPending && run.variables===id) ||
               activeJobs.some(
                 (j) => j.inputs?.city === city && j.kind === "city_" + id,
               )
@@ -495,7 +585,7 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           <>
             <p>{ask.data.answer}</p>
             <details>
-              <summary>Sources</summary>
+              <summary>Sources</summary>{ask.data.assessment?.evidence.map(line=><p key={line}>{line}</p>)}
               {ask.data.sources?.map((v) => (
                 <p key={v.id}>
                   {v.title} · {v.snippet}
@@ -516,6 +606,9 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
                 ? "No saved assessments yet."
                 : null}
           {reports.map(results)}
+          {old.length > 0 && (
+            <h4>Demonstration exports · excluded from report count</h4>
+          )}
           {old.map((r) => (
             <p key={r.id}>
               <a

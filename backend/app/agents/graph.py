@@ -14,6 +14,7 @@ from app.services.boundaries import ROOT as BOUNDARIES_ROOT
 
 
 class WorkflowState(TypedDict, total=False):
+    assessment: dict[str, Any]
     workflow_id: str
     city: str
     intent: Literal["thermal_map", "heat_analysis", "full_plan"]
@@ -62,8 +63,8 @@ def approval_gate_node(state: WorkflowState) -> WorkflowState:
     rec = approval_service.create_approval(
         city=state["city"],
         workflow_id=state["workflow_id"],
-        summary=f"Review Heatwise action plan for {state['city']} ({state.get('boundary_status')}).",
-        evidence={"ward_count": state.get("ward_count"), "boundary_status": state.get("boundary_status")},
+        summary=f"Review preliminary cooling suggestions for {state['city']}. No ward allocation or verified intervention sites.",
+        evidence={"assessment":state.get("assessment"), "ward_count": state.get("ward_count"), "boundary_status": state.get("boundary_status")},
     )
     return {
         **state,
@@ -110,6 +111,6 @@ def build_heatwise_graph():
     return builder.compile()
 
 
-def run_heatwise_workflow(city: str, intent: Literal["thermal_map", "heat_analysis", "full_plan"] = "heat_analysis") -> WorkflowState:
+def run_heatwise_workflow(city: str, intent: Literal["thermal_map", "heat_analysis", "full_plan"] = "heat_analysis", assessment=None) -> WorkflowState:
     graph = build_heatwise_graph()
-    return graph.invoke({"city": city, "intent": intent})
+    return graph.invoke({"city": city, "intent": intent, "assessment": assessment})

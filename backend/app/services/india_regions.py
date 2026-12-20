@@ -294,6 +294,7 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
         elif fb_err:
             weather_error = fb_err
 
+    weather_at = datetime.now(timezone.utc).isoformat() if rows else None
     sectors: list[dict[str, Any]] = []
     for idx, sec in enumerate(sectors_meta):
         cur = (rows[idx].get("current") if idx < len(rows) else None) or {}
@@ -310,13 +311,8 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
             "observation_time": cur.get("time"),
         })
 
-    valid_temps = [s["apparent_temperature_c"] for s in sectors if s["apparent_temperature_c"] is not None]
-    mean_app = sum(valid_temps) / len(valid_temps) if valid_temps else None
-    for s in sectors:
-        if s["apparent_temperature_c"] is not None and mean_app is not None:
-            s["is_hotspot"] = s["apparent_temperature_c"] >= mean_app
-        else:
-            s["is_hotspot"] = False
+    from .city_evidence import rank, attach
+    ordered = rank(sectors)
 
     core_row = rows[0] if rows else {}
     hourly = core_row.get("hourly") or {}
@@ -389,7 +385,7 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
             "source": "Open-Meteo Atmospheric API (2m air temperature, not satellite LST)",
             "weather_error": weather_error,
             "core": core,
-            "sectors": sectors,
+            "sectors": ordered,
         },
         "heat_prediction": {
             "kind": "forecast",
@@ -412,12 +408,13 @@ def _load_city_workspace(city_name: str, force_refresh: bool = False) -> dict[st
             ],
         },
         "geospatial_optimization": {
-            "solver_framework": "Physical-constraint suitability ranking (no financial budget constraint)",
+            "solver_framework": "Regional screening rules · preliminary only",
             "recommendations": optimization_plan,
         },
         "mitigations": region["mitigations"],
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": weather_at,
     }
+    attach(result, rows, region)
     if core["temperature_2m_c"] is not None:
         _CITY_CACHE[cache_key] = (now, result)
     return result
@@ -589,50 +586,28 @@ def ask_india_city_rag(city_name: str, question: str) -> dict[str, Any]:
         },
     ]
 
-    q_lower = question.lower()
-    llm_answer, provider_used = _call_groq_rag(ws["city"], question, sources)
-    if llm_answer:
-        focus = llm_answer
-    else:
-        hotspots = [s["name"] for s in ws["realtime_map"].get("sectors", []) if s.get("is_hotspot")]
-        hotspot_text = (
-            f" The hottest spots right now include {', '.join(hotspots[:3])}."
-            if hotspots
-            else ""
-        )
-        top_recs = "; ".join(
-            f"{r['intervention']} in {r['target_sector']} ({r['estimated_cooling_c']})"
-            for r in ws["geospatial_optimization"]["recommendations"][:3]
-        )
-        current_line = (
-            f"Right now in {ws['city']}, {ws['state']}, the air temperature is {core['temperature_2m_c']} °C "
-            f"(feels like {core['apparent_temperature_c']} °C, humidity {core['relative_humidity_pct']}%, "
-            f"heat stress: {core['heat_stress']}).{hotspot_text}"
-        )
-        if any(k in q_lower for k in ("mitigat", "cool", "tree", "roof", "plan", "optim", "what should", "best")):
-            focus = (
-                f"{current_line} "
-                f"The most effective cooling steps for {ws['city']} are: {top_recs}. "
-                f"These target the city's main heat drivers: {sources[1]['snippet']}."
-            )
-        elif any(k in q_lower for k in ("risk", "vulnerab", "who", "expos", "area", "first")):
-            focus = (
-                f"{current_line} "
-                f"{sources[2]['snippet']} "
-                f"Priority cooling actions to protect these areas: {top_recs}."
-            )
+    assessment = ws["assessment"]
+    suggestions = [f"{r['target_sector']} — consider {r['intervention']}" for r in ws["geospatial_optimization"]["recommendations"]]
+    sources[-1].update(title="Regional cooling suggestions", snippet=" · ".join(suggestions))
+    sources.append(dict(id="SRC-5", title="Assessment "+assessment["id"], snippet=" ".join(assessment["evidence"])))
+    provider_used = "city-assessment"
+    focus = assessment["headline"] + " " + assessment["evidence"][1]
+    if any(k in question.lower() for k in ("cool","tree","roof","plan","mitigat","solution","intervention")):
+        focus += " " + ". ".join(suggestions) + ". " + assessment["method"]
+    elif any(k in question.lower() for k in ("risk","vulnerab","exposure")):
+        focus += " " + assessment["evidence"][2] + " " + ", ".join(f"{c['name']} {c['level'] or 'unavailable'}" for c in ws["people_risk"]["cells"])
+    elif not any(k in question.lower() for k in ("hot","warm","highest","rank","temperature")):
+        answer, provider_used = _call_groq_rag(ws["city"],question,sources)
+        if answer and not any(k in answer.lower() for k in ("sector","hot","°","cool","roof","tree","site","ward","north","south","east","west","core","recommend","plan","risk","warm","mitigat","benefit","reduc")):
+            focus += " " + answer
         else:
-            focus = (
-                f"{current_line} "
-                f"{ws['city']} ({ws['climate']}) heats up mainly due to: {sources[1]['snippet']}. "
-                f"Top recommended cooling actions: {top_recs}."
-            )
-
+            focus += " " + sources[0]["snippet"]
+    focus += " Assessment " + assessment["id"]
     return {
         "city": ws["city"],
         "state": ws["state"],
         "question": question,
-        "answer": focus,
+        "answer": focus, "assessment": assessment,
         "provider": provider_used,
         "sources": sources,
         "grounded": True,

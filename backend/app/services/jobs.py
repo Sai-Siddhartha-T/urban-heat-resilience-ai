@@ -21,13 +21,15 @@ def _load() -> dict[str, dict[str, Any]]:
         return {}
     try:
         return json.loads(_STORE_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("Cannot read job history") from exc
 
 
 def _save(data: dict[str, dict[str, Any]]) -> None:
     _STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _STORE_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    temp = _STORE_PATH.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    temp.replace(_STORE_PATH)
 
 
 def create_job(kind: str, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -47,6 +49,11 @@ def create_job(kind: str, inputs: dict[str, Any] | None = None) -> dict[str, Any
     }
     with _LOCK:
         data = _load()
+        key = record["inputs"].get("request_id")
+        if kind == "city_report" and key:
+            for previous in data.values():
+                if previous["kind"] == kind and previous["inputs"] == record["inputs"] and previous["status"] != "failed":
+                    return {**previous, "reused": True}
         data[job_id] = record
         _save(data)
     return record

@@ -31,7 +31,7 @@ interface SectorPoint {
   shortwave_radiation_wm2: number | null;
   heat_stress: string;
   observation_time: string | null;
-  is_hotspot: boolean;
+  rank?:number|null; is_hotspot: boolean;
 }
 
 interface AirQualityStation {
@@ -62,6 +62,7 @@ interface IndiaCityWorkspace {
     reason?: string;
     stations: AirQualityStation[];
   };
+  assessment?:{headline:string;id:string;evidence:string[]};
   realtime_map: {
     source: string;
     weather_error: string | null;
@@ -138,7 +139,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
     queryKey: ["india-city-workspace", city],
     enabled: page !== "explain" && page !== "simulator",
     queryFn: () => request<IndiaCityWorkspace>(`/india/city?city=${encodeURIComponent(city)}`),
-    staleTime: 180_000,
+    staleTime: 0,
     refetchInterval: page === "risk" ? 300_000 : false,
   });
 
@@ -206,7 +207,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
     const core = ws.realtime_map.core;
     return [
       `# Heatwise Urban Heat Resilience Report — ${ws.city}, ${ws.state}`,
-      `Generated: ${ws.retrieved_at}`,
+      ...(ws.assessment?[ws.assessment.id,ws.assessment.headline,...ws.assessment.evidence]:[]),
       `Zone: ${ws.zone} India · Climate: ${ws.climate}`,
       "",
       "## 1. Live Atmospheric Conditions (Open-Meteo)",
@@ -215,7 +216,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
       `- Relative Humidity: ${core.relative_humidity_pct ?? "N/A"}%`,
       `- Heat Stress Screening: ${ws.heat_risk.hazard_level}`,
       "",
-      `## 2. Overheating Sectors in ${ws.city} (${hotspotSectors.length} detected)`,
+      `## 2. Warmest sampled points in ${ws.city} (${hotspotSectors.length} detected)`,
       ...hotspotSectors.map(
         (h) => `- ${h.name} (${h.lat}, ${h.lon}): Air ${h.temperature_2m_c ?? "N/A"} °C, Apparent ${h.apparent_temperature_c ?? "N/A"} °C`,
       ),
@@ -223,7 +224,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
       "## 3. Environmental Drivers",
       ...ws.environmental_drivers.drivers.map((d) => `- ${d}`),
       "",
-      "## 4. Physical-Constraint Optimization Plan (No Financial Budget Cap)",
+      "## 4. Preliminary regional suggestions",
       ...ws.geospatial_optimization.recommendations.map(
         (r) => `- Rank #${r.rank}: ${r.intervention} at ${r.target_sector} (${r.estimated_cooling_c}) — ${r.constraints}`,
       ),
@@ -269,6 +270,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
         </p>
       </header>}
 
+      {ws?.assessment && ["overview","map","optimizer","risk","reports"].includes(page)&&<article className="card"><b>Weather samples · {ws.assessment.headline}</b><details><summary>Assessment {ws.assessment.id} · sources and scope</summary>{ws.assessment.evidence.map(line=><p key={line}>{line}</p>)}</details></article>}
       {(page === "map" || page === "overview") && <ThermalIntelligenceMap key={city} city={city} />}
       {page !== "assistant" && wsQuery.isLoading && <p role="status">Loading live telemetry &amp; geospatial intelligence for {city}…</p>}
       {page !== "assistant" && wsQuery.isError && <p role="alert">Unable to load city workspace: {wsQuery.error.message}</p>}
@@ -363,7 +365,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                 <strong style={{ display: "block", marginTop: 4 }}>
                   {hotspotSectors.length > 0
                     ? hotspotSectors.map((h) => h.name).join(", ")
-                    : `${ws.city} Core`}
+                    : "No valid weather samples"}
                 </strong>
                 <p className="muted" style={{ fontSize: 12, marginTop: 4, marginBottom: 0 }}>
                   {hotspotSectors.length > 0
@@ -633,11 +635,10 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                     </tr>
                   </thead>
                   <tbody>
-                    {[...ws.realtime_map.sectors]
-                      .sort((a, b) => (b.apparent_temperature_c ?? -99) - (a.apparent_temperature_c ?? -99))
+                    {ws.realtime_map.sectors
                       .map((s, idx) => (
                         <tr key={s.id}>
-                          <td>#{idx + 1}</td>
+                          <td>{s.rank ? "#"+s.rank:"Unavailable"}</td>
                           <td><strong>{s.name}</strong></td>
                           <td>{s.apparent_temperature_c != null ? `${s.apparent_temperature_c.toFixed(1)} °C` : "N/A"}</td>
                           <td style={{ fontWeight: 700, color: s.is_hotspot ? "#FCA5A5" : "#86EFAC" }}>
