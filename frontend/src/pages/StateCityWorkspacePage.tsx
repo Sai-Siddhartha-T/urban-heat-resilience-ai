@@ -17,6 +17,7 @@ import { request } from "../services/apiClient";
 import { MitigationSimulator3D } from "../components/simulation/MitigationSimulator3D";
 import { ThermalIntelligenceMap } from "../components/map/ThermalIntelligenceMap";
 import { NightGlobeShowcase } from "../components/background/NightGlobeShowcase";
+import { AiOperationsCenter } from "../components/operations/AiOperationsCenter";
 
 interface SectorPoint {
   id: string;
@@ -119,7 +120,7 @@ const MODULE_TITLES: Record<string, string> = {
   explain: "AI Explanations",
   simulator: "3D Mitigation Planning",
   optimizer: "Intervention Optimization",
-  assistant: "AI Operations Center (RAG)",
+  assistant: "AI Operations Center",
   reports: "Evidence-Backed City Report",
   compare: "5-Day Thermal Comparison",
 };
@@ -274,7 +275,7 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
 
       {ws && (
         <>
-          {page !== "risk" && <NightGlobeShowcase city={ws.city} />}
+          {page !== "risk" && page !== "assistant" && <NightGlobeShowcase city={ws.city} />}
           {(page === "overview" || page === "map") && (
             <>
           <div className="observation-metrics">
@@ -1167,10 +1168,14 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
             </article>
           )}
 
-          {(page === "overview" || page === "assistant") && (
+          {page === "assistant" && <AiOperationsCenter city={ws.city} />}
+
+          {page === "overview" && (
             <article className="card">
-              <h2>{ws.city} · AI Operations Center (RAG)</h2>
-              <p className="muted">Grounded in {ws.city}'s live Open-Meteo telemetry, OpenAQ stations, drivers, and physical-constraint plan.</p>
+              <h2>{ws.city} · Ask Heatwise</h2>
+              <p className="muted">
+                Ask a question in plain language about {ws.city}&apos;s heat conditions, neighbourhoods, or cooling options.
+              </p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1179,18 +1184,18 @@ export const StateCityWorkspacePage: React.FC<{ city: string; page?: string }> =
                 style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}
               >
                 <input
-                  aria-label="Ask RAG assistant"
+                  aria-label="Ask Heatwise assistant"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                   style={{ flex: 1, minWidth: 260 }}
                 />
                 <button type="submit" disabled={rag.isPending}>
-                  {rag.isPending ? "Retrieving & Analyzing…" : "Ask RAG Assistant"}
+                  {rag.isPending ? "Finding an answer…" : "Ask Question"}
                 </button>
               </form>
               {rag.data && (
                 <div style={{ marginTop: 12 }}>
-                  <p><strong>Grounded Answer ({rag.data.provider || "rag"}):</strong> {rag.data.answer}</p>
+                  <p><strong>Answer:</strong> {rag.data.answer}</p>
                   <div style={{ marginTop: 8, display: "grid", gap: 6 }}>
                     {rag.data.sources.map((s) => (
                       <div key={s.id} style={{ fontSize: 12, padding: 8, background: "#10151C", borderRadius: 6, border: "1px solid #202A34" }}>

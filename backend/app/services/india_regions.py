@@ -579,18 +579,40 @@ def ask_india_city_rag(city_name: str, question: str) -> dict[str, Any]:
     llm_answer, provider_used = _call_groq_rag(ws["city"], question, sources)
     if llm_answer:
         focus = llm_answer
-    elif any(k in q_lower for k in ("why", "driver", "cause", "hot")):
-        focus = f"Key regional heat drivers in {ws['city']} ({ws['climate']}): {sources[1]['snippet']} [SRC-2]."
-    elif any(k in q_lower for k in ("mitigat", "cool", "tree", "roof", "plan", "optim")):
-        focus = f"Recommended physical-constraint interventions for {ws['city']}: {sources[3]['snippet']} [SRC-4]."
-    elif any(k in q_lower for k in ("risk", "vulnerab", "who", "expos")):
-        focus = f"Heat-stress screening is {core['heat_stress']} (apparent {core['apparent_temperature_c']} °C) [SRC-1]. {sources[2]['snippet']} [SRC-3]."
     else:
-        focus = (
-            f"Current atmospheric conditions in {ws['city']}, {ws['state']}: {sources[0]['snippet']} [SRC-1]. "
-            f"Primary drivers: {sources[1]['snippet']} [SRC-2]. "
-            f"Top mitigation options: {sources[3]['snippet']} [SRC-4]."
+        hotspots = [s["name"] for s in ws["realtime_map"].get("sectors", []) if s.get("is_hotspot")]
+        hotspot_text = (
+            f" The hottest spots right now include {', '.join(hotspots[:3])}."
+            if hotspots
+            else ""
         )
+        top_recs = "; ".join(
+            f"{r['intervention']} in {r['target_sector']} ({r['estimated_cooling_c']})"
+            for r in ws["geospatial_optimization"]["recommendations"][:3]
+        )
+        current_line = (
+            f"Right now in {ws['city']}, {ws['state']}, the air temperature is {core['temperature_2m_c']} °C "
+            f"(feels like {core['apparent_temperature_c']} °C, humidity {core['relative_humidity_pct']}%, "
+            f"heat stress: {core['heat_stress']}).{hotspot_text}"
+        )
+        if any(k in q_lower for k in ("mitigat", "cool", "tree", "roof", "plan", "optim", "what should", "best")):
+            focus = (
+                f"{current_line} "
+                f"The most effective cooling steps for {ws['city']} are: {top_recs}. "
+                f"These target the city's main heat drivers: {sources[1]['snippet']}."
+            )
+        elif any(k in q_lower for k in ("risk", "vulnerab", "who", "expos", "area", "first")):
+            focus = (
+                f"{current_line} "
+                f"{sources[2]['snippet']} "
+                f"Priority cooling actions to protect these areas: {top_recs}."
+            )
+        else:
+            focus = (
+                f"{current_line} "
+                f"{ws['city']} ({ws['climate']}) heats up mainly due to: {sources[1]['snippet']}. "
+                f"Top recommended cooling actions: {top_recs}."
+            )
 
     return {
         "city": ws["city"],
