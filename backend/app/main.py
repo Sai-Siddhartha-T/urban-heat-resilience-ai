@@ -264,8 +264,9 @@ from app.routes.dl_suite import router as dl_suite_router
 from app.routes.xai_suite import router as xai_suite_router
 from app.routes.model_registry import router as model_registry_router
 from app.routes.osm_block import router as osm_block_router
+from app.routes.data_quality import router as data_quality_router
 
-for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router, india_router, jobs_router, approvals_router, agents_router, ml_suite_router, dl_suite_router, xai_suite_router, model_registry_router, osm_block_router):
+for r in (heat_router, models_router, simulation_router, optimization_router, risk_router, data_router, ai_router, reports_router, workspace_router, india_router, jobs_router, approvals_router, agents_router, ml_suite_router, dl_suite_router, xai_suite_router, model_registry_router, osm_block_router, data_quality_router):
     app.include_router(r)
 
 DIST = ROOT.parent / "frontend" / "dist"
