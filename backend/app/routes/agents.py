@@ -63,6 +63,7 @@ def assess_city(job_id: str, city: str, action: str):
         sources = (evidence.get("provenance") or {}).get("sources") or []
         result = {
             "lines": lines,
+            "findings": sections[action],
             "asof": w["retrieved_at"],
             "assessment_id": evidence["id"],
             "headline": evidence["headline"],

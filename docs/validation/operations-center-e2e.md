@@ -68,3 +68,9 @@ All 6 actions shared Assessment ID **`b9037212cd67f5e37f2f`** with headline:
 
 ## Note on Earlier Persisted Task
 The pre-existing `12:41 AM` task (`33c3a73fbcaa7d35899b`) reflects an earlier Open-Meteo snapshot (`Ahmedabad Core, Ahmedabad East (20.4 °C)`). All 6 tasks executed in this walkthrough and the Ask Heatwise query reflect the live `03:07–03:08 AM` assessment (`b9037212cd67f5e37f2f`).
+
+## December 22 local follow-up
+
+The isolated Chrome walkthrough completed all six Ahmedabad tasks with assessment 58c926fcd1e197caa5c5. Chat and the report agreed on the Core and East tie. The map and review had the same assessment ID. Request changes persisted. History reopened after refresh. The downloaded file matched the stored SHA-256 digest. An intentionally blocked download produced an error and retry downloaded the report. At 390 pixels the page had no horizontal overflow.
+
+The evidence, graph and jobs/approvals suites passed 20 tests. Vitest passed 98 tests. TypeScript and the production build succeeded with a Vite bundle size warning. This follow-up did not repeat browser checks in the other 35 cities or validate a public deployment.

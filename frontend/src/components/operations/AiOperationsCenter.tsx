@@ -82,6 +82,7 @@ interface JobRecord {
     digest?: string;
     headline?: string;
     assessment_id?: string;
+    findings?: string[];
     lines?: string[];
     asof?: string;
     approval?: string;
@@ -214,19 +215,24 @@ function friendlyJobTitle(kind: string): string {
 
 function friendlySummary(summary: string): string {
   return summary
-    .replace(/\(municipal_outline\)/gi, "(outline available, sampled points only — no ward allocation)")
+    .replace(
+      /\(municipal_outline\)/gi,
+      "(outline available, sampled points only — no ward allocation)",
+    )
     .replace(
       /\(municipal_wards\)/gi,
       "(ward reference available, sampled points only — no ward allocation)",
     )
-    .replace(/\(unavailable\)/gi, "(no ward layer registered — sampled points only)")
+    .replace(
+      /\(unavailable\)/gi,
+      "(no ward layer registered — sampled points only)",
+    )
     .replace(/Heatwise action plan/gi, "Preliminary cooling action plan");
 }
 
 function generationMethodLabel(method?: string | null): string {
-  if (!method || method === "regional_rules") {
-    return "Rule-based regional screening · no solver or LLM";
-  }
+  if (!method) return "Method unavailable";
+  if (method === "regional_rules") return "Based on regional planning rules";
   return method;
 }
 
@@ -234,10 +240,16 @@ function persistenceLabel(j: JobRecord): string {
   if (j.kind !== "city_report") return "Session task record";
   if (j.phase === "saving") return "Saving & verifying";
   if (j.phase === "save_failed") return "Save failed";
-  if (j.status === "completed" && j.phase === "saved" && j.outputs?.report_id && j.outputs?.digest) {
-    return "Saved & verified in database";
+  if (
+    j.status === "completed" &&
+    j.phase === "saved" &&
+    j.outputs?.report_id &&
+    j.outputs?.digest
+  ) {
+    return "Saved and checked";
   }
-  if (j.status === "completed" && j.outputs?.report_id) return "Saved (unverified phase)";
+  if (j.status === "completed" && j.outputs?.report_id)
+    return "Saved (unverified phase)";
   if (j.status === "failed") return "Not saved";
   return "Pending save";
 }
@@ -311,15 +323,21 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
   const legacy = useQuery({
     queryKey: ["previous-reports"],
     queryFn: () =>
-      request<{ id: string; city: string; date: string; is_demonstration?: boolean; label?: string }[]>(
-        "/agents/previous-reports",
-      ),
+      request<
+        {
+          id: string;
+          city: string;
+          date: string;
+          is_demonstration?: boolean;
+          label?: string;
+        }[]
+      >("/agents/previous-reports"),
   });
   const [downloads, mark] = useState<Record<string, DownloadState>>({});
   async function download(j: JobRecord) {
     const status = (state: DownloadState["state"], message: string) =>
       mark((old) => ({ ...old, [j.id]: { state, message } }));
-    status("verifying", "Verifying saved report digest and assessment ID…");
+    status("verifying", "Checking your report…");
     try {
       const payload = await request<SavedReportPayload>(
         "/agents/city-report/" + j.id,
@@ -330,11 +348,17 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         (n) => n.toString(16).padStart(2, "0"),
       ).join("");
       if (hash !== j.outputs?.digest) throw Error("Digest mismatch");
-      if (payload.digest && payload.digest !== j.outputs?.digest) throw Error("Saved digest mismatch");
-      if (payload.assessment_id && j.outputs?.assessment_id && payload.assessment_id !== j.outputs.assessment_id) {
+      if (payload.digest && payload.digest !== j.outputs?.digest)
+        throw Error("Saved digest mismatch");
+      if (
+        payload.assessment_id &&
+        j.outputs?.assessment_id &&
+        payload.assessment_id !== j.outputs.assessment_id
+      ) {
         throw Error("Assessment ID mismatch");
       }
-      if (payload.report_id && payload.report_id !== j.id) throw Error("Report ID mismatch");
+      if (payload.report_id && payload.report_id !== j.id)
+        throw Error("Report ID mismatch");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
         new Blob([bytes], { type: "text/plain;charset=utf-8" }),
@@ -342,14 +366,12 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
       a.download = "Heatwise-" + j.inputs?.city + "-" + j.id + ".txt";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-      status(
-        "downloaded",
-        "Verified against saved assessment (SHA-256 & ID match). Download started.",
-      );
+      status("downloaded", "Report checked. Download started.");
     } catch {
       status("failed", "Could not verify saved report contents. Please retry.");
     }
   }
+  const [latest, setLatest] = useState<string>();
   const reportKey = "heatwise-report-" + city;
   const run = useMutation({
     mutationFn: (action: string) => {
@@ -365,16 +387,20 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
       });
     },
     onSuccess: (data, action) => {
+      setLatest(data.id);
       setScope("city");
       if (action === "report" && data?.reused) {
         setFeedback({
-          text: `Existing saved report reused (Report ${data.id}) to avoid duplicates.`,
+          text:
+            data.phase === "saved"
+              ? "Your report is already saved."
+              : "Checking your previous report request…",
           tone: "info",
         });
       } else {
         setFeedback(null);
       }
-      void jobs.refetch();
+      void qc.invalidateQueries({ queryKey: ["ops-jobs"] });
     },
     onError: () =>
       setFeedback({
@@ -408,8 +434,9 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
       void qc.invalidateQueries({ queryKey: ["ops-approvals"] });
     },
     onError: () => {
+      void qc.invalidateQueries({ queryKey: ["ops-approvals"] });
       setFeedback({
-        text: "Could not save your decision. Please try again.",
+        text: "We couldn’t confirm your decision. Check the latest review status before trying again.",
         tone: "err",
       });
     },
@@ -477,10 +504,7 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         " · " +
         (j.inputs?.city ?? "City not specified") +
         " · " +
-        friendlyStatus(j.status) +
-        (j.outputs?.headline
-          ? " · " + j.outputs.headline + " · " + j.outputs.assessment_id
-          : ""),
+        friendlyStatus(j.status),
     })),
     ...visibleApprovals.map((a) => ({
       at: a.decided_at ?? a.created_at,
@@ -496,7 +520,8 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
       text: r.city + " · Saved demonstration report",
     })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  function results(j: JobRecord) {
+  const recent = done.find((j) => j.id === latest);
+  function results(j: JobRecord, expanded = false) {
     const lines = j.outputs?.lines;
     const name = title(j) + " · " + j.inputs?.city;
     const date = formatDate(j.updated_at);
@@ -517,71 +542,110 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
       name,
       date,
       j.outputs?.report_id ? "Report ID: " + j.id : "",
-      j.outputs?.assessment_id ? "Assessment ID: " + j.outputs.assessment_id : "",
+      j.outputs?.assessment_id
+        ? "Assessment ID: " + j.outputs.assessment_id
+        : "",
       "Weather retrieved " + formatDate(j.outputs?.asof),
-      "Open-Meteo · Sampled locations, not ward boundaries",
+      sourceNames,
       ...lines,
     ]
       .filter(Boolean)
       .join("\n");
     return (
-      <details key={j.id}>
+      <details key={j.id} open={expanded}>
         <summary>
           {name} · {date}
         </summary>
-        <p>
-          {j.outputs?.report_id && <>Report ID: <code>{j.id}</code> · </>}
-          {j.outputs?.assessment_id && (
-            <>
-              Assessment ID: <code>{j.outputs.assessment_id}</code> · Created{" "}
-              {formatDate(j.outputs.created)}{" "}
-            </>
+        <p>{j.outputs?.headline ?? lines[0]}</p>
+        {j.outputs?.findings && (
+          <ul>
+            {j.outputs.findings.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        )}
+        {j.kind.startsWith("city_") && (
+          <p>
+            These readings describe sample points, not whole wards.{" "}
+            {prov?.weather_retrieved_at && (
+              <>Weather checked {formatDate(prov.weather_retrieved_at)}.</>
+            )}
+          </p>
+        )}
+        {["city_risk", "city_report"].includes(j.kind) && (
+          <p>Risk period · {prov?.risk_assessment_period ?? "Unavailable"}</p>
+        )}
+        {["city_plan", "city_cool", "city_report"].includes(j.kind) && (
+          <p>
+            {generationMethodLabel(j.outputs?.generation_method)}. These ideas
+            need site checks. Confirm access, permissions, water, cost and
+            upkeep. Cooling benefits haven’t been measured.
+          </p>
+        )}
+        {j.kind === "city_report" && <p>{persistenceLabel(j)}</p>}
+        <details>
+          <summary>Sources, dates and full assessment</summary>
+          <p>
+            {j.outputs?.report_id && (
+              <>
+                Report ID: <code>{j.id}</code> ·{" "}
+              </>
+            )}
+            {j.outputs?.assessment_id && (
+              <>
+                Assessment ID: <code>{j.outputs.assessment_id}</code> · Created{" "}
+                {formatDate(j.outputs.created)}{" "}
+              </>
+            )}
+          </p>
+          {j.kind === "city_report" && (
+            <p>
+              <small>
+                Generation: {friendlyStatus(j.status)} · Persistence:{" "}
+                {persistenceLabel(j)} · Download: {dl?.state ?? "Not requested"}
+              </small>
+            </p>
           )}
-        </p>
-        {j.kind === "city_report" && (
           <p>
             <small>
-              Generation: {friendlyStatus(j.status)} · Persistence:{" "}
-              {persistenceLabel(j)} · Download:{" "}
-              {dl?.state ?? "Not requested"}
+              Method: {generationMethodLabel(j.outputs?.generation_method)}
             </small>
           </p>
-        )}
-        <p>
-          <small>
-            Method: {generationMethodLabel(j.outputs?.generation_method)}
-          </small>
-        </p>
-        {sourceNames && (
-          <p>
-            <small>Data sources: {sourceNames}</small>
-          </p>
-        )}
-        {prov && (
-          <p>
-            <small>
-              Observation: {prov.observation_period ?? "unavailable"}
-              {prov.observation_timezone ? ` ${prov.observation_timezone}` : ""} ·
-              Forecast/Risk period: {prov.forecast_period ?? "unavailable"} ·
-              Satellite acquired: {prov.satellite_acquisition_date ?? "Not used in this weather assessment"} ·
-              Population year: {prov.population_reference_year ?? "unknown"} ·
-              Freshness: {prov.freshness ?? "unknown"}
-            </small>
-          </p>
-        )}
-        {binfo && (
-          <p>
-            <small>
-              Geographic scope: {binfo.geographic_scope} · Boundary available:{" "}
-              {binfo.available ? "Yes" : "No"} · Verified:{" "}
-              {binfo.verified ? "Yes" : "No"} · Used for allocation:{" "}
-              {binfo.used_for_allocation ? "Yes" : "No"}
-            </small>
-          </p>
-        )}
-        {lines.map((l, i) => (
-          <p key={i}>{l}</p>
-        ))}
+          {sourceNames && (
+            <p>
+              <small>Data sources: {sourceNames}</small>
+            </p>
+          )}
+          {prov && (
+            <p>
+              <small>
+                Observation: {prov.observation_period ?? "unavailable"}
+                {prov.observation_timezone
+                  ? ` ${prov.observation_timezone}`
+                  : ""}{" "}
+                · Forecast period: {prov.forecast_period ?? "unavailable"} ·
+                Satellite acquired:{" "}
+                {prov.satellite_acquisition_date ??
+                  "Not used in this weather assessment"}{" "}
+                · Population year: {prov.population_reference_year ?? "unknown"}{" "}
+                · Freshness: {prov.freshness ?? "unknown"}
+              </small>
+            </p>
+          )}
+          {binfo && (
+            <p>
+              <small>
+                Geographic scope: {binfo.geographic_scope} · Boundary available:{" "}
+                {binfo.available ? "Yes" : "No"} · Verified:{" "}
+                {binfo.verified ? "Yes" : "No"} · Used for allocation:{" "}
+                {binfo.used_for_allocation ? "Yes" : "No"}
+              </small>
+            </p>
+          )}
+          {lines.map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </details>
         {j.outputs?.report_id ? (
           <>
             <button
@@ -650,122 +714,20 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           </div>
         ))}
       </div>
-      <small>Recent records · Up to 200 tasks and reviews in this view</small>
+      <small>Showing up to 200 recent tasks and reviews</small>
       {reports[0]?.outputs?.report_id && (
         <p role="status">
           Latest saved report · {reports[0].inputs?.city} ·{" "}
           {formatDate(reports[0].updated_at)}
         </p>
       )}
-      {feedback && <p role="status">{feedback.text}</p>}
-      <section className={attention ? "cl-review" : ""}>
-        <h3>Your attention needed</h3>
-        {approvals.isPending
-          ? "Checking reviews…"
-          : approvals.isError
-            ? "Reviews unavailable."
-            : !attention
-              ? "No decisions waiting."
-              : pendingApprovals.map((a) => {
-                  const plan = done.find((j) => j.outputs?.approval === a.id);
-                  const binfo =
-                    a.evidence?.assessment?.geography?.administrative_boundaries;
-                  return (
-                    <article key={a.id}>
-                      <b>{a.city} · Awaiting your review</b>
-                      <p>{friendlySummary(a.summary)}</p>
-                      <p>
-                        <small>
-                          Geographic scope:{" "}
-                          {binfo?.geographic_scope ??
-                            a.evidence?.geographic_scope ??
-                            "Sampled weather points only — not entire wards."}
-                          {" · "}Ward allocation used:{" "}
-                          {binfo?.used_for_allocation ||
-                          a.evidence?.boundary_used_for_allocation
-                            ? "Yes"
-                            : "No"}
-                          {binfo
-                            ? ` · Boundary available: ${binfo.available ? "Yes" : "No"} · Verified: ${binfo.verified ? "Yes" : "No"}`
-                            : ""}
-                        </small>
-                      </p>
-                      <p>
-                        <small>
-                          Method: Preliminary regional rules (no solver or LLM).
-                          Not verified implementation sites. Unverified: land
-                          access, permissions, water availability, costs,
-                          maintenance.
-                        </small>
-                      </p>
-                      {plan?.outputs?.lines?.map((line, i) => (
-                        <p key={i}>{line}</p>
-                      ))}
-                      {(
-                        ["approved", "changes_requested", "rejected"] as const
-                      ).map((decision, i) => (
-                        <button
-                          key={decision}
-                          disabled={decide.isPending}
-                          onClick={() => decide.mutate({ id: a.id, decision })}
-                        >
-                          {["Approve", "Request changes", "Reject"][i]}
-                        </button>
-                      ))}
-                    </article>
-                  );
-                })}
-      </section>
-      <section aria-live="polite">
-        <h3>Currently working on</h3>
-        {jobs.isPending
-          ? "Checking tasks…"
-          : jobs.isError
-            ? "Tasks unavailable."
-            : !busy
-              ? "No tasks in progress."
-              : run.isPending
-                ? "Starting your request…"
-                : ask.isPending
-                  ? "Looking up your question…"
-                  : decide.isPending
-                    ? "Saving your decision…"
-                    : null}
-        {activeJobs.map((j) => (
-          <article key={j.id}>
-            <b>
-              {title(j)} · {j.inputs?.city}
-            </b>
-            <p>
-              {j.phase === "saving"
-                ? "Saving and verifying report…"
-                : j.kind === "city_report" && j.status === "running"
-                  ? "Preparing report…"
-                  : j.status === "queued"
-                    ? "Waiting to start"
-                    : j.kind.startsWith("city_")
-                      ? j.progress === 50
-                        ? "City information collected. Next, " +
-                          label(j).toLowerCase() +
-                          "."
-                        : "Collecting city information. Next, " +
-                          label(j).toLowerCase() +
-                          "."
-                      : "Working on your request"}
-            </p>
-            {j.progress > 0 && (
-              <progress aria-label={title(j)} max={100} value={j.progress} />
-            )}
-          </article>
-        ))}
-      </section>
       <h3>What would you like to do in {city}?</h3>
       <div className="cl-actions">
         {actions.map(([id, name, desc, Icon]) => (
           <button
             key={id}
             disabled={
-              (run.isPending && run.variables===id) ||
+              run.isPending ||
               activeJobs.some(
                 (j) => j.inputs?.city === city && j.kind === "city_" + id,
               )
@@ -779,6 +741,140 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           </button>
         ))}
       </div>
+      {feedback && (
+        <p role={feedback.tone === "err" ? "alert" : "status"}>
+          {feedback.text}
+        </p>
+      )}
+      {recent && (
+        <section className="cl-answer">
+          <h3>Your latest result</h3>
+          {results(recent, true)}
+        </section>
+      )}
+      {failed.some((j) => j.id === latest) && (
+        <p role="alert">We couldn’t finish your request. Please try again.</p>
+      )}
+      {(attention > 0 || approvals.isError) && (
+        <section className={attention ? "cl-review" : ""}>
+          <h3>Your attention needed</h3>
+          {approvals.isPending
+            ? "Checking reviews…"
+            : approvals.isError
+              ? "Reviews unavailable."
+              : !attention
+                ? "No decisions waiting."
+                : pendingApprovals.map((a) => {
+                    const plan = done.find((j) => j.outputs?.approval === a.id);
+                    const binfo =
+                      a.evidence?.assessment?.geography
+                        ?.administrative_boundaries;
+                    return (
+                      <article key={a.id}>
+                        <b>{a.city} · Awaiting your review</b>
+                        <p>{friendlySummary(a.summary)}</p>
+                        {(plan?.outputs?.findings ?? []).map((line, i) => (
+                          <p key={i}>{line}</p>
+                        ))}
+                        <p>
+                          Preliminary ideas only. Check access, permissions,
+                          water, costs and upkeep before choosing a site.
+                        </p>
+                        <details>
+                          <summary>Review the evidence and assumptions</summary>
+                          <p>
+                            <small>
+                              Geographic scope:{" "}
+                              {binfo?.geographic_scope ??
+                                a.evidence?.geographic_scope ??
+                                "Sampled weather points only — not entire wards."}
+                              {" · "}Ward allocation used:{" "}
+                              {binfo?.used_for_allocation ||
+                              a.evidence?.boundary_used_for_allocation
+                                ? "Yes"
+                                : "No"}
+                              {binfo
+                                ? ` · Boundary available: ${binfo.available ? "Yes" : "No"} · Verified: ${binfo.verified ? "Yes" : "No"}`
+                                : ""}
+                            </small>
+                          </p>
+                          <p>
+                            <small>
+                              {generationMethodLabel(
+                                plan?.outputs?.generation_method,
+                              )}
+                              . Not verified implementation sites. Unverified:
+                              land access, permissions, water availability,
+                              costs, maintenance.
+                            </small>
+                          </p>
+                          {plan?.outputs?.lines?.map((line, i) => (
+                            <p key={i}>{line}</p>
+                          ))}
+                        </details>
+                        {(
+                          ["approved", "changes_requested", "rejected"] as const
+                        ).map((decision, i) => (
+                          <button
+                            key={decision}
+                            disabled={decide.isPending}
+                            onClick={() =>
+                              decide.mutate({ id: a.id, decision })
+                            }
+                          >
+                            {["Approve", "Request changes", "Reject"][i]}
+                          </button>
+                        ))}
+                      </article>
+                    );
+                  })}
+        </section>
+      )}
+      {busy && (
+        <section aria-live="polite">
+          <h3>Currently working on</h3>
+          {jobs.isPending
+            ? "Checking tasks…"
+            : jobs.isError
+              ? "Tasks unavailable."
+              : !busy
+                ? "No tasks in progress."
+                : run.isPending
+                  ? "Starting your request…"
+                  : ask.isPending
+                    ? "Looking up your question…"
+                    : decide.isPending
+                      ? "Saving your decision…"
+                      : null}
+          {activeJobs.map((j) => (
+            <article key={j.id}>
+              <b>
+                {title(j)} · {j.inputs?.city}
+              </b>
+              <p>
+                {j.phase === "saving"
+                  ? "Saving and verifying report…"
+                  : j.kind === "city_report" && j.status === "running"
+                    ? "Preparing report…"
+                    : j.status === "queued"
+                      ? "Waiting to start"
+                      : j.kind.startsWith("city_")
+                        ? j.progress === 50
+                          ? "City information collected. Next, " +
+                            label(j).toLowerCase() +
+                            "."
+                          : "Collecting city information. Next, " +
+                            label(j).toLowerCase() +
+                            "."
+                        : "Working on your request"}
+              </p>
+              {j.progress > 0 && (
+                <progress aria-label={title(j)} max={100} value={j.progress} />
+              )}
+            </article>
+          ))}
+        </section>
+      )}
       <section>
         <form
           onSubmit={(e) => {
@@ -803,16 +899,31 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           <>
             <p>{ask.data.answer}</p>
             <details>
-              <summary>Sources &amp; provenance</summary>
+              <summary>Where this information came from</summary>
               {ask.data.assessment?.provenance && (
                 <p>
                   <small>
-                    Generated: {formatDate(ask.data.assessment.provenance.assessment_generated_at)} ·
-                    Weather retrieved: {formatDate(ask.data.assessment.provenance.weather_retrieved_at)} ·
-                    Observation: {ask.data.assessment.provenance.observation_period ?? "unavailable"} ·
-                    Forecast/Risk period: {ask.data.assessment.provenance.forecast_period ?? "unavailable"} ·
-                    Satellite acquired: {ask.data.assessment.provenance.satellite_acquisition_date ?? "Not used in this weather assessment"} ·
-                    Population year: {ask.data.assessment.provenance.population_reference_year ?? "unknown"}
+                    Generated:{" "}
+                    {formatDate(
+                      ask.data.assessment.provenance.assessment_generated_at,
+                    )}{" "}
+                    · Weather retrieved:{" "}
+                    {formatDate(
+                      ask.data.assessment.provenance.weather_retrieved_at,
+                    )}{" "}
+                    · Observation:{" "}
+                    {ask.data.assessment.provenance.observation_period ??
+                      "unavailable"}{" "}
+                    · Forecast period:{" "}
+                    {ask.data.assessment.provenance.forecast_period ??
+                      "unavailable"}{" "}
+                    · Satellite acquired:{" "}
+                    {ask.data.assessment.provenance
+                      .satellite_acquisition_date ??
+                      "Not used in this weather assessment"}{" "}
+                    · Population year:{" "}
+                    {ask.data.assessment.provenance.population_reference_year ??
+                      "unknown"}
                   </small>
                 </p>
               )}
@@ -838,20 +949,25 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
               : !done.length && !old.length && !decidedApprovals.length
                 ? "No saved assessments yet."
                 : null}
-          {reports.map(results)}
+          {reports.map((j) => results(j))}
           {old.length > 0 && (
-            <h4>Synthetic demonstration exports · excluded from report count</h4>
+            <details>
+              <summary>Example reports · demonstration data</summary>
+              {old.map((r) => (
+                <p key={r.id}>
+                  <a
+                    href={
+                      "/api/reports/" + encodeURIComponent(r.id) + "/markdown"
+                    }
+                  >
+                    Download demonstration export (.md) · {r.city} ·{" "}
+                    {formatDate(r.date)}
+                  </a>
+                </p>
+              ))}
+            </details>
           )}
-          {old.map((r) => (
-            <p key={r.id}>
-              <a
-                href={"/api/reports/" + encodeURIComponent(r.id) + "/markdown"}
-              >
-                Download demonstration export (.md) · {r.city} · {formatDate(r.date)}
-              </a>
-            </p>
-          ))}
-          {done.filter((j) => j.kind !== "city_report").map(results)}
+          {done.filter((j) => j.kind !== "city_report").map((j) => results(j))}
           {decidedApprovals.map((a) => (
             <details key={a.id}>
               <summary>
@@ -863,8 +979,9 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
           ))}
           {failed.map((j) => (
             <p key={j.id}>
-              {title(j)} · {j.inputs?.city} · {j.phase === "save_failed" ? "Save failed" : "Failed"} ·{" "}
-              {j.error || "Something went wrong. Try again."}
+              {title(j)} · {j.inputs?.city} ·{" "}
+              {j.phase === "save_failed" ? "Save failed" : "Failed"} · Please
+              try again.
             </p>
           ))}
         </section>
@@ -897,8 +1014,8 @@ export const AiOperationsCenter: React.FC<{ city: string }> = ({ city }) => {
         </p>
         <p>
           <strong>Temperature types:</strong> Operations Center rankings use
-          Open-Meteo apparent (feels-like 2m air) temperature, separate from
-          30m satellite land-surface temperature (LST) and historical archives.
+          Open-Meteo apparent (feels-like 2m air) temperature, separate from 30m
+          satellite land-surface temperature (LST) and historical archives.
         </p>
         <p>
           <strong>ML, DL &amp; cooling estimates:</strong> NDVI/NDBI-only ML

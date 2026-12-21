@@ -50,6 +50,8 @@ def decide_approval(approval_id: str, req: ApprovalDecisionRequest):
             reviewer=req.reviewer,
             decision_note=req.decision_note,
         )
+    except approval_service.DecisionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not rec:

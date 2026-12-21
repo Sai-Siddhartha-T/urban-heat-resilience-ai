@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -13,6 +14,10 @@ _STORE_PATH = Path(__file__).resolve().parents[2] / "data" / "approvals.json"
 VALID_DECISIONS = {"approved", "changes_requested", "rejected"}
 
 
+class DecisionConflict(Exception):
+    """Another reviewer has already decided this request."""
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -21,14 +26,29 @@ def _load() -> dict[str, dict[str, Any]]:
     if not _STORE_PATH.exists():
         return {}
     try:
-        return json.loads(_STORE_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+        records = json.loads(_STORE_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("Cannot read saved reviews") from exc
+    if not isinstance(records, dict) or any(
+        not isinstance(item, dict) or item.get("id") != key or
+        item.get("status") not in VALID_DECISIONS | {"pending"}
+        for key, item in records.items()
+    ):
+        raise RuntimeError("Invalid saved reviews")
+    return records
 
 
 def _save(data: dict[str, dict[str, Any]]) -> None:
     _STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _STORE_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    temp = _STORE_PATH.with_suffix(f".{uuid.uuid4().hex}.tmp")
+    try:
+        with temp.open("x", encoding="utf-8") as stream:
+            json.dump(data, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temp.replace(_STORE_PATH)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def create_approval(
@@ -70,6 +90,10 @@ def decide_approval(
         rec = data.get(approval_id)
         if not rec:
             return None
+        if rec["status"] != "pending":
+            if rec["status"] == decision:
+                return rec
+            raise DecisionConflict("This request has already been reviewed.")
         rec["status"] = decision
         rec["reviewer"] = reviewer
         rec["decision_note"] = decision_note

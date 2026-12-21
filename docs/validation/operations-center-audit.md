@@ -172,3 +172,7 @@ First report interaction failed and a subsequent retry succeeded.
   - Distinguish reused reports in feedback.
   - Label verified saved reports as `"Download saved report (.txt)"` and non-report summaries as `"Download summary (.txt)"`.
   - Keep demonstration exports clearly separated with an explicit warning badge.
+
+## Follow-up review safety and everyday use
+
+Inspection found that unreadable review history was treated as empty and a second decision could overwrite the original. The review store and decision route needed to preserve history on read failure and reject conflicting updates. The Operations Center also buried results in history, repeated technical details and described reused requests as saved before checking their phase. These findings came from code inspection. The original December download failure was not independently reproduced.

@@ -102,3 +102,9 @@ All five issues identified in the December 21, 2026 Chrome dry run have been fix
 - **Tests executed:** `test_report_payload_metadata_and_idempotency`, `test_failure`, Chrome E2E report generation, verification, download, and reload persistence.
 - **Actual result:** All passed. `GET /api/agents/city-report/88d67ab3-c996-4d99-b766-6b5748b006d6` returned `200`, UI verified SHA-256 & ID match before triggering download.
 - **Remaining limitations:** Local persistence uses SQLite (`analysis_records`) and JSON job/approval stores (`jobs.json`, `approvals.json`). Existing failed retry entries remain visible in task history for auditability.
+
+## Follow-up changes
+
+- backend/app/services/approvals.py now validates saved records, writes through a temporary file and preserves the first decision. backend/app/routes/approvals.py returns HTTP 409 on a conflicting decision. backend/tests/test_jobs_and_approvals.py covers retries, conflicts and corrupt files.
+- backend/app/routes/agents.py exposes findings from the same action sections used for saved reports. frontend/src/components/operations/AiOperationsCenter.tsx and center.css present actions first, open the latest result, hide inactive panels and put detailed evidence behind expandable controls. Reused reports distinguish pending work from saved results.
+- The JSON stores still require single-process operation. Reviewer names in the browser are generic and do not authenticate a person. Public rollout requires verified identities and authorization for review decisions.

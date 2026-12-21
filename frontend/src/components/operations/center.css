@@ -158,3 +158,8 @@
 .layout:has(.climate-center) .topbar-left select{min-width:0!important;width:44vw!important}
 .climate-center section{max-height:none}
 }
+.climate-center .cl-answer {border-left:4px solid #56ceae;max-height:none}
+.climate-center .cl-answer li {padding-block:3px}
+.climate-center details details {margin-block:12px;padding-inline:10px;border-left:2px solid #497779}
+.climate-center :is(summary,button,a,input,select):focus-visible {outline:3px solid #82e1cc;outline-offset:2px}
+.climate-center [role=alert] {color:#ffc2af}

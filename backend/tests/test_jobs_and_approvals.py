@@ -69,3 +69,22 @@ def test_city_filters_before_limit():
     assert client.get("/api/jobs?city=agartala&limit=1").json()["jobs"] == [first]
     assert client.get("/api/approvals?city=Agartala&limit=1").json()["approvals"] == [review]
     assert client.get("/api/approvals?city=Agartala&status=approved").json()["approvals"] == []
+
+
+
+def test_review_retries_preserve_first_decision():
+    record = approvals.create_approval("Delhi", "plan", "Review")
+    url = f"/api/approvals/{record['id']}/decide"
+    first = client.post(url, json={"decision": "approved", "reviewer": "A"})
+    assert first.status_code == 200
+    assert client.post(url, json={"decision": "approved", "reviewer": "B"}).json() == first.json()
+    assert client.post(url, json={"decision": "rejected", "reviewer": "B"}).status_code == 409
+    assert approvals.list_approvals() == [first.json()]
+
+
+@pytest.mark.parametrize("invalid", ["{", "[]", '{"item": {}}'])
+def test_unreadable_reviews_cannot_be_overwritten(invalid):
+    approvals._STORE_PATH.write_text(invalid)
+    with pytest.raises(RuntimeError):
+        approvals.create_approval("Delhi", "plan", "Review")
+    assert approvals._STORE_PATH.read_text() == invalid
